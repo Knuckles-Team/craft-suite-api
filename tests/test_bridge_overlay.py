@@ -39,7 +39,7 @@ def test_example_bridge_overlay_validates_and_remote_address_refuses(
     assert entry["kind"] == "bridge"
     assert entry["bridge"]["address"] == "127.0.0.1:47001"
     assert is_loopback_address(entry["bridge"]["address"])
-    assert entry["bridge"]["token_ref"] == "env://CRAFT_SUITE_BRIDGE_TOKEN"
+    assert entry["bridge"]["token_ref"] == "env://CRAFT_SUITE_BRIDGE_TOKEN"  # noqa: V106 — test assertion, token_ref not value
     assert parse_secret_reference(entry["bridge"]["token_ref"]).scheme == "env"
 
     # The shipped example validates as an operator overlay: one app switches

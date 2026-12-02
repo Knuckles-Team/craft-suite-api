@@ -202,7 +202,7 @@ def test_all_upstreams_isolated_failure_and_overlays(
     assert entry["name"] == "figcraft"
     assert entry["kind"] == "bridge"
     assert entry["bridge"]["address"] == "127.0.0.1:47001"
-    assert entry["bridge"]["token_ref"] == "env://CRAFT_SUITE_BRIDGE_TOKEN"
+    assert entry["bridge"]["token_ref"] == "env://CRAFT_SUITE_BRIDGE_TOKEN"  # noqa: V106 — test assertion, token_ref not value
     monkeypatch.setenv("SCION_UPSTREAMS_FILE", str(BRIDGE_EXAMPLE))
     kinds = _served_kinds()
     assert kinds["figcraft"] == "bridge"
