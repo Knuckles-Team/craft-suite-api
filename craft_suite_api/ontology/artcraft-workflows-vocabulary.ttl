@@ -77,7 +77,7 @@
 :InvestigationReport a owl:Class ;
     rdfs:label "Investigation report" ;
     rdfs:comment "A report that answers a brief's question, grounded in the evidence ledger of the investigation that produced it." ;
-    rdfs:subClassOf :CreativeWork .
+    rdfs:subClassOf core:CreativeWork .
 
 # -- skills, agent prompts and roles ---------------------------------------------
 
