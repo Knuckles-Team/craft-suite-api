@@ -166,6 +166,20 @@ def _repair_parameters(operation: dict) -> None:
             parameter["schema"] = {"type": "string"}
 
 
+def _repair_operation(operation: dict, schemas: dict, path: str, method: str) -> None:
+    if any(
+        p.get("in") == "path" and p.get("name") == "request"
+        for p in operation.get("parameters", [])
+    ):
+        if _has_json_body(operation):
+            # The bogus `request` parameter repeats the JSON body: drop it.
+            _drop_request_parameter(operation)
+        else:
+            _repair_upload(operation, schemas)
+    _repair_parameters(operation)
+    operation[CLASS_KEY] = write_class(method, path)
+
+
 def normalize(document: dict) -> dict:
     document = copy.deepcopy(document)
     document.pop("servers", None)
@@ -184,19 +198,8 @@ def normalize(document: dict) -> dict:
     for path, item in document["paths"].items():
         for method in METHODS:
             operation = item.get(method)
-            if operation is None:
-                continue
-            if any(
-                p.get("in") == "path" and p.get("name") == "request"
-                for p in operation.get("parameters", [])
-            ):
-                if _has_json_body(operation):
-                    # The bogus `request` parameter repeats the JSON body: drop it.
-                    _drop_request_parameter(operation)
-                else:
-                    _repair_upload(operation, schemas)
-            _repair_parameters(operation)
-            operation[CLASS_KEY] = write_class(method, path)
+            if operation is not None:
+                _repair_operation(operation, schemas, path, method)
     _open_response_enums(document)
     return document
 

@@ -88,3 +88,6 @@ ignore_names = ["request", "config"]
 
 [tool.pipelines_hooks.stdout_writes]
 served_paths = ["craft_suite_api"]
+
+[tool.complexity]
+census = true
