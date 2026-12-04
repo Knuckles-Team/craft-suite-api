@@ -1,5 +1,5 @@
 {
-  "task": "deckcraft-build_deck",
+  "task": "deckcraft-build-deck",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "deckcraft_add_text_box",
     "deckcraft_save_presentation"
   ],
-  "requires_namespace": "deckcraft"
+  "requires_namespace": "deckcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "deckcraft_new_presentation",
+      "deckcraft_add_slide",
+      "deckcraft_add_text_box"
+    ],
+    "skills": [
+      "deckcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the deckcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished build deck result of deckcraft with its file paths."
+    ]
+  }
 }

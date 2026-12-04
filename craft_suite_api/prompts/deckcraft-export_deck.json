@@ -1,5 +1,5 @@
 {
-  "task": "deckcraft-export_deck",
+  "task": "deckcraft-export-deck",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "deckcraft_export",
     "deckcraft_save_presentation"
   ],
-  "requires_namespace": "deckcraft"
+  "requires_namespace": "deckcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "deckcraft_render_slide",
+      "deckcraft_export",
+      "deckcraft_save_presentation"
+    ],
+    "skills": [
+      "deckcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the deckcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished export deck result of deckcraft with its file paths."
+    ]
+  }
 }

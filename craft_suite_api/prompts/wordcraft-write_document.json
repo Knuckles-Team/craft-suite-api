@@ -1,5 +1,5 @@
 {
-  "task": "wordcraft-write_document",
+  "task": "wordcraft-write-document",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "wordcraft_select_text",
     "wordcraft_save_document"
   ],
-  "requires_namespace": "wordcraft"
+  "requires_namespace": "wordcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "wordcraft_new_document",
+      "wordcraft_type_text",
+      "wordcraft_select_text"
+    ],
+    "skills": [
+      "wordcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the wordcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished write document result of wordcraft with its file paths."
+    ]
+  }
 }

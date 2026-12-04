@@ -1,5 +1,5 @@
 {
-  "task": "pdfcraft-add_bookmarks",
+  "task": "pdfcraft-add-bookmarks",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "pdfcraft_bookmark_add",
     "pdfcraft_bookmark_set_page"
   ],
-  "requires_namespace": "pdfcraft"
+  "requires_namespace": "pdfcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "pdfcraft_bookmark_list",
+      "pdfcraft_bookmark_add",
+      "pdfcraft_bookmark_set_page"
+    ],
+    "skills": [
+      "pdfcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the pdfcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished add bookmarks result of pdfcraft with its file paths."
+    ]
+  }
 }

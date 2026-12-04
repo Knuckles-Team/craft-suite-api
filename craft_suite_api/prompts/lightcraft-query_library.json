@@ -1,5 +1,5 @@
 {
-  "task": "lightcraft-query_library",
+  "task": "lightcraft-query-library",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "lightcraft_list_controls",
     "lightcraft_render_photo"
   ],
-  "requires_namespace": "lightcraft"
+  "requires_namespace": "lightcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "lightcraft_query_photos",
+      "lightcraft_select_photos",
+      "lightcraft_list_controls"
+    ],
+    "skills": [
+      "lightcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the lightcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished query library result of lightcraft with its file paths."
+    ]
+  }
 }

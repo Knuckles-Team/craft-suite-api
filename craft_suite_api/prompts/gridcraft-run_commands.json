@@ -1,5 +1,5 @@
 {
-  "task": "gridcraft-run_commands",
+  "task": "gridcraft-run-commands",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "gridcraft_execute_command",
     "gridcraft_inspect_workbook"
   ],
-  "requires_namespace": "gridcraft"
+  "requires_namespace": "gridcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "gridcraft_list_commands",
+      "gridcraft_list_functions",
+      "gridcraft_execute_command"
+    ],
+    "skills": [
+      "gridcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the gridcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished run commands result of gridcraft with its file paths."
+    ]
+  }
 }

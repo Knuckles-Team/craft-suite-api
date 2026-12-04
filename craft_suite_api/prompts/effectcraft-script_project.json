@@ -1,5 +1,5 @@
 {
-  "task": "effectcraft-script_project",
+  "task": "effectcraft-script-project",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "effectcraft_run_script",
     "effectcraft_save_project"
   ],
-  "requires_namespace": "effectcraft"
+  "requires_namespace": "effectcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "effectcraft_list_commands",
+      "effectcraft_execute_command",
+      "effectcraft_run_script"
+    ],
+    "skills": [
+      "effectcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the effectcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished script project result of effectcraft with its file paths."
+    ]
+  }
 }

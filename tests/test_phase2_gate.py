@@ -3,13 +3,13 @@
 Phase 2 enables all nineteen declarations and proves the three halves of the
 spec, against the fixture app CLIs (tests/fixtures/fake_app_cli.py):
 
-- one app that dies at spawn (filmcraft) shows ``unavailable`` while the
+- one app that dies at spawn (filmcraft) shows ``Backoff`` while the
   other eighteen stay callable under the default ``warn`` strategy;
 - the example overlays of R005 and R006 switch one app's transport mode on
   the served registry: the remote example as shipped (photocraft goes
   ``http``) and the bridge example's shape (figcraft goes ``bridge``);
 - a fixture app whose tool surface drifted (effectcraft) reports
-  ``drifted`` against its pinned baseline fingerprint (R914.11).
+  ``Degraded`` against its pinned baseline fingerprint (R914.11).
 
 The gate stays well under the suite's timeout budget: no real app binary is
 ever resolved, every child is a fixture on a temporary PATH.
@@ -132,11 +132,11 @@ async def _full_gate() -> dict:
         observations["states"] = {
             name: entry["state"] for name, entry in entries.items()
         }
-        assert entries[DIE_APP]["state"] == "unavailable"
+        assert entries[DIE_APP]["state"] == "Backoff"
         assert entries[DIE_APP]["last_error_code"] == "UPSTREAM_SPAWN_FAILED"
-        assert entries[DRIFT_APP]["state"] == "drifted"
+        assert entries[DRIFT_APP]["state"] == "Degraded"
         assert {
-            name for name, entry in entries.items() if entry["state"] == "ready"
+            name for name, entry in entries.items() if entry["state"] == "Ready"
         } == (set(APPS) - {DIE_APP, DRIFT_APP})
 
         # The eighteen live apps (including the drifted one) stay callable
@@ -238,7 +238,7 @@ def test_all_upstreams_isolated_failure_and_overlays(
 
     observations = asyncio.run(_full_gate())
     assert observations["states"] == {
-        **{app: "ready" for app in APPS if app not in (DIE_APP, DRIFT_APP)},
-        DIE_APP: "unavailable",
-        DRIFT_APP: "drifted",
+        **{app: "Ready" for app in APPS if app not in (DIE_APP, DRIFT_APP)},
+        DIE_APP: "Backoff",
+        DRIFT_APP: "Degraded",
     }

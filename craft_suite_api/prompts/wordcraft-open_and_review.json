@@ -1,5 +1,5 @@
 {
-  "task": "wordcraft-open_and_review",
+  "task": "wordcraft-open-and-review",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "wordcraft_get_text",
     "wordcraft_save_document"
   ],
-  "requires_namespace": "wordcraft"
+  "requires_namespace": "wordcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "wordcraft_open_document",
+      "wordcraft_get_text",
+      "wordcraft_save_document"
+    ],
+    "skills": [
+      "wordcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the wordcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished open and review result of wordcraft with its file paths."
+    ]
+  }
 }

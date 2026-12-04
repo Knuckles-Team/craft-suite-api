@@ -1,5 +1,5 @@
 {
-  "task": "craft-anything-write_report",
+  "task": "craft-anything-write-report",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "craftanything_core_report_save",
     "craftanything_core_handoff_write"
   ],
-  "requires_namespace": "craftanything"
+  "requires_namespace": "craftanything",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "craftanything_core_report_write",
+      "craftanything_core_report_save",
+      "craftanything_core_handoff_write"
+    ],
+    "skills": [
+      "craft-anything"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the craft-anything snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished write report result of craft-anything with its file paths."
+    ]
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "task": "vectorcraft-export_artwork",
+  "task": "vectorcraft-export-artwork",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "vectorcraft_render_preview",
     "vectorcraft_screenshot"
   ],
-  "requires_namespace": "vectorcraft"
+  "requires_namespace": "vectorcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "vectorcraft_inspect_document",
+      "vectorcraft_export",
+      "vectorcraft_render_preview"
+    ],
+    "skills": [
+      "vectorcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the vectorcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished export artwork result of vectorcraft with its file paths."
+    ]
+  }
 }

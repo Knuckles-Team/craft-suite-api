@@ -1,5 +1,5 @@
 {
-  "task": "pdfcraft-edit_pdf",
+  "task": "pdfcraft-edit-pdf",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "pdfcraft_command_run",
     "pdfcraft_render_preview"
   ],
-  "requires_namespace": "pdfcraft"
+  "requires_namespace": "pdfcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "pdfcraft_doc_inspect",
+      "pdfcraft_command_list",
+      "pdfcraft_command_run"
+    ],
+    "skills": [
+      "pdfcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the pdfcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished edit pdf result of pdfcraft with its file paths."
+    ]
+  }
 }

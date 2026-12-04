@@ -1,5 +1,5 @@
 {
-  "task": "cadcraft-query_drawing",
+  "task": "cadcraft-query-drawing",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "cadcraft_query_entities",
     "cadcraft_find_text"
   ],
-  "requires_namespace": "cadcraft"
+  "requires_namespace": "cadcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "cadcraft_inspect_drawing",
+      "cadcraft_query_entities",
+      "cadcraft_find_text"
+    ],
+    "skills": [
+      "cadcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the cadcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished query drawing result of cadcraft with its file paths."
+    ]
+  }
 }

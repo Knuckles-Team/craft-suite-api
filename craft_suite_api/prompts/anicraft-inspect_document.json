@@ -1,5 +1,5 @@
 {
-  "task": "anicraft-inspect_document",
+  "task": "anicraft-inspect-document",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -31,5 +31,33 @@
     "anicraft_anicraft_document",
     "anicraft_anicraft_commands"
   ],
-  "requires_namespace": "anicraft"
+  "requires_namespace": "anicraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "anicraft_anicraft_document",
+      "anicraft_anicraft_commands"
+    ],
+    "skills": [
+      "anicraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the anicraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished inspect document result of anicraft with its file paths."
+    ]
+  }
 }

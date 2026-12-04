@@ -42,6 +42,7 @@ A maintainer updates an app and sees what changed.
 - A snapshot tool belongs to no functionality: the report lists it and the skill table still shows it (`CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R005`).
 - An app has a source file and no snapshot: generation fails (`CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R006`).
 - If `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R011` is not met, its proving test fails: pack extends only the core ontology.
+- If `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012` is not met, its proving test fails: the connector declares its whole surface.
 
 ## Requirements
 
@@ -56,6 +57,7 @@ A maintainer updates an app and sees what changed.
 - **FR-009**: Ship the proven business workflows as skills, agent prompts and ontology contracts. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R009`.
 - **FR-010**: The component lifecycle is described in the ontology by reuse (rollup). Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010`, `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.1`, `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.2`.
 - **FR-011**: Pack extends only the core ontology. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R011`.
+- **FR-012**: The connector declares its whole surface. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012`.
 
 ## Success Criteria
 
@@ -64,6 +66,7 @@ A maintainer updates an app and sees what changed.
 - **SC-004**: Every packaged ontology class reaches `bfo:Entity` through the core, and every agent prompt names only skills and tools its ontology links. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R009`.
 - **SC-003**: Two generator runs give identical bytes. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R006`.
 - **SC-011**: No pack term redeclares a core term and no retired IRI base remains. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R011`.
+- **SC-012**: The surface check of the SDK finds no gap. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012`.
 
 ## Assumptions
 
@@ -89,3 +92,4 @@ In scope: the rows of [requirements.md](requirements.md). The upstream registry 
 | FR-009 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R009` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |
 | FR-010 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010`, `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.1`, `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.2` | [plan.md](plan.md) | T-010 | [test-spec.md](test-spec.md) |
 | FR-011 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R011` | [plan.md](plan.md) | T-013 | [test-spec.md](test-spec.md) |
+| FR-012 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012` | [plan.md](plan.md) | T-014 | [test-spec.md](test-spec.md) |

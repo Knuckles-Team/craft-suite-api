@@ -1,5 +1,5 @@
 {
-  "task": "soundcraft-edit_session",
+  "task": "soundcraft-edit-session",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "soundcraft_execute",
     "soundcraft_inspect_session"
   ],
-  "requires_namespace": "soundcraft"
+  "requires_namespace": "soundcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "soundcraft_list_commands",
+      "soundcraft_execute",
+      "soundcraft_inspect_session"
+    ],
+    "skills": [
+      "soundcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the soundcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished edit session result of soundcraft with its file paths."
+    ]
+  }
 }

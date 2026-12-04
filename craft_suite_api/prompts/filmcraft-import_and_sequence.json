@@ -1,5 +1,5 @@
 {
-  "task": "filmcraft-import_and_sequence",
+  "task": "filmcraft-import-and-sequence",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "filmcraft_project_inspect",
     "filmcraft_sequence_inspect"
   ],
-  "requires_namespace": "filmcraft"
+  "requires_namespace": "filmcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "filmcraft_media_import",
+      "filmcraft_project_inspect",
+      "filmcraft_sequence_inspect"
+    ],
+    "skills": [
+      "filmcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the filmcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished import and sequence result of filmcraft with its file paths."
+    ]
+  }
 }

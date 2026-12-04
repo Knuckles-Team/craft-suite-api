@@ -1,5 +1,5 @@
 {
-  "task": "solidcraft-parameterize_design",
+  "task": "solidcraft-parameterize-design",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "solidcraft_check_parameters",
     "solidcraft_inspect_design"
   ],
-  "requires_namespace": "solidcraft"
+  "requires_namespace": "solidcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "solidcraft_set_parameter",
+      "solidcraft_check_parameters",
+      "solidcraft_inspect_design"
+    ],
+    "skills": [
+      "solidcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the solidcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished parameterize design result of solidcraft with its file paths."
+    ]
+  }
 }

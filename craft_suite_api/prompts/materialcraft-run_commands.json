@@ -1,5 +1,5 @@
 {
-  "task": "materialcraft-run_commands",
+  "task": "materialcraft-run-commands",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "materialcraft_command_batch",
     "materialcraft_session_inspect"
   ],
-  "requires_namespace": "materialcraft"
+  "requires_namespace": "materialcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "materialcraft_command_list",
+      "materialcraft_command_run",
+      "materialcraft_command_batch"
+    ],
+    "skills": [
+      "materialcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the materialcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished run commands result of materialcraft with its file paths."
+    ]
+  }
 }

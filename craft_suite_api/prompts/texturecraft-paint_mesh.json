@@ -1,5 +1,5 @@
 {
-  "task": "texturecraft-paint_mesh",
+  "task": "texturecraft-paint-mesh",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -34,5 +34,34 @@
     "texturecraft_paint_stroke",
     "texturecraft_project_save"
   ],
-  "requires_namespace": "texturecraft"
+  "requires_namespace": "texturecraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "texturecraft_project_new",
+      "texturecraft_mesh_import",
+      "texturecraft_bake"
+    ],
+    "skills": [
+      "texturecraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the texturecraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished paint mesh result of texturecraft with its file paths."
+    ]
+  }
 }

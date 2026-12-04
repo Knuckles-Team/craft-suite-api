@@ -99,9 +99,9 @@ def test_missing_cli_marks_one_upstream_unavailable(
                     await client.call_tool("registry_status", {})
                 ).structured_content["result"]
             }
-            assert status["beta"]["state"] == "unavailable"
+            assert status["beta"]["state"] == "Backoff"
             assert status["beta"]["last_error_code"] == UPSTREAM_SPAWN_FAILED
-            assert status["alpha"]["state"] == "ready"
+            assert status["alpha"]["state"] == "Ready"
 
             # The server and Tier 1 stay up alongside the healthy app.
             assert TIER1 <= tools

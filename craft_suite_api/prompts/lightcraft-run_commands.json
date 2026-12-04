@@ -1,5 +1,5 @@
 {
-  "task": "lightcraft-run_commands",
+  "task": "lightcraft-run-commands",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "lightcraft_command_batch",
     "lightcraft_doc_inspect"
   ],
-  "requires_namespace": "lightcraft"
+  "requires_namespace": "lightcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "lightcraft_list_commands",
+      "lightcraft_command_list",
+      "lightcraft_command_batch"
+    ],
+    "skills": [
+      "lightcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the lightcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished run commands result of lightcraft with its file paths."
+    ]
+  }
 }
