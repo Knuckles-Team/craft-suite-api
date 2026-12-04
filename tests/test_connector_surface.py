@@ -2,7 +2,7 @@
 
 import asyncio
 import importlib.util
-import shutil
+import os
 from pathlib import Path
 
 import pytest
@@ -46,18 +46,21 @@ def test_every_command_tool_a_prompt_names_is_declared() -> None:
         assert "action" not in tool.input_schema.get("properties", {})
 
 
-def test_the_declared_command_tools_match_the_app_registries() -> None:
-    """The declarations equal what the installed app engines register.
+@pytest.mark.live_registry
+def test_the_declared_command_tools_match_the_app_registries(monkeypatch) -> None:
+    """The declarations equal what the app engines register.
 
-    Reads each app's command registry from its CLI, so it runs where the app
-    binaries are installed (the serving image); the offline checks above
-    cover every other environment.
+    Reads each app's command registry from its CLI in the extracted app
+    packages named by ``CRAFT_SUITE_APPS_DIR`` (``scripts/fetch_apps.py``
+    fills it from ``tests/apps.manifest.json``). It fails when the packages
+    are absent; the CI job ``Command registry`` runs it.
     """
+    root = os.environ.get("CRAFT_SUITE_APPS_DIR", "")
+    assert root and Path(root).is_dir(), "CRAFT_SUITE_APPS_DIR names no directory"
+    bins = [str(p) for p in sorted(Path(root).glob("*/usr/bin"))]
+    assert bins, "no extracted app packages under CRAFT_SUITE_APPS_DIR"
+    monkeypatch.setenv("PATH", os.pathsep.join([*bins, os.environ["PATH"]]))
     generator = _generator()
-    apps = generator.named_tools()
-    missing = [app for app in apps if shutil.which(f"{app}-cli") is None]
-    if missing:
-        pytest.skip(f"app CLIs not installed: {', '.join(sorted(missing))}")
     rows = asyncio.run(generator.collect())
     live = {
         f"{app}_{tool}": (description, schema, destructive)
