@@ -1,5 +1,5 @@
 {
-  "task": "designcraft-lay_out_document",
+  "task": "designcraft-lay-out-document",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "designcraft_set_story_text",
     "designcraft_save_document"
   ],
-  "requires_namespace": "designcraft"
+  "requires_namespace": "designcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "designcraft_new_document",
+      "designcraft_place_image",
+      "designcraft_set_story_text"
+    ],
+    "skills": [
+      "designcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the designcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished lay out document result of designcraft with its file paths."
+    ]
+  }
 }

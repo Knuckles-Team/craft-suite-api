@@ -1,5 +1,5 @@
 {
-  "task": "texturecraft-export_textures",
+  "task": "texturecraft-export-textures",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "texturecraft_textures_export",
     "texturecraft_mesh_export"
   ],
-  "requires_namespace": "texturecraft"
+  "requires_namespace": "texturecraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "texturecraft_project_open",
+      "texturecraft_viewport_render",
+      "texturecraft_textures_export"
+    ],
+    "skills": [
+      "texturecraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the texturecraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished export textures result of texturecraft with its file paths."
+    ]
+  }
 }

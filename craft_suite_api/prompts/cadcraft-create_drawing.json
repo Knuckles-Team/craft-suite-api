@@ -1,5 +1,5 @@
 {
-  "task": "cadcraft-create_drawing",
+  "task": "cadcraft-create-drawing",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "cadcraft_execute",
     "cadcraft_render"
   ],
-  "requires_namespace": "cadcraft"
+  "requires_namespace": "cadcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "cadcraft_new_drawing",
+      "cadcraft_list_commands",
+      "cadcraft_execute"
+    ],
+    "skills": [
+      "cadcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the cadcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished create drawing result of cadcraft with its file paths."
+    ]
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "task": "pdfcraft-fill_form",
+  "task": "pdfcraft-fill-form",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "pdfcraft_form_fill",
     "pdfcraft_form_reset"
   ],
-  "requires_namespace": "pdfcraft"
+  "requires_namespace": "pdfcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "pdfcraft_form_detect_fields",
+      "pdfcraft_form_fields",
+      "pdfcraft_form_fill"
+    ],
+    "skills": [
+      "pdfcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the pdfcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished fill form result of pdfcraft with its file paths."
+    ]
+  }
 }

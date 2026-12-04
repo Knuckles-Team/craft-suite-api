@@ -57,7 +57,7 @@ def _prompt(
         "Report a refusal payload when a tool refuses; never retry past a refusal."
     )
     return {
-        "task": f"{app}-{functionality.name}",
+        "task": f"{app}-{functionality.name}".replace("_", "-"),
         "type": "prompt",
         "schema_version": "1.0",
         "prompt_version": "0.1.0",
@@ -87,6 +87,34 @@ def _prompt(
         "skills": [],
         "tools": namespaced,
         "requires_namespace": ns,
+        "agent": _agent(app, functionality.name, namespaced),
+    }
+
+
+#: Tools an app prompt names in its agent definition. The engine caps the
+#: composed pack ontology at 2 MiB and the SDK renders every declared tool
+#: of every prompt into it, so the agent names the leading tools of the
+#: walk; the directive of the prompt still lists every tool in order.
+AGENT_TOOLS = 3
+
+
+def _agent(app: str, name: str, tools: list[str]) -> dict[str, object]:
+    """The agent definition of the connector-surface standard for one prompt."""
+    tools = tools[:AGENT_TOOLS]
+    use_case = name.replace("_", " ")
+    return {
+        "kind": "operator",
+        "tools": tools,
+        "skills": [app],
+        "data": {"reads": ["app-documents"], "writes": ["app-documents"]},
+        "guardrails": {
+            "approval_required": [],
+            "never": [
+                f"Call a tool outside the {app} snapshot.",
+                "Retry a refused call.",
+            ],
+        },
+        "outputs": [f"The finished {use_case} result of {app} with its file paths."],
     }
 
 

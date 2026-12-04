@@ -1,5 +1,5 @@
 {
-  "task": "soundcraft-mix_session",
+  "task": "soundcraft-mix-session",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "soundcraft_inspect_session",
     "soundcraft_bounce_mix"
   ],
-  "requires_namespace": "soundcraft"
+  "requires_namespace": "soundcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "soundcraft_new_session",
+      "soundcraft_inspect_session",
+      "soundcraft_bounce_mix"
+    ],
+    "skills": [
+      "soundcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the soundcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished mix session result of soundcraft with its file paths."
+    ]
+  }
 }

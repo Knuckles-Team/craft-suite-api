@@ -1,5 +1,5 @@
 {
-  "task": "filmcraft-inspect_project",
+  "task": "filmcraft-inspect-project",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "filmcraft_sequence_inspect",
     "filmcraft_doc_inspect"
   ],
-  "requires_namespace": "filmcraft"
+  "requires_namespace": "filmcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "filmcraft_project_inspect",
+      "filmcraft_sequence_inspect",
+      "filmcraft_doc_inspect"
+    ],
+    "skills": [
+      "filmcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the filmcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished inspect project result of filmcraft with its file paths."
+    ]
+  }
 }

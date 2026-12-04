@@ -1,5 +1,5 @@
 {
-  "task": "mailcraft-read_messages",
+  "task": "mailcraft-read-messages",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "mailcraft_list_messages",
     "mailcraft_read_message"
   ],
-  "requires_namespace": "mailcraft"
+  "requires_namespace": "mailcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "mailcraft_list_folders",
+      "mailcraft_list_messages",
+      "mailcraft_read_message"
+    ],
+    "skills": [
+      "mailcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the mailcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished read messages result of mailcraft with its file paths."
+    ]
+  }
 }

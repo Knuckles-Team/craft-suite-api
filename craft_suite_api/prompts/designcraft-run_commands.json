@@ -1,5 +1,5 @@
 {
-  "task": "designcraft-run_commands",
+  "task": "designcraft-run-commands",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "designcraft_batch",
     "designcraft_export_png"
   ],
-  "requires_namespace": "designcraft"
+  "requires_namespace": "designcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "designcraft_list_commands",
+      "designcraft_execute",
+      "designcraft_batch"
+    ],
+    "skills": [
+      "designcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the designcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished run commands result of designcraft with its file paths."
+    ]
+  }
 }

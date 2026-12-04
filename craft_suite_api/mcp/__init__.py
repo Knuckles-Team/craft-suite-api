@@ -25,7 +25,11 @@ from ..error_authority import BACKEND_CONFIG_INVALID
 from ..lifecycle import record_backend
 from ..upstreams import UPSTREAMS
 
-__all__ = ["register_app_command_tools", "register_backend_tools"]
+__all__ = [
+    "register_app_command_tools",
+    "register_backend_tools",
+    "register_suite_tools",
+]
 
 _logger = logging.getLogger(__name__)
 
@@ -55,6 +59,19 @@ def register_backend_tools(mcp):
     """Mount every backend operation as ``craft_suite_<operationId>``."""
     client, gate = _backend_gate()
     mcp.mount(build_backend_server(client, gate), namespace=NAMESPACE)
+
+
+def register_suite_tools(mcp):
+    """Serve the declared suite apps as the suite data resource."""
+
+    @mcp.resource("craft-suite://apps", mime_type="application/json")
+    def suite_apps() -> str:
+        """The apps of the suite, each with its served namespace and state."""
+        import json
+
+        return json.dumps(
+            [{"app": decl.name, "enabled": decl.enabled} for decl in UPSTREAMS]
+        )
 
 
 def register_app_command_tools(mcp):

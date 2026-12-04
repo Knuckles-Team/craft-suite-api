@@ -1,5 +1,5 @@
 {
-  "task": "photocraft-edit_image",
+  "task": "photocraft-edit-image",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -34,5 +34,34 @@
     "photocraft_command_run",
     "photocraft_doc_save"
   ],
-  "requires_namespace": "photocraft"
+  "requires_namespace": "photocraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "photocraft_doc_open",
+      "photocraft_doc_inspect",
+      "photocraft_command_list"
+    ],
+    "skills": [
+      "photocraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the photocraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished edit image result of photocraft with its file paths."
+    ]
+  }
 }

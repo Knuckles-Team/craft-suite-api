@@ -1,5 +1,5 @@
 {
-  "task": "materialcraft-build_material",
+  "task": "materialcraft-build-material",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -34,5 +34,34 @@
     "materialcraft_node_connect",
     "materialcraft_node_param"
   ],
-  "requires_namespace": "materialcraft"
+  "requires_namespace": "materialcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "materialcraft_graph_new",
+      "materialcraft_library_list",
+      "materialcraft_node_add"
+    ],
+    "skills": [
+      "materialcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the materialcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished build material result of materialcraft with its file paths."
+    ]
+  }
 }

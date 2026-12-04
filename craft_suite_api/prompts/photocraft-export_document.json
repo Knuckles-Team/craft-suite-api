@@ -1,5 +1,5 @@
 {
-  "task": "photocraft-export_document",
+  "task": "photocraft-export-document",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "photocraft_doc_export_layers",
     "photocraft_jobs_list"
   ],
-  "requires_namespace": "photocraft"
+  "requires_namespace": "photocraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "photocraft_doc_inspect",
+      "photocraft_doc_export",
+      "photocraft_doc_export_layers"
+    ],
+    "skills": [
+      "photocraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the photocraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished export document result of photocraft with its file paths."
+    ]
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "task": "mailcraft-open_mailbox",
+  "task": "mailcraft-open-mailbox",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "mailcraft_inspect_mailbox",
     "mailcraft_list_folders"
   ],
-  "requires_namespace": "mailcraft"
+  "requires_namespace": "mailcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "mailcraft_open_mailbox",
+      "mailcraft_status",
+      "mailcraft_inspect_mailbox"
+    ],
+    "skills": [
+      "mailcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the mailcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished open mailbox result of mailcraft with its file paths."
+    ]
+  }
 }

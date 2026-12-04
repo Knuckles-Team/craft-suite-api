@@ -1,5 +1,5 @@
 {
-  "task": "gridcraft-analyse_data",
+  "task": "gridcraft-analyse-data",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -34,5 +34,34 @@
     "gridcraft_sort_range",
     "gridcraft_insert_chart"
   ],
-  "requires_namespace": "gridcraft"
+  "requires_namespace": "gridcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "gridcraft_read_range",
+      "gridcraft_evaluate_formula",
+      "gridcraft_create_table"
+    ],
+    "skills": [
+      "gridcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the gridcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished analyse data result of gridcraft with its file paths."
+    ]
+  }
 }

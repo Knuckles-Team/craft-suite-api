@@ -1,5 +1,5 @@
 {
-  "task": "cadcraft-script_drawing",
+  "task": "cadcraft-script-drawing",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "cadcraft_command_line",
     "cadcraft_save"
   ],
-  "requires_namespace": "cadcraft"
+  "requires_namespace": "cadcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "cadcraft_script",
+      "cadcraft_command_line",
+      "cadcraft_save"
+    ],
+    "skills": [
+      "cadcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the cadcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished script drawing result of cadcraft with its file paths."
+    ]
+  }
 }

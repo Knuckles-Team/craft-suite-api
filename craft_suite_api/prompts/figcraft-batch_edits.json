@@ -1,5 +1,5 @@
 {
-  "task": "figcraft-batch_edits",
+  "task": "figcraft-batch-edits",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "figcraft_batch",
     "figcraft_undo"
   ],
-  "requires_namespace": "figcraft"
+  "requires_namespace": "figcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "figcraft_list_commands",
+      "figcraft_run_command",
+      "figcraft_batch"
+    ],
+    "skills": [
+      "figcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the figcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished batch edits result of figcraft with its file paths."
+    ]
+  }
 }

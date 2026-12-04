@@ -1,5 +1,5 @@
 {
-  "task": "solidcraft-model_body",
+  "task": "solidcraft-model-body",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "solidcraft_execute",
     "solidcraft_screenshot"
   ],
-  "requires_namespace": "solidcraft"
+  "requires_namespace": "solidcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "solidcraft_new_design",
+      "solidcraft_list_commands",
+      "solidcraft_execute"
+    ],
+    "skills": [
+      "solidcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the solidcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished model body result of solidcraft with its file paths."
+    ]
+  }
 }

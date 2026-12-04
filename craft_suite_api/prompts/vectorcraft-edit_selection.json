@@ -1,5 +1,5 @@
 {
-  "task": "vectorcraft-edit_selection",
+  "task": "vectorcraft-edit-selection",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -34,5 +34,34 @@
     "vectorcraft_undo",
     "vectorcraft_redo"
   ],
-  "requires_namespace": "vectorcraft"
+  "requires_namespace": "vectorcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "vectorcraft_select_tool",
+      "vectorcraft_pathfinder",
+      "vectorcraft_transform"
+    ],
+    "skills": [
+      "vectorcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the vectorcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished edit selection result of vectorcraft with its file paths."
+    ]
+  }
 }

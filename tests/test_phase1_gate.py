@@ -144,9 +144,9 @@ async def _gate(elicited: list) -> dict:
             for entry in result.structured_content["result"]
         }
         assert observations["status"] == {
-            "photocraft": "ready",
-            "wordcraft": "inactive",
-            "solidcraft": "inactive",
+            "photocraft": "Ready",
+            "wordcraft": "Unconfigured",
+            "solidcraft": "Unconfigured",
         }
     return observations
 

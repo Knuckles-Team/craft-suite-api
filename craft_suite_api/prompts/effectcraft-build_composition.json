@@ -1,5 +1,5 @@
 {
-  "task": "effectcraft-build_composition",
+  "task": "effectcraft-build-composition",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "effectcraft_add_effect",
     "effectcraft_render_frame"
   ],
-  "requires_namespace": "effectcraft"
+  "requires_namespace": "effectcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "effectcraft_open_project",
+      "effectcraft_get_comp",
+      "effectcraft_add_effect"
+    ],
+    "skills": [
+      "effectcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the effectcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished build composition result of effectcraft with its file paths."
+    ]
+  }
 }

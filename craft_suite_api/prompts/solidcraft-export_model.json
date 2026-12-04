@@ -1,5 +1,5 @@
 {
-  "task": "solidcraft-export_model",
+  "task": "solidcraft-export-model",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "solidcraft_body_topology",
     "solidcraft_export"
   ],
-  "requires_namespace": "solidcraft"
+  "requires_namespace": "solidcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "solidcraft_measure",
+      "solidcraft_body_topology",
+      "solidcraft_export"
+    ],
+    "skills": [
+      "solidcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the solidcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished export model result of solidcraft with its file paths."
+    ]
+  }
 }

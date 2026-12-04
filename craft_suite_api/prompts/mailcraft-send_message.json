@@ -1,5 +1,5 @@
 {
-  "task": "mailcraft-send_message",
+  "task": "mailcraft-send-message",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -31,5 +31,33 @@
     "mailcraft_list_contacts",
     "mailcraft_send_message"
   ],
-  "requires_namespace": "mailcraft"
+  "requires_namespace": "mailcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "mailcraft_list_contacts",
+      "mailcraft_send_message"
+    ],
+    "skills": [
+      "mailcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the mailcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished send message result of mailcraft with its file paths."
+    ]
+  }
 }

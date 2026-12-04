@@ -1,5 +1,5 @@
 {
-  "task": "photocraft-inspect_session",
+  "task": "photocraft-inspect-session",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "photocraft_doc_select",
     "photocraft_doc_inspect"
   ],
-  "requires_namespace": "photocraft"
+  "requires_namespace": "photocraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "photocraft_session_list",
+      "photocraft_doc_select",
+      "photocraft_doc_inspect"
+    ],
+    "skills": [
+      "photocraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the photocraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished inspect session result of photocraft with its file paths."
+    ]
+  }
 }

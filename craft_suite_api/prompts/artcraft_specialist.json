@@ -1,5 +1,5 @@
 {
-  "task": "artcraft_specialist",
+  "task": "artcraft-specialist",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.2.0",
@@ -33,5 +33,39 @@
     "craft_suite_get_folder_handler",
     "craft_suite_omni_gen_image_models_handler",
     "craft_suite_status_alert_handler"
-  ]
+  ],
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "registry_activate",
+      "craft_suite_list_tags_handler",
+      "craft_suite_list_folders_handler",
+      "craft_suite_get_folder_handler",
+      "craft_suite_omni_gen_image_models_handler",
+      "craft_suite_status_alert_handler"
+    ],
+    "skills": [
+      "artcraft-starter"
+    ],
+    "data": {
+      "reads": [
+        "app-documents",
+        "exchange-store"
+      ],
+      "writes": [
+        "app-documents",
+        "exchange-store"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Delete, overwrite or move an existing business asset.",
+        "Send or publish anything outside the exchange sinks without approval."
+      ]
+    },
+    "outputs": [
+      "The finished files with their exchange keys and links."
+    ]
+  }
 }

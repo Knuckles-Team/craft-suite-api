@@ -1,5 +1,5 @@
 {
-  "task": "designcraft-inspect_document",
+  "task": "designcraft-inspect-document",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "designcraft_get_story",
     "designcraft_render_page"
   ],
-  "requires_namespace": "designcraft"
+  "requires_namespace": "designcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "designcraft_open_document",
+      "designcraft_inspect_document",
+      "designcraft_get_story"
+    ],
+    "skills": [
+      "designcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the designcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished inspect document result of designcraft with its file paths."
+    ]
+  }
 }

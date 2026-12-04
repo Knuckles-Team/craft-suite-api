@@ -1,5 +1,5 @@
 {
-  "task": "figcraft-create_figure",
+  "task": "figcraft-create-figure",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "figcraft_set_properties",
     "figcraft_save_file"
   ],
-  "requires_namespace": "figcraft"
+  "requires_namespace": "figcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "figcraft_inspect_document",
+      "figcraft_create_node",
+      "figcraft_set_properties"
+    ],
+    "skills": [
+      "figcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the figcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished create figure result of figcraft with its file paths."
+    ]
+  }
 }

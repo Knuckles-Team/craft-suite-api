@@ -1,5 +1,5 @@
 {
-  "task": "materialcraft-export_material",
+  "task": "materialcraft-export-material",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -33,5 +33,34 @@
     "materialcraft_outputs_export",
     "materialcraft_package_save"
   ],
-  "requires_namespace": "materialcraft"
+  "requires_namespace": "materialcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "materialcraft_package_open",
+      "materialcraft_view_render",
+      "materialcraft_outputs_export"
+    ],
+    "skills": [
+      "materialcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the materialcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished export material result of materialcraft with its file paths."
+    ]
+  }
 }

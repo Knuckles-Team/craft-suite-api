@@ -65,7 +65,7 @@ def test_example_overlay_validates_and_switches_one_app_to_http(
     assert {
         entry["kind"] for entry in served.values() if entry["namespace"] != "photocraft"
     } == {"stdio"}
-    assert {entry["state"] for entry in served.values()} == {"inactive"}
+    assert {entry["state"] for entry in served.values()} == {"Unconfigured"}
 
     # An overlay holding a literal credential refuses with UPSTREAM_SECRET_LITERAL.
     literal = tmp_path / "literal-credential.toml"

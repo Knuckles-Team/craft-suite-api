@@ -1,5 +1,5 @@
 {
-  "task": "vectorcraft-create_illustration",
+  "task": "vectorcraft-create-illustration",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -34,5 +34,34 @@
     "vectorcraft_set_paint",
     "vectorcraft_save_file"
   ],
-  "requires_namespace": "vectorcraft"
+  "requires_namespace": "vectorcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "vectorcraft_inspect_document",
+      "vectorcraft_draw_shape",
+      "vectorcraft_draw_path"
+    ],
+    "skills": [
+      "vectorcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the vectorcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished create illustration result of vectorcraft with its file paths."
+    ]
+  }
 }

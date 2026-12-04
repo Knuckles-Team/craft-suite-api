@@ -1,5 +1,5 @@
 {
-  "task": "filmcraft-trim_sequence",
+  "task": "filmcraft-trim-sequence",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -32,5 +32,34 @@
     "filmcraft_command_run",
     "filmcraft_render_frame"
   ],
-  "requires_namespace": "filmcraft"
+  "requires_namespace": "filmcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "filmcraft_command_list",
+      "filmcraft_command_run",
+      "filmcraft_render_frame"
+    ],
+    "skills": [
+      "filmcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the filmcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished trim sequence result of filmcraft with its file paths."
+    ]
+  }
 }

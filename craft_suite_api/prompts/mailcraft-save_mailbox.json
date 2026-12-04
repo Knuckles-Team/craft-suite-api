@@ -1,5 +1,5 @@
 {
-  "task": "mailcraft-save_mailbox",
+  "task": "mailcraft-save-mailbox",
   "type": "prompt",
   "schema_version": "1.0",
   "prompt_version": "0.1.0",
@@ -31,5 +31,33 @@
     "mailcraft_save_mailbox",
     "mailcraft_inspect_mailbox"
   ],
-  "requires_namespace": "mailcraft"
+  "requires_namespace": "mailcraft",
+  "agent": {
+    "kind": "operator",
+    "tools": [
+      "mailcraft_save_mailbox",
+      "mailcraft_inspect_mailbox"
+    ],
+    "skills": [
+      "mailcraft"
+    ],
+    "data": {
+      "reads": [
+        "app-documents"
+      ],
+      "writes": [
+        "app-documents"
+      ]
+    },
+    "guardrails": {
+      "approval_required": [],
+      "never": [
+        "Call a tool outside the mailcraft snapshot.",
+        "Retry a refused call."
+      ]
+    },
+    "outputs": [
+      "The finished save mailbox result of mailcraft with its file paths."
+    ]
+  }
 }
