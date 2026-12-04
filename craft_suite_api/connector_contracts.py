@@ -54,7 +54,6 @@ CONTRACTS = (
                 "craft_suite_delete_api_key_handler", params=(), result=("success",)
             ),
         ),
-        "Use the craft backend API Keys operations.",
     ),
     ToolUseContract(
         "backend-analytics",
@@ -78,7 +77,6 @@ CONTRACTS = (
                 result=("log_token",),
             ),
         ),
-        "Use the craft backend Analytics operations.",
     ),
     ToolUseContract(
         "backend-app-state",
@@ -92,7 +90,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend App State operations.",
     ),
     ToolUseContract(
         "backend-beta-keys",
@@ -120,7 +117,6 @@ CONTRACTS = (
                 "craft_suite_edit_beta_key_note_handler", params=(), result=("success",)
             ),
         ),
-        "Use the craft backend Beta Keys operations.",
     ),
     ToolUseContract(
         "backend-billing",
@@ -139,7 +135,6 @@ CONTRACTS = (
                 result=("stripe_checkout_redirect_url",),
             ),
         ),
-        "Use the craft backend Billing operations.",
     ),
     ToolUseContract(
         "backend-characters",
@@ -165,7 +160,6 @@ CONTRACTS = (
                 "craft_suite_list_characters_handler", params=(), result=("characters",)
             ),
         ),
-        "Use the craft backend Characters operations.",
     ),
     ToolUseContract(
         "backend-comments",
@@ -187,7 +181,6 @@ CONTRACTS = (
                 result=("comment_token",),
             ),
         ),
-        "Use the craft backend Comments operations.",
     ),
     ToolUseContract(
         "backend-cost-estimate",
@@ -206,7 +199,6 @@ CONTRACTS = (
                 result=("cost_in_credits",),
             ),
         ),
-        "Use the craft backend Cost Estimate operations.",
     ),
     ToolUseContract(
         "backend-credits",
@@ -220,7 +212,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Credits operations.",
     ),
     ToolUseContract(
         "backend-engine",
@@ -234,7 +225,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Engine operations.",
     ),
     ToolUseContract(
         "backend-featured-items",
@@ -258,7 +248,6 @@ CONTRACTS = (
                 result=("is_featured",),
             ),
         ),
-        "Use the craft backend Featured Items operations.",
     ),
     ToolUseContract(
         "backend-folders",
@@ -291,7 +280,6 @@ CONTRACTS = (
                 "craft_suite_list_folders_handler", params=(), result=("folders",)
             ),
         ),
-        "Use the craft backend Folders operations.",
     ),
     ToolUseContract(
         "backend-folders-media-file-management",
@@ -325,7 +313,6 @@ CONTRACTS = (
                 result=("maybe_cursor",),
             ),
         ),
-        "Use the craft backend Folders (Media File Management) operations.",
     ),
     ToolUseContract(
         "backend-folders-subfolder-management",
@@ -349,7 +336,6 @@ CONTRACTS = (
                 result=("removed_count",),
             ),
         ),
-        "Use the craft backend Folders (Subfolder Management) operations.",
     ),
     ToolUseContract(
         "backend-generate-images",
@@ -388,7 +374,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Images operations.",
     ),
     ToolUseContract(
         "backend-generate-images-angle",
@@ -407,7 +392,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Images (Angle) operations.",
     ),
     ToolUseContract(
         "backend-generate-images-edit",
@@ -441,7 +425,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Images (Edit) operations.",
     ),
     ToolUseContract(
         "backend-generate-images-inpaint",
@@ -460,7 +443,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Images (Inpaint) operations.",
     ),
     ToolUseContract(
         "backend-generate-images-multi-function",
@@ -504,7 +486,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Images (Multi-Function) operations.",
     ),
     ToolUseContract(
         "backend-generate-objects",
@@ -523,7 +504,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Objects operations.",
     ),
     ToolUseContract(
         "backend-generate-objects-multi-function",
@@ -537,7 +517,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Generate Objects (Multi-Function) operations.",
     ),
     ToolUseContract(
         "backend-generate-splats",
@@ -556,7 +535,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Splats operations.",
     ),
     ToolUseContract(
         "backend-generate-video-multi-function",
@@ -615,7 +593,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Video (Multi-Function) operations.",
     ),
     ToolUseContract(
         "backend-generate-videos",
@@ -669,7 +646,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Generate Videos operations.",
     ),
     ToolUseContract(
         "backend-image-studio",
@@ -683,7 +659,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Image Studio operations.",
     ),
     ToolUseContract(
         "backend-internal-minimax-jobs",
@@ -707,7 +682,6 @@ CONTRACTS = (
                 result=("maybe_job",),
             ),
         ),
-        "Use the craft backend Internal (Minimax Jobs) operations.",
     ),
     ToolUseContract(
         "backend-jobs",
@@ -744,7 +718,6 @@ CONTRACTS = (
                 result=("success",),
             ),
         ),
-        "Use the craft backend Jobs operations.",
     ),
     ToolUseContract(
         "backend-mcp-sessions",
@@ -774,7 +747,6 @@ CONTRACTS = (
                 "craft_suite_delete_mcp_session_handler", params=(), result=("success",)
             ),
         ),
-        "Use the craft backend MCP Sessions operations.",
     ),
     ToolUseContract(
         "backend-media-files",
@@ -877,7 +849,6 @@ CONTRACTS = (
                 result=("success",),
             ),
         ),
-        "Use the craft backend Media Files operations.",
     ),
     ToolUseContract(
         "backend-media-files-projects",
@@ -926,7 +897,6 @@ CONTRACTS = (
                 result=("media_file_token",),
             ),
         ),
-        "Use the craft backend Media Files (Projects) operations.",
     ),
     ToolUseContract(
         "backend-media-files-upload",
@@ -985,7 +955,6 @@ CONTRACTS = (
                 result=("media_file_token",),
             ),
         ),
-        "Use the craft backend Media Files (Upload) operations.",
     ),
     ToolUseContract(
         "backend-media-files-deprecated",
@@ -1004,7 +973,6 @@ CONTRACTS = (
                 result=("media_file_token",),
             ),
         ),
-        "Use the craft backend Media Files [Deprecated] operations.",
     ),
     ToolUseContract(
         "backend-misc",
@@ -1018,7 +986,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Misc operations.",
     ),
     ToolUseContract(
         "backend-model-downloads",
@@ -1032,7 +999,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Model Downloads operations.",
     ),
     ToolUseContract(
         "backend-model-weights",
@@ -1085,7 +1051,6 @@ CONTRACTS = (
                 result=("success",),
             ),
         ),
-        "Use the craft backend Model Weights operations.",
     ),
     ToolUseContract(
         "backend-moderation",
@@ -1273,7 +1238,6 @@ CONTRACTS = (
                 "craft_suite_list_user_wallets_handler", params=(), result=("success",)
             ),
         ),
-        "Use the craft backend Moderation operations.",
     ),
     ToolUseContract(
         "backend-omni-api",
@@ -1317,7 +1281,6 @@ CONTRACTS = (
                 result=("media_file_token",),
             ),
         ),
-        "Use the craft backend Omni API operations.",
     ),
     ToolUseContract(
         "backend-omni-gen",
@@ -1401,7 +1364,6 @@ CONTRACTS = (
                 result=("models",),
             ),
         ),
-        "Use the craft backend Omni Gen operations.",
     ),
     ToolUseContract(
         "backend-prompts",
@@ -1419,7 +1381,6 @@ CONTRACTS = (
             ),
             ToolStep("craft_suite_get_prompt_handler", params=(), result=("prompt",)),
         ),
-        "Use the craft backend Prompts operations.",
     ),
     ToolUseContract(
         "backend-stats",
@@ -1433,7 +1394,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Stats operations.",
     ),
     ToolUseContract(
         "backend-subscriptions",
@@ -1447,7 +1407,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Subscriptions operations.",
     ),
     ToolUseContract(
         "backend-tts",
@@ -1461,7 +1420,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend TTS operations.",
     ),
     ToolUseContract(
         "backend-tags",
@@ -1529,7 +1487,6 @@ CONTRACTS = (
                 result=("removed_link_count",),
             ),
         ),
-        "Use the craft backend Tags operations.",
     ),
     ToolUseContract(
         "backend-user-bookmarks",
@@ -1563,7 +1520,6 @@ CONTRACTS = (
                 result=("success",),
             ),
         ),
-        "Use the craft backend User Bookmarks operations.",
     ),
     ToolUseContract(
         "backend-user-ratings",
@@ -1587,7 +1543,6 @@ CONTRACTS = (
                 result=("maybe_rating_value",),
             ),
         ),
-        "Use the craft backend User Ratings operations.",
     ),
     ToolUseContract(
         "backend-user-referral-codes",
@@ -1609,7 +1564,6 @@ CONTRACTS = (
                 result=("referral_codes",),
             ),
         ),
-        "Use the craft backend User Referral Codes operations.",
     ),
     ToolUseContract(
         "backend-users",
@@ -1648,7 +1602,6 @@ CONTRACTS = (
             ),
             ToolStep("craft_suite_get_profile_handler", params=(), result=("badges",)),
         ),
-        "Use the craft backend Users operations.",
     ),
     ToolUseContract(
         "backend-video-info",
@@ -1668,7 +1621,6 @@ CONTRACTS = (
                 "craft_suite_video_info_upload_handler", params=(), result=("kind",)
             ),
         ),
-        "Use the craft backend Video Info operations.",
     ),
     ToolUseContract(
         "backend-video-style-transfer",
@@ -1682,7 +1634,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Video Style Transfer operations.",
     ),
     ToolUseContract(
         "backend-web-referrals",
@@ -1696,7 +1647,6 @@ CONTRACTS = (
                 ),
             ),
         ),
-        "Use the craft backend Web Referrals operations.",
     ),
     ToolUseContract(
         "backend-workflows",
@@ -1725,7 +1675,6 @@ CONTRACTS = (
                 result=("inference_job_token",),
             ),
         ),
-        "Use the craft backend Workflows operations.",
     ),
     ToolUseContract(
         "anicraft-use",
@@ -2143,6 +2092,74 @@ CONTRACTS = (
         ),
         "Use the wordcraft app tools of its prompts.",
     ),
+    # BEGIN generated command contracts (scripts/generate_command_tools.py)
+    ToolUseContract(
+        "app-commands",
+        (
+            ToolStep("anicraft_cmd_doc_set_stage", params=(), result=("result",)),
+            ToolStep("anicraft_cmd_draw_ellipse", params=(), result=("result",)),
+            ToolStep("anicraft_cmd_draw_rect", params=(), result=("result",)),
+            ToolStep("anicraft_cmd_file_export_png", params=(), result=("result",)),
+            ToolStep("cadcraft_cmd_dimlinear", params=(), result=("result",)),
+            ToolStep("cadcraft_cmd_layer_new", params=(), result=("result",)),
+            ToolStep("cadcraft_cmd_pline", params=(), result=("result",)),
+            ToolStep("cadcraft_cmd_text", params=(), result=("result",)),
+            ToolStep("cadcraft_cmd_zoom_extents", params=(), result=("result",)),
+            ToolStep("designcraft_cmd_frame_create", params=(), result=("result",)),
+            ToolStep("designcraft_cmd_object_color", params=(), result=("result",)),
+            ToolStep("designcraft_cmd_text_exitToFrame", params=(), result=("result",)),
+            ToolStep("designcraft_cmd_text_selectStory", params=(), result=("result",)),
+            ToolStep("designcraft_cmd_type_char", params=(), result=("result",)),
+            ToolStep("effectcraft_cmd_comp_new", params=(), result=("result",)),
+            ToolStep("effectcraft_cmd_comp_saveFrameAs", params=(), result=("result",)),
+            ToolStep(
+                "effectcraft_cmd_file_exportLottie", params=(), result=("result",)
+            ),
+            ToolStep("effectcraft_cmd_file_newProject", params=(), result=("result",)),
+            ToolStep("effectcraft_cmd_layer_newSolid", params=(), result=("result",)),
+            ToolStep("effectcraft_cmd_layer_newText", params=(), result=("result",)),
+            ToolStep("effectcraft_cmd_renderQueue_add", params=(), result=("result",)),
+            ToolStep(
+                "effectcraft_cmd_renderQueue_render", params=(), result=("result",)
+            ),
+            ToolStep("figcraft_cmd_file_new", params=(), result=("result",)),
+            ToolStep("figcraft_cmd_image_place", params=(), result=("result",)),
+            ToolStep("filmcraft_cmd_file_exportMedia", params=(), result=("result",)),
+            ToolStep("filmcraft_cmd_file_import", params=(), result=("result",)),
+            ToolStep("filmcraft_cmd_file_newProject", params=(), result=("result",)),
+            ToolStep(
+                "filmcraft_cmd_file_newSequenceFromClip", params=(), result=("result",)
+            ),
+            ToolStep("filmcraft_cmd_graphics_newText", params=(), result=("result",)),
+            ToolStep("filmcraft_cmd_timeline_trim", params=(), result=("result",)),
+            ToolStep("lightcraft_cmd_develop_wb", params=(), result=("result",)),
+            ToolStep(
+                "photocraft_cmd_image_adjustments_exposure",
+                params=(),
+                result=("result",),
+            ),
+            ToolStep(
+                "photocraft_cmd_image_adjustments_hueSaturation",
+                params=(),
+                result=("result",),
+            ),
+            ToolStep("photocraft_cmd_image_crop", params=(), result=("result",)),
+            ToolStep("photocraft_cmd_image_imageSize", params=(), result=("result",)),
+            ToolStep(
+                "photocraft_cmd_layer_flattenImage", params=(), result=("result",)
+            ),
+            ToolStep("photocraft_cmd_type_create", params=(), result=("result",)),
+            ToolStep("soundcraft_cmd_clip_gain", params=(), result=("result",)),
+            ToolStep("soundcraft_cmd_edit_fades_create", params=(), result=("result",)),
+            ToolStep("vectorcraft_cmd_file_new", params=(), result=("result",)),
+            ToolStep("wordcraft_cmd_insert_picture", params=(), result=("result",)),
+            ToolStep("wordcraft_cmd_para_heading1", params=(), result=("result",)),
+            ToolStep("wordcraft_cmd_para_style", params=(), result=("result",)),
+            ToolStep("wordcraft_cmd_text_newParagraph", params=(), result=("result",)),
+        ),
+        "Run the app command tools the prompts name.",
+    ),
+    # END generated command contracts (scripts/generate_command_tools.py)
 )
 
 LINKS = (
@@ -3326,6 +3343,119 @@ LINKS = (
         prompts=("wordcraft-open_and_review",),
         skills=(),
     ),
+    # BEGIN generated command links (scripts/generate_command_tools.py)
+    SurfaceLink(
+        "app-commands",
+        tools=(
+            "anicraft_cmd_doc_set_stage",
+            "anicraft_cmd_draw_ellipse",
+            "anicraft_cmd_draw_rect",
+            "anicraft_cmd_file_export_png",
+        ),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=(
+            "cadcraft_cmd_dimlinear",
+            "cadcraft_cmd_layer_new",
+            "cadcraft_cmd_pline",
+            "cadcraft_cmd_text",
+            "cadcraft_cmd_zoom_extents",
+        ),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=(
+            "designcraft_cmd_frame_create",
+            "designcraft_cmd_object_color",
+            "designcraft_cmd_text_exitToFrame",
+            "designcraft_cmd_text_selectStory",
+            "designcraft_cmd_type_char",
+        ),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=(
+            "effectcraft_cmd_comp_new",
+            "effectcraft_cmd_comp_saveFrameAs",
+            "effectcraft_cmd_file_exportLottie",
+            "effectcraft_cmd_file_newProject",
+            "effectcraft_cmd_layer_newSolid",
+            "effectcraft_cmd_layer_newText",
+            "effectcraft_cmd_renderQueue_add",
+            "effectcraft_cmd_renderQueue_render",
+        ),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=("figcraft_cmd_file_new", "figcraft_cmd_image_place"),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=(
+            "filmcraft_cmd_file_exportMedia",
+            "filmcraft_cmd_file_import",
+            "filmcraft_cmd_file_newProject",
+            "filmcraft_cmd_file_newSequenceFromClip",
+            "filmcraft_cmd_graphics_newText",
+            "filmcraft_cmd_timeline_trim",
+        ),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=("lightcraft_cmd_develop_wb",),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=(
+            "photocraft_cmd_image_adjustments_exposure",
+            "photocraft_cmd_image_adjustments_hueSaturation",
+            "photocraft_cmd_image_crop",
+            "photocraft_cmd_image_imageSize",
+            "photocraft_cmd_layer_flattenImage",
+            "photocraft_cmd_type_create",
+        ),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=("soundcraft_cmd_clip_gain", "soundcraft_cmd_edit_fades_create"),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=("vectorcraft_cmd_file_new",),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "app-commands",
+        tools=(
+            "wordcraft_cmd_insert_picture",
+            "wordcraft_cmd_para_heading1",
+            "wordcraft_cmd_para_style",
+            "wordcraft_cmd_text_newParagraph",
+        ),
+        prompts=("craft-suite-operator",),
+        skills=(),
+    ),
+    # END generated command links (scripts/generate_command_tools.py)
 )
 
 LOCATIONS = (
@@ -7984,4 +8114,958 @@ UPSTREAM_TOOLS = (
         },
         False,
     ),
+    # BEGIN generated command upstream tools (scripts/generate_command_tools.py)
+    UpstreamTool(
+        "anicraft",
+        "cmd_doc_set_stage",
+        'anicraft: Document Settings (command `doc.set_stage`). Params: {width?, height?, fps?, background?: "#rrggbb"} Menu: Modify.',
+        {
+            "additionalProperties": True,
+            "properties": {"background": {}, "fps": {}, "height": {}, "width": {}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "anicraft",
+        "cmd_draw_ellipse",
+        "anicraft: Oval (command `draw.ellipse`). Params: {x, y, w, h, fill?, stroke?, stroke_width?, profile?, cap?, join?, style?, dash?, object?}",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "cap": {},
+                "dash": {},
+                "fill": {},
+                "h": {},
+                "join": {},
+                "object": {},
+                "profile": {},
+                "stroke": {},
+                "stroke_width": {},
+                "style": {},
+                "w": {},
+                "x": {},
+                "y": {},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "anicraft",
+        "cmd_draw_rect",
+        "anicraft: Rectangle (command `draw.rect`). Params: {x, y, w, h, radius?, fill?, stroke?, stroke_width?, profile?, cap?, join?, style?, dash?, object?}",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "cap": {},
+                "dash": {},
+                "fill": {},
+                "h": {},
+                "join": {},
+                "object": {},
+                "profile": {},
+                "radius": {},
+                "stroke": {},
+                "stroke_width": {},
+                "style": {},
+                "w": {},
+                "x": {},
+                "y": {},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "anicraft",
+        "cmd_file_export_png",
+        "anicraft: Export Frame as PNG… (command `file.export_png`). Params: {path, frame? (in the current scene), scale?} Menu: File/Export.",
+        {
+            "additionalProperties": True,
+            "properties": {"frame": {}, "path": {}, "scale": {}},
+            "type": "object",
+        },
+        False,
+    ),
+    UpstreamTool(
+        "cadcraft",
+        "cmd_dimlinear",
+        "cadcraft: Linear (command `dimlinear`). Params: {p1, p2, at, rotation? (degrees; default: horizontal/vertical from `at`), text?} | {object: hex, at} (associative) Menu: Dimension > Linear.",
+        {
+            "additionalProperties": True,
+            "properties": {"at": {}, "p1": {}, "p2": {}, "rotation": {}, "text": {}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "cadcraft",
+        "cmd_layer_new",
+        "cadcraft: New Layer (command `layer.new`). Params: {name, color?, linetype?, lineweight? (mm), current?: bool}",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "color": {},
+                "current": {"type": "boolean"},
+                "linetype": {},
+                "lineweight": {},
+                "name": {},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "cadcraft",
+        "cmd_pline",
+        "cadcraft: Polyline (command `pline`). Params: {vertices: [[x,y] | {p:[x,y], bulge, startWidth, endWidth}], closed?, width?} Menu: Draw > Polyline.",
+        {
+            "additionalProperties": True,
+            "properties": {"closed": {}, "vertices": {"type": "array"}, "width": {}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "cadcraft",
+        "cmd_text",
+        "cadcraft: Single Line Text (command `text`). Params: {at, text, height?, rotation? (degrees), justify?: L|C|R|M|TL|TC|TR|ML|MC|MR|BL|BC|BR} Menu: Draw > Text > Single Line Text.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "at": {},
+                "height": {},
+                "justify": {
+                    "enum": [
+                        "L",
+                        "C",
+                        "R",
+                        "M",
+                        "TL",
+                        "TC",
+                        "TR",
+                        "ML",
+                        "MC",
+                        "MR",
+                        "BL",
+                        "BC",
+                        "BR",
+                    ],
+                    "type": "string",
+                },
+                "rotation": {},
+                "text": {},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "cadcraft",
+        "cmd_zoom_extents",
+        "cadcraft: Zoom Extents (command `zoom.extents`). Menu: View > Zoom > Extents.",
+        {"additionalProperties": True, "properties": {}, "type": "object"},
+        True,
+    ),
+    UpstreamTool(
+        "designcraft",
+        "cmd_frame_create",
+        "designcraft: Create Frame (command `frame.create`). Params: {spread?: index | {kind: doc|parent, index} (a parent spread: index into `parents` of document.inspect), rect: [x0,y0,x1,y1] (spread coords), shape?: rectangle|ellipse|polygon, content?: graphic|text|unassigned, sides?: 6, starInset?: 0–100 (%), text?: string, caret?: bool, vertical?: bool (text: a new vertical story)}",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "caret": {"type": "boolean"},
+                "content": {},
+                "rect": {"type": "array"},
+                "shape": {
+                    "enum": ["rectangle", "ellipse", "polygon"],
+                    "type": "string",
+                },
+                "sides": {},
+                "spread": {},
+                "starInset": {"maximum": 100, "minimum": 0, "type": "number"},
+                "text": {"type": "string"},
+                "vertical": {"type": "boolean"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "designcraft",
+        "cmd_object_color",
+        'designcraft: Apply Color (command `object.color`). Params: {color: "#rrggbb"|{c,m,y,k}(0..100)|[r,g,b](0..255)|{model: rgb|cmyk|gray, r,g,b|c,m,y,k|k}(0..1), target?: fill|stroke, text?: bool, ids?} — an unnamed colour (not in the Swatches panel until Add to Swatches) on the selection (with nothing selected, the colour of new shapes); `text`: on the selected text, or the text of the selected frames (Formatting Affects Text)',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "color": {},
+                "ids": {},
+                "target": {"enum": ["fill", "stroke"], "type": "string"},
+                "text": {"type": "boolean"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "designcraft",
+        "cmd_text_exitToFrame",
+        "designcraft: Select Frame (command `text.exitToFrame`). Params: {}",
+        {"additionalProperties": True, "properties": {}, "type": "object"},
+        True,
+    ),
+    UpstreamTool(
+        "designcraft",
+        "cmd_text_selectStory",
+        "designcraft: Select Story (command `text.selectStory`). Params: {frame, point} — all the text of the story under the point, threaded frames included",
+        {
+            "additionalProperties": True,
+            "properties": {"frame": {}, "point": {}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "designcraft",
+        "cmd_type_char",
+        "designcraft: Character Formatting (command `type.char`). Params: {attrs: {fontFamily?, fontStyle?, size?, leading?: {kind:auto}|{kind:points,value}, tracking?, kerning?, hScale?, vScale?, baselineShift?, fill?, capitalization?, underline?, …}} → null, or, after a fontFamily or fontStyle change, {warnings} naming each font the text now resolves to that isn't available (still applied; a substitute draws the text)",
+        {
+            "additionalProperties": True,
+            "properties": {"attrs": {"type": "object"}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "effectcraft",
+        "cmd_comp_new",
+        "effectcraft: New Composition... (command `comp.new`). Params: {name?, width?, height?, frameRate?, duration? (s), startTime? (s) | startTimecode?, background? [r,g,b]|#hex, pixelAspect?, shutterAngle?, shutterPhase?, motionBlurSamples?, adaptiveSampleLimit? (16–256), preserveFrameRate?: bool, preserveResolution?: bool, renderer?: classic3D|advanced3D, anchor?, open?} Menu: Composition.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "adaptiveSampleLimit": {"description": "adaptiveSampleLimit? (16–256)"},
+                "anchor": {"description": "anchor?"},
+                "background": {"description": "background? [r,g,b]|#hex"},
+                "duration": {"description": "duration? (s)"},
+                "frameRate": {"description": "frameRate?"},
+                "height": {"description": "height?"},
+                "motionBlurSamples": {"description": "motionBlurSamples?"},
+                "name": {"description": "name?"},
+                "open": {"description": "open?"},
+                "pixelAspect": {"description": "pixelAspect?"},
+                "preserveFrameRate": {"description": "preserveFrameRate?: bool"},
+                "preserveResolution": {"description": "preserveResolution?: bool"},
+                "renderer": {"description": "renderer?: classic3D|advanced3D"},
+                "shutterAngle": {"description": "shutterAngle?"},
+                "shutterPhase": {"description": "shutterPhase?"},
+                "startTime": {"description": "startTime? (s) | startTimecode?"},
+                "startTimecode": {"description": "startTime? (s) | startTimecode?"},
+                "width": {"description": "width?"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "effectcraft",
+        "cmd_comp_saveFrameAs",
+        "effectcraft: File... (command `comp.saveFrameAs`). Params: {path (.png; with queue: an output path or template), time?, scale?, queue?: bool (add a Render Queue item from the Frame Default templates instead of writing now), transparent?: bool (default true)} Menu: Composition > Save Frame As.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "path": {
+                    "description": "path (.png; with queue: an output path or template)"
+                },
+                "queue": {
+                    "description": "queue?: bool (add a Render Queue item from the Frame Default templates instead of writing now)"
+                },
+                "scale": {"description": "scale?"},
+                "time": {"description": "time?"},
+                "transparent": {"description": "transparent?: bool (default true)"},
+            },
+            "required": ["path"],
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "effectcraft",
+        "cmd_file_exportLottie",
+        "effectcraft: Lottie JSON... (command `file.exportLottie`). Params: {comp?, path (.json or .lottie), includeExpressions?: bool, textAsShapes?: bool} Menu: File > Export.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "comp": {"description": "comp?"},
+                "includeExpressions": {"description": "includeExpressions?: bool"},
+                "path": {"description": "path (.json or .lottie)"},
+                "textAsShapes": {"description": "textAsShapes?: bool"},
+            },
+            "required": ["path"],
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "effectcraft",
+        "cmd_file_newProject",
+        "effectcraft: New Project (command `file.newProject`). Menu: File > New.",
+        {"additionalProperties": True, "properties": {}, "type": "object"},
+        True,
+    ),
+    UpstreamTool(
+        "effectcraft",
+        "cmd_layer_newSolid",
+        "effectcraft: Solid... (command `layer.newSolid`). Params: {name?, color? #hex|[r,g,b], width?, height?, pixelAspect?} Menu: Layer > New.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "color": {"description": "color? #hex|[r,g,b]"},
+                "height": {"description": "height?"},
+                "name": {"description": "name?"},
+                "pixelAspect": {"description": "pixelAspect?"},
+                "width": {"description": "width?"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "effectcraft",
+        "cmd_layer_newText",
+        "effectcraft: Text (command `layer.newText`). Params: {text?, name? (layer name; default the text), position? [x,y], box? [x,y,w,h] (paragraph text, comp space), vertical?, edit? (start editing), font?, style?, size?, fill?, stroke?, applyFill?, applyStroke?, strokeWidth?, tracking?, leading?, baselineShift?, hScale?, vScale?, tsume?, fauxBold?, fauxItalic?, allCaps?, smallCaps?, baseline?, superscript?, subscript?, kerning?, ligatures?, justify?, indentLeft?, indentRight?, indentFirst?, spaceBefore?, spaceAfter?, direction?, composer?, hangingPunctuation?, strokeOverFill?, lineJoin?} (attributes as layer.setText) Menu: Layer > New.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "allCaps": {"description": "allCaps?"},
+                "applyFill": {"description": "applyFill?"},
+                "applyStroke": {"description": "applyStroke?"},
+                "baseline": {"description": "baseline?"},
+                "baselineShift": {"description": "baselineShift?"},
+                "box": {"description": "box? [x,y,w,h] (paragraph text, comp space)"},
+                "composer": {"description": "composer?"},
+                "direction": {"description": "direction?"},
+                "edit": {"description": "edit? (start editing)"},
+                "fauxBold": {"description": "fauxBold?"},
+                "fauxItalic": {"description": "fauxItalic?"},
+                "fill": {"description": "fill?"},
+                "font": {"description": "font?"},
+                "hScale": {"description": "hScale?"},
+                "hangingPunctuation": {"description": "hangingPunctuation?"},
+                "indentFirst": {"description": "indentFirst?"},
+                "indentLeft": {"description": "indentLeft?"},
+                "indentRight": {"description": "indentRight?"},
+                "justify": {"description": "justify?"},
+                "kerning": {"description": "kerning?"},
+                "leading": {"description": "leading?"},
+                "ligatures": {"description": "ligatures?"},
+                "lineJoin": {"description": "lineJoin?"},
+                "name": {"description": "name? (layer name; default the text)"},
+                "position": {"description": "position? [x,y]"},
+                "size": {"description": "size?"},
+                "smallCaps": {"description": "smallCaps?"},
+                "spaceAfter": {"description": "spaceAfter?"},
+                "spaceBefore": {"description": "spaceBefore?"},
+                "stroke": {"description": "stroke?"},
+                "strokeOverFill": {"description": "strokeOverFill?"},
+                "strokeWidth": {"description": "strokeWidth?"},
+                "style": {"description": "style?"},
+                "subscript": {"description": "subscript?"},
+                "superscript": {"description": "superscript?"},
+                "text": {"description": "text?"},
+                "tracking": {"description": "tracking?"},
+                "tsume": {"description": "tsume?"},
+                "vScale": {"description": "vScale?"},
+                "vertical": {"description": "vertical?"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "effectcraft",
+        "cmd_renderQueue_add",
+        "effectcraft: Add to Render Queue (command `renderQueue.add`). Params: {comp?: id|name, template?: Render Settings template, format?: h264|hevc|av1|prores|uncompressed|webm|png|jpeg|tiff|exr|tga|gif|wav|aiff, output?: path|template, log?: errorsOnly|plusSettings|plusPerFrameInfo, quality?: best|draft|1-100 (jpeg, webm), resolution?: full|half|third|quarter|scale, proxyUse?, effects?, solo?, guideLayers?, colorDepth?, frameBlending?, fieldRender?, pulldown?, motionBlur?, timeSpan?: workArea|comp|custom, start?: s, end?: s, duration?: s, frameRate?: fps|null, skipExisting?: bool, storageOverflow?: bool, channels?: rgb|rgba|alpha, color?, bitrate?: kbps, webmBitrate?, keyframeInterval?, proresProfile?, profile?, level?, rateControl?, webmCodec?, audioBitrate?, opusApplication?, crop?, resize?, includeProjectLink?, audio?: auto|on|off, sampleRate?, audioChannels?, audioFormat?, loop?: bool (values as in setRenderSettings / setOutputModule)} Menu: Composition.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "audio": {"description": "audio?: auto|on|off"},
+                "audioBitrate": {"description": "audioBitrate?"},
+                "audioChannels": {"description": "audioChannels?"},
+                "audioFormat": {"description": "audioFormat?"},
+                "bitrate": {"description": "bitrate?: kbps"},
+                "channels": {"description": "channels?: rgb|rgba|alpha"},
+                "color": {"description": "color?"},
+                "colorDepth": {"description": "colorDepth?"},
+                "comp": {"description": "comp?: id|name"},
+                "crop": {"description": "crop?"},
+                "duration": {"description": "duration?: s"},
+                "effects": {"description": "effects?"},
+                "end": {"description": "end?: s"},
+                "fieldRender": {"description": "fieldRender?"},
+                "format": {
+                    "description": "format?: h264|hevc|av1|prores|uncompressed|webm|png|jpeg|tiff|exr|tga|gif|wav|aiff"
+                },
+                "frameBlending": {"description": "frameBlending?"},
+                "frameRate": {"description": "frameRate?: fps|null"},
+                "guideLayers": {"description": "guideLayers?"},
+                "includeProjectLink": {"description": "includeProjectLink?"},
+                "keyframeInterval": {"description": "keyframeInterval?"},
+                "level": {"description": "level?"},
+                "log": {
+                    "description": "log?: errorsOnly|plusSettings|plusPerFrameInfo"
+                },
+                "loop": {
+                    "description": "loop?: bool (values as in setRenderSettings / setOutputModule)"
+                },
+                "motionBlur": {"description": "motionBlur?"},
+                "opusApplication": {"description": "opusApplication?"},
+                "output": {"description": "output?: path|template"},
+                "profile": {"description": "profile?"},
+                "proresProfile": {"description": "proresProfile?"},
+                "proxyUse": {"description": "proxyUse?"},
+                "pulldown": {"description": "pulldown?"},
+                "quality": {"description": "quality?: best|draft|1-100 (jpeg, webm)"},
+                "rateControl": {"description": "rateControl?"},
+                "resize": {"description": "resize?"},
+                "resolution": {
+                    "description": "resolution?: full|half|third|quarter|scale"
+                },
+                "sampleRate": {"description": "sampleRate?"},
+                "skipExisting": {"description": "skipExisting?: bool"},
+                "solo": {"description": "solo?"},
+                "start": {"description": "start?: s"},
+                "storageOverflow": {"description": "storageOverflow?: bool"},
+                "template": {"description": "template?: Render Settings template"},
+                "timeSpan": {"description": "timeSpan?: workArea|comp|custom"},
+                "webmBitrate": {"description": "webmBitrate?"},
+                "webmCodec": {"description": "webmCodec?"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "effectcraft",
+        "cmd_renderQueue_render",
+        "effectcraft: Render (command `renderQueue.render`). Params: {wait?: bool (default true; the UI renders in the background)}",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "wait": {
+                    "description": "wait?: bool (default true; the UI renders in the background)"
+                }
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "figcraft",
+        "cmd_file_new",
+        "figcraft: New design file [File] (Cmd+N) (command `file.new`). Params: {name?}",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "document": {
+                    "anyOf": [{"type": "integer"}, {"type": "string"}],
+                    "description": "The open file to act on: its `id` (from run_command doc.list, or the `document` open_file and inspect_document return) o",
+                },
+                "name": {},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "figcraft",
+        "cmd_image_place",
+        "figcraft: Place image (command `image.place`). Params: {data (base64) | path, x?, y?, width?, height?, parent?, name? (default Image), target? (an existing layer: the image is added on top of its fills instead of making a layer), mode? (fill|fit|crop|tile)} → {id, image, width, height, imageProfile (its embedded colour profile; null: taken as sRGB)}",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "data": {},
+                "document": {
+                    "anyOf": [{"type": "integer"}, {"type": "string"}],
+                    "description": "The open file to act on: its `id` (from run_command doc.list, or the `document` open_file and inspect_document return) o",
+                },
+                "height": {},
+                "mode": {},
+                "name": {},
+                "parent": {},
+                "target": {},
+                "width": {},
+                "x": {},
+                "y": {},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "filmcraft",
+        "cmd_file_exportMedia",
+        'filmcraft: Media… (command `file.exportMedia`). Params: {"path":str,"preset":str?,"settings":ExportSettings?,"format":"h264|hevc|prores|dnxhr|apv|mjpeg|mxf-op1a|mxf-opatom|png|tiff|bmp|jpg|tga|dpx|exr|gif|wav|aiff|aac|flac"?,"audioCodec":"auto|aac|pcm|flac"?,"flacLevel":0..8=5,"width":u32?,"height":u32?,"fps":f64?,"bitrateKbps":u32?,"bitrateMode":"cbr|vbr1Pass|vbr2Pass|crf"?,"crf":0..51=23,"hardwareEncoding":"off|auto"?,"scale":f32=1,"audio":bool=true,"quality":0..100,"burnCaptions":bool=false,"alpha":bool=false,"exrCompression":"none|rle|zips|zip"?,"captionSidecar":"srt|vtt"?,"loudnessLufs":f64?,"proresProfile":"proxy|lt|standard|hq|4444|4444xq"?,"dnxProfile":"lb|sq|hq|hqx"?,"apvProfile":"422-10|422-12|444-10|444-12"?,"mxfVideoCodec":"dnxhr|proRes|h264"?,"sequence":id?,"range":"entire|inOut|workArea|custom"?,"startSeconds":f64?,"endSeconds":f64?,"wait":bool=false} Menu: File > Export.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "alpha": {"default": False, "type": "boolean"},
+                "apvProfile": {},
+                "audio": {"default": True, "type": "boolean"},
+                "audioCodec": {
+                    "enum": ["auto", "aac", "pcm", "flac"],
+                    "type": "string",
+                },
+                "bitrateKbps": {"type": "integer"},
+                "bitrateMode": {
+                    "enum": ["cbr", "vbr1Pass", "vbr2Pass", "crf"],
+                    "type": "string",
+                },
+                "burnCaptions": {"default": False, "type": "boolean"},
+                "captionSidecar": {"enum": ["srt", "vtt"], "type": "string"},
+                "crf": {"default": 23, "maximum": 51, "minimum": 0, "type": "number"},
+                "dnxProfile": {"enum": ["lb", "sq", "hq", "hqx"], "type": "string"},
+                "endSeconds": {"type": "number"},
+                "exrCompression": {
+                    "enum": ["none", "rle", "zips", "zip"],
+                    "type": "string",
+                },
+                "flacLevel": {
+                    "default": 5,
+                    "maximum": 8,
+                    "minimum": 0,
+                    "type": "number",
+                },
+                "format": {
+                    "enum": [
+                        "h264",
+                        "hevc",
+                        "prores",
+                        "dnxhr",
+                        "apv",
+                        "mjpeg",
+                        "mxf-op1a",
+                        "mxf-opatom",
+                        "png",
+                        "tiff",
+                        "bmp",
+                        "jpg",
+                        "tga",
+                        "dpx",
+                        "exr",
+                        "gif",
+                        "wav",
+                        "aiff",
+                        "aac",
+                        "flac",
+                    ],
+                    "type": "string",
+                },
+                "fps": {"type": "number"},
+                "hardwareEncoding": {"enum": ["off", "auto"], "type": "string"},
+                "height": {"type": "integer"},
+                "loudnessLufs": {"type": "number"},
+                "mxfVideoCodec": {
+                    "enum": ["dnxhr", "proRes", "h264"],
+                    "type": "string",
+                },
+                "path": {"type": "string"},
+                "preset": {"type": "string"},
+                "proresProfile": {},
+                "quality": {"maximum": 100, "minimum": 0, "type": "number"},
+                "range": {
+                    "enum": ["entire", "inOut", "workArea", "custom"],
+                    "type": "string",
+                },
+                "scale": {"default": 1, "type": "number"},
+                "sequence": {},
+                "settings": {},
+                "startSeconds": {"type": "number"},
+                "wait": {"default": False, "type": "boolean"},
+                "width": {"type": "integer"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "filmcraft",
+        "cmd_file_import",
+        'filmcraft: Import… (command `file.import`). Params: {"paths":[str],"bin":binId?,"imageSequence":bool?,"replace":bool?} Menu: File.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "bin": {},
+                "imageSequence": {"type": "boolean"},
+                "paths": {"type": "array"},
+                "replace": {"type": "boolean"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "filmcraft",
+        "cmd_file_newProject",
+        'filmcraft: Project… (command `file.newProject`). Params: {"name":str} Menu: File > New.',
+        {
+            "additionalProperties": True,
+            "properties": {"name": {"type": "string"}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "filmcraft",
+        "cmd_file_newSequenceFromClip",
+        'filmcraft: Sequence From Clip (command `file.newSequenceFromClip`). Params: {"items":[id]?} Menu: File > New.',
+        {
+            "additionalProperties": True,
+            "properties": {"items": {"type": "array"}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "filmcraft",
+        "cmd_graphics_newText",
+        'filmcraft: Text (command `graphics.newText`). Params: {"text":str="New Text","position":[x,y]? (point text: its alignment point on the first baseline; with `box`: the box\'s top-left corner),"box":[w,h]? (paragraph text wrapped in a box this size),"clip":id?,"newClip":bool?,"vertical":bool=false,"size":px=100,"font":str?,"fontStyle":str?,"seconds":f64=5,"track":index?,"time":ticks?} Menu: Graphics and Titles > New Layer.',
+        {
+            "additionalProperties": True,
+            "properties": {"text": {"type": "string"}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "filmcraft",
+        "cmd_timeline_trim",
+        'filmcraft: Trim Edit (command `timeline.trim`). Params: {"clip":id,"edge":"in|out","mode":"regular|ripple","delta":ticks|"deltaFrames":i64,"linked":bool?}',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "clip": {},
+                "delta": {},
+                "edge": {"enum": ["in", "out"], "type": "string"},
+                "linked": {"type": "boolean"},
+                "mode": {"enum": ["regular", "ripple"], "type": "string"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "lightcraft",
+        "cmd_develop_wb",
+        "White Balance (command `develop.wb`). Params: {mode: asShot|auto|daylight|cloudy|shade|tungsten|fluorescent|flash|custom, temp?, tint?}.",
+        {"additionalProperties": True, "type": "object"},
+        True,
+    ),
+    UpstreamTool(
+        "photocraft",
+        "cmd_image_adjustments_exposure",
+        'photocraft: Exposure… (command `image.adjustments.exposure`). Params: {"exposure":-20..20=0,"offset":-0.5..0.5=0,"gamma":0.01..9.99=1} Menu: Image > Adjustments. Needs an open document.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "exposure": {
+                    "default": 0,
+                    "maximum": 20,
+                    "minimum": -20,
+                    "type": "number",
+                },
+                "gamma": {
+                    "default": 1,
+                    "maximum": 9.99,
+                    "minimum": 0.01,
+                    "type": "number",
+                },
+                "offset": {
+                    "default": 0,
+                    "maximum": 0.5,
+                    "minimum": -0.5,
+                    "type": "number",
+                },
+                "wait": {
+                    "description": "Wait for a long command (filters, Content-Aware Fill, Photomerge, …) to finish (default\ntrue). With false it runs as a b",
+                    "type": ["boolean", "null"],
+                },
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "photocraft",
+        "cmd_image_adjustments_hueSaturation",
+        'photocraft: Hue/Saturation… (command `image.adjustments.hueSaturation`). Params: {"hue":-180..180=0,"saturation":-100..100=0,"lightness":-100..100=0,"colorize":bool=false,"reds":json,"yellows":json,"greens":json,"cyans":json,"blues":json,"magentas":json} (per range {"hue","saturation","lightness","range":[4 hue degrees]}; colorize: hue 0..360, saturation 0..100) Menu: Image > Adjustments. Needs an open document.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "blues": {},
+                "colorize": {"default": False, "type": "boolean"},
+                "cyans": {},
+                "greens": {},
+                "hue": {
+                    "default": 0,
+                    "maximum": 180,
+                    "minimum": -180,
+                    "type": "number",
+                },
+                "lightness": {
+                    "default": 0,
+                    "maximum": 100,
+                    "minimum": -100,
+                    "type": "number",
+                },
+                "magentas": {},
+                "reds": {},
+                "saturation": {
+                    "default": 0,
+                    "maximum": 100,
+                    "minimum": -100,
+                    "type": "number",
+                },
+                "wait": {
+                    "description": "Wait for a long command (filters, Content-Aware Fill, Photomerge, …) to finish (default\ntrue). With false it runs as a b",
+                    "type": ["boolean", "null"],
+                },
+                "yellows": {},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "photocraft",
+        "cmd_image_crop",
+        'photocraft: Crop (command `image.crop`). Params: {"x":px,"y":px,"width":px,"height":px,"angle":-3600..3600=0,"deleteCroppedPixels":bool=true,"contentAware":bool=false,"targetWidth":px,"targetHeight":px,"resolution":ppi,"resample":"bicubic|bilinear|nearest|lanczos|preserveDetails"="bicubic"} → {x,y,width,height,documentWidth,documentHeight,resolution} (targetWidth/targetHeight, both or neither: the cropped area is resampled to exactly that size, as Image Size, in the same undo step; resolution: the document\'s new ppi; deleteCroppedPixels false: the pixels past the frame are kept and, unless contentAware, the Background becomes a normal layer, "Layer 0", so an extension is transparent on every layer (with contentAware the Background stays); contentAware: the Crop tool\'s Fill › Content-Aware Fill, the area a rotated or extending crop uncovers filled from its surroundings on the Background, else the active pixel layer) Menu: Image. Needs an open document.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "angle": {
+                    "default": 0,
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "type": "number",
+                },
+                "contentAware": {"default": False, "type": "boolean"},
+                "deleteCroppedPixels": {"default": True, "type": "boolean"},
+                "height": {"type": "number"},
+                "resample": {
+                    "default": "bicubic",
+                    "enum": [
+                        "bicubic",
+                        "bilinear",
+                        "nearest",
+                        "lanczos",
+                        "preserveDetails",
+                    ],
+                    "type": "string",
+                },
+                "resolution": {"type": "number"},
+                "targetHeight": {"type": "number"},
+                "targetWidth": {"type": "number"},
+                "wait": {
+                    "description": "Wait for a long command (filters, Content-Aware Fill, Photomerge, …) to finish (default\ntrue). With false it runs as a b",
+                    "type": ["boolean", "null"],
+                },
+                "width": {"type": "number"},
+                "x": {"type": "number"},
+                "y": {"type": "number"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "photocraft",
+        "cmd_image_imageSize",
+        'photocraft: Image Size… (command `image.imageSize`). Params: {"width":number,"height":number,"units":"px|pt"="px" (points use the document\'s current resolution),"percent":%? (both sides; an explicit side wins),"resolution":ppi,"keepPrintSize":bool=false (with only a resolution: resample the pixels to keep the print size),"scaleStyles":bool=true (scale layer effects with the pixels),"resample":"automatic|preserveDetails|bicubicSmoother|bicubicSharper|bicubicAutomatic|bicubic|nearest|bilinear|lanczos|none"="bicubic"} → {width,height} (the document\'s size after the command; "none" changes the resolution only) Menu: Image. Needs an open document.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "height": {"type": "number"},
+                "wait": {
+                    "description": "Wait for a long command (filters, Content-Aware Fill, Photomerge, …) to finish (default\ntrue). With false it runs as a b",
+                    "type": ["boolean", "null"],
+                },
+                "width": {"type": "number"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "photocraft",
+        "cmd_layer_flattenImage",
+        "photocraft: Flatten Image (command `layer.flattenImage`). Params: {} Menu: Layer. Needs an open document.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "wait": {
+                    "description": "Wait for a long command (filters, Content-Aware Fill, Photomerge, …) to finish (default\ntrue). With false it runs as a b",
+                    "type": ["boolean", "null"],
+                }
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "photocraft",
+        "cmd_type_create",
+        'photocraft: New Type Layer (command `type.create`). Params: {"x":px,"y":px (baseline anchor of point text),"text":str,"box":[x,y,w,h]? (paragraph text),"name":str?,"align":"left|center|right|justify…"?,"orientation":"horizontal|vertical"="horizontal", …character keys: "font","size":pt=12,"color",…} Menu: Layer > New. Needs an open document.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "align": {},
+                "box": {"type": "array"},
+                "color": {},
+                "name": {"type": "string"},
+                "orientation": {
+                    "default": "horizontal",
+                    "enum": ["horizontal", "vertical"],
+                    "type": "string",
+                },
+                "size": {"default": 12, "type": "number"},
+                "text": {"type": "string"},
+                "wait": {
+                    "description": "Wait for a long command (filters, Content-Aware Fill, Photomerge, …) to finish (default\ntrue). With false it runs as a b",
+                    "type": ["boolean", "null"],
+                },
+                "x": {"type": "number"},
+                "y": {"type": "number"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "soundcraft",
+        "cmd_clip_gain",
+        "soundcraft: Clip Gain (command `clip.gain`). Params: {clips?, db | delta_db}",
+        {
+            "additionalProperties": True,
+            "properties": {"clips": {}, "db": {}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "soundcraft",
+        "cmd_edit_fades_create",
+        "soundcraft: Create... (command `edit.fades_create`). Params: {shape?: linear|equal power|s-curve|exponential|logarithmic, tracks?, start?, end?} or {clip: id, side: in|out, length: samples, shape?, curvature?: -1..1} Menu: Edit > Fades.",
+        {
+            "additionalProperties": True,
+            "properties": {"end": {}, "shape": {}, "start": {}, "tracks": {}},
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "vectorcraft",
+        "cmd_file_new",
+        'vectorcraft: New… (command `file.new`). Params: {preset?: a name from file.newPresets (start from it; the other params change it), name?|title?: document name (default Untitled-N), width?: pt=612|"210 mm", height?: pt=792, units?: "Pixels"|"Points"|"Picas"|"Inches"|"Millimeters"|"Centimeters"|"Feet"|"Yards"|"Meters"|"Feet & Inches" (default: prefs unitsGeneral, as print presets; screen presets: Pixels), orientation?: "portrait"|"landscape" (swaps width and height to match), artboards?: n (1–1000), artboardLayout?: {layout?: "gridByRow"|"gridByColumn"|"row"|"column", columns?: n (default: all in one row), spacing?: pt=20, rightToLeft?: bool}, bleed?: pt|[top, bottom, left, right]|{top?, …} (0–72 pt), backgroundContents?: "transparent"|"white" (a white artboard background, not an object), colorMode?: "rgb"|"cmyk" (a CMYK document starts with CMYK swatches and stores the colours applied to it as CMYK), rasterEffectsPpi?: 72|150|300 (1–2400), previewMode?: "default"|"pixel"|"overprint" (o…',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "artboardLayout": {"type": "object"},
+                "artboards": {},
+                "backgroundContents": {
+                    "enum": ["transparent", "white"],
+                    "type": "string",
+                },
+                "bleed": {},
+                "colorMode": {"enum": ["rgb", "cmyk"], "type": "string"},
+                "height": {"default": 792, "type": "number"},
+                "name": {},
+                "orientation": {"enum": ["portrait", "landscape"], "type": "string"},
+                "preset": {},
+                "previewMode": {
+                    "enum": ["default", "pixel", "overprint"],
+                    "type": "string",
+                },
+                "rasterEffectsPpi": {},
+                "units": {},
+                "width": {},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "wordcraft",
+        "cmd_insert_picture",
+        'wordcraft: Pictures (command `insert.picture`). Params: {"path"?: string, "data"?: base64, "width"?: pt, "alt"?: string} Menu: Insert › Illustrations.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "alt": {"type": "string"},
+                "data": {},
+                "doc": {
+                    "description": "Id of the open document to work on (list_documents); the active document when left out. The active document stays active",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "path": {"type": "string"},
+                "width": {"type": "number"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "wordcraft",
+        "cmd_para_heading1",
+        "wordcraft: Heading 1 (command `para.heading1`). Params: {} Menu: Home › Styles.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "doc": {
+                    "description": "Id of the open document to work on (list_documents); the active document when left out. The active document stays active",
+                    "minimum": 0,
+                    "type": "integer",
+                }
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "wordcraft",
+        "cmd_para_style",
+        'wordcraft: Apply Style (command `para.style`). Params: {"style": string (name or id)} Menu: Home › Styles.',
+        {
+            "additionalProperties": True,
+            "properties": {
+                "doc": {
+                    "description": "Id of the open document to work on (list_documents); the active document when left out. The active document stays active",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "style": {"type": "string"},
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    UpstreamTool(
+        "wordcraft",
+        "cmd_text_newParagraph",
+        "wordcraft: New Paragraph (command `text.newParagraph`). Params: {} Menu: Editing.",
+        {
+            "additionalProperties": True,
+            "properties": {
+                "doc": {
+                    "description": "Id of the open document to work on (list_documents); the active document when left out. The active document stays active",
+                    "minimum": 0,
+                    "type": "integer",
+                }
+            },
+            "type": "object",
+        },
+        True,
+    ),
+    # END generated command upstream tools (scripts/generate_command_tools.py)
 )
