@@ -1,15 +1,22 @@
 """Parity with universal-skills PR17's local-source image contract, without a build."""
 
+import configparser
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_image_inputs_are_packaged():
-    """The image is rendered at build time from the shared template; the packaged inputs it installs exist."""
+def test_image_installs_the_published_wheel_only():
+    docker = (ROOT / "docker/Dockerfile").read_text()
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
-    assert version
+    assert f"--only-binary :all: craft-suite-api[mcp]=={version}" in docker
+    assert '".[mcp]"' not in docker
+    assert "COPY " not in docker
+    assert "git clone" not in docker
+    assert "python:3.14-slim@sha256:" in docker
+    assert "USER 10001" in docker
+    assert "FROM mcp AS default" in docker
     for name in [
         "pyproject.toml",
         "README.md",
@@ -23,6 +30,9 @@ def test_image_inputs_are_packaged():
         "api_spec/*.json"
         in metadata["tool"]["setuptools"]["package-data"]["craft_suite_api"]
     )
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(ROOT / ".bumpversion.cfg")
+    assert any("docker/Dockerfile" in section for section in config.sections())
 
 
 def test_source_build_docs_use_exact_reviewed_commit():

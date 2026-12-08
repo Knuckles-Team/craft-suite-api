@@ -28,7 +28,7 @@ from fastmcp.exceptions import ToolError
 from fastmcp.server.middleware import Middleware, MiddlewareContext
 from fastmcp.server.providers.openapi import OpenAPIProvider
 from fastmcp.server.providers.openapi.routing import HTTPRoute
-from fastmcp.tools import Tool, ToolResult
+from fastmcp.tools import InputRequiredToolResult, Tool, ToolResult
 from mcp.types import InputRequiredResult, ToolAnnotations
 from scion_sdk.mcp.confirmation import confirmation_refusal, ctx_confirm_destructive
 
@@ -201,7 +201,7 @@ class BackendGovernance(Middleware):
             ctx, name, confirmation_arguments=arguments, explicit_confirm=confirm
         )
         if isinstance(decision, InputRequiredResult):
-            return decision
+            return InputRequiredToolResult(decision)
         if decision is not True:
             _audit.info("unconfirmed", extra={"tool": name, "write_class": klass})
             payload = confirmation_refusal(ctx, name)

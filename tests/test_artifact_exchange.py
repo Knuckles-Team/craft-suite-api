@@ -21,7 +21,7 @@ EXAMPLE = ROOT / "docs" / "exchange.example.json"
 
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R013")
 def test_every_app_declares_the_exchange_binding() -> None:
-    assert len(UPSTREAMS) == len(APPS) == 16
+    assert len(UPSTREAMS) == len(APPS) == 19
     for decl in UPSTREAMS:
         assert decl.exchange is not None
         assert decl.exchange.path_args == ("path", "dir", "out", "out_dir")
@@ -135,3 +135,4 @@ def test_mcp_extra_carries_the_s3_sink_backend() -> None:
     for extra in ("mcp", "all"):
         pins = " ".join(project["optional-dependencies"][extra])
         assert "scion-sdk[mcp,storage-s3]" in pins
+    assert "craft-suite-api[mcp]==" in (ROOT / "docker" / "Dockerfile").read_text()

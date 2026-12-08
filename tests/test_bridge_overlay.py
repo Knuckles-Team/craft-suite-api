@@ -72,9 +72,9 @@ def test_example_bridge_overlay_validates_and_remote_address_refuses(
         }
 
     served = asyncio.run(statuses())
-    assert len(served) == len(UPSTREAMS) == 16
+    assert len(served) == len(UPSTREAMS) == 19
     assert served["figcraft"]["kind"] == "bridge"
-    assert {entry["state"] for entry in served.values()} == {"inactive"}
+    assert {entry["state"] for entry in served.values()} == {"Unconfigured"}
 
     # A non-loopback bridge address refuses before any token is read.
     base = next(decl for decl in UPSTREAMS if decl.name == "figcraft")

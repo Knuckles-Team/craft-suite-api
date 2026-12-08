@@ -1,5 +1,5 @@
-@prefix : <https://knuckles-team.github.io/ontology/connector/craft-common#> .
 @prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix : <https://knuckles-team.github.io/ontology/connector/craft-suite-api#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -54,11 +54,6 @@
     rdfs:domain :App ;
     rdfs:range xsd:string .
 
-<https://knuckles-team.github.io/ontology/connector/craft-common> a owl:Ontology ;
+<https://knuckles-team.github.io/ontology/connector/craft-suite-api> a owl:Ontology ;
     rdfs:label "ArtCraft Ontology" ;
     rdfs:comment "ArtCraft suite pack classes federated into the KG hub." .
-
-:lifecycleState a owl:ObjectProperty ;
-    rdfs:label "lifecycle state" ;
-    rdfs:comment "The lifecycle state of an app or of the backend component; the state classes come from the scion-sdk connector lifecycle pack." ;
-    rdfs:domain :App .

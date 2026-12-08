@@ -102,11 +102,12 @@ class Dispatch:
     ``id_arg``/``params_arg`` are the run tool's argument names. ``list_args``
     asks the listing for the richest form the app offers. An app whose own
     MCP already serves one tool per command has ``generate=False``: only its
-    dispatch tools are hidden.
+    dispatch tools are hidden. An app whose MCP serves typed tools with no
+    dispatch pair names no ``run_tool`` and hides nothing.
     """
 
     list_tool: str
-    run_tool: str
+    run_tool: str | None = None
     id_arg: str = "id"
     params_arg: str = "params"
     list_args: dict[str, Any] = field(default_factory=dict)
@@ -115,6 +116,8 @@ class Dispatch:
 
     @property
     def dispatch_tools(self) -> tuple[str, ...]:
+        if self.run_tool is None:
+            return self.hidden
         return (self.run_tool, *self.hidden)
 
 
@@ -145,6 +148,14 @@ DISPATCH: dict[str, Dispatch] = {
     ),
     "materialcraft": _ID,
     "texturecraft": _ID,
+    # anicraft's own MCP tools already carry the app prefix, so the
+    # namespaced dispatch names are doubled (anicraft_anicraft_run).
+    "anicraft": Dispatch("anicraft_commands", "anicraft_run", id_arg="command"),
+    # craft-anything serves typed tools (its Essentials plus toolset-managed
+    # groups) with no command registry behind a dispatch pair: no command
+    # tools are generated and no tool is hidden.
+    "craft-anything": Dispatch("list_toolsets", generate=False),
+    "mailcraft": Dispatch("list_commands", "execute", id_arg="command"),
 }
 
 # figcraft lists text lines: ``id[*] — label {params}`` (``*`` = undoable).
@@ -162,6 +173,32 @@ def _unwrap(obj: Any) -> list[Any]:
     return list(obj) if isinstance(obj, list) else []
 
 
+def _text_entries(stripped: str) -> list[Any]:
+    entries: list[Any] = []
+    for line in stripped.splitlines():
+        match = _TEXT_LINE.match(line.strip())
+        if match:
+            entries.append(
+                {
+                    "id": match["id"],
+                    "undoable": bool(match["undo"]),
+                    "label": match["rest"].split(" {", 1)[0],
+                    "params": "{" + match["rest"].split(" {", 1)[1]
+                    if " {" in match["rest"]
+                    else None,
+                }
+            )
+    return entries
+
+
+def _json_entries(stripped: str) -> list[Any]:
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(stripped)
+    except ValueError:
+        obj = None
+    return _unwrap(obj)
+
+
 def parse_registry(text: str, structured: Any = None) -> list[dict[str, Any]]:
     """The command entries of one app's listing: JSON (any wrapper) or text lines.
 
@@ -171,25 +208,9 @@ def parse_registry(text: str, structured: Any = None) -> list[dict[str, Any]]:
     entries: list[Any] = _unwrap(structured) if structured is not None else []
     stripped = text.strip()
     if not entries and stripped[:1] in "[{":
-        try:
-            obj, _ = json.JSONDecoder().raw_decode(stripped)
-        except ValueError:
-            obj = None
-        entries = _unwrap(obj)
+        entries = _json_entries(stripped)
     if not entries:
-        for line in stripped.splitlines():
-            match = _TEXT_LINE.match(line.strip())
-            if match:
-                entries.append(
-                    {
-                        "id": match["id"],
-                        "undoable": bool(match["undo"]),
-                        "label": match["rest"].split(" {", 1)[0],
-                        "params": "{" + match["rest"].split(" {", 1)[1]
-                        if " {" in match["rest"]
-                        else None,
-                    }
-                )
+        entries = _text_entries(stripped)
     seen: set[str] = set()
     out: list[dict[str, Any]] = []
     for entry in entries:
@@ -202,40 +223,62 @@ def parse_registry(text: str, structured: Any = None) -> list[dict[str, Any]]:
     return out
 
 
+class _Segmenter:
+    """Scans a signature one character at a time, collecting top-level segments."""
+
+    def __init__(self) -> None:
+        self.depth = 0
+        self.quote = ""
+        self.segments: list[str] = []
+        self.current: list[str] = []
+        self.closers: list[str] = []
+
+    def _quoted(self, char: str) -> None:
+        self.current.append(char)
+        if char == self.quote:
+            self.quote = ""
+
+    def _plain(self, char: str) -> None:
+        if self.depth == 1 and char == ",":
+            self.segments.append("".join(self.current))
+            self.current = []
+            return
+        self.current.append(char)
+
+    def feed(self, char: str) -> bool:
+        """Consume one character; ``True`` once the outermost brace closes."""
+        if self.quote:
+            self._quoted(char)
+            return False
+        if char in "\"'" and self.depth >= 1:
+            self.quote = char
+            self.current.append(char)
+            return False
+        if char in _PAIRS:
+            self.depth += 1
+            self.closers.append(_PAIRS[char])
+            if self.depth == 1:
+                return False
+        elif self.closers and char == self.closers[-1]:
+            self.depth -= 1
+            self.closers.pop()
+            if self.depth == 0:
+                self.segments.append("".join(self.current))
+                return True
+        self._plain(char)
+        return False
+
+
 def _top_level_segments(signature: str) -> list[str]:
     """The comma-separated segments directly inside the outermost ``{...}``."""
     start = signature.find("{")
     if start < 0 or signature[:start].strip():
         return []
-    depth, quote, segments, current = 0, "", [], []
-    closers: list[str] = []
+    scanner = _Segmenter()
     for char in signature[start:]:
-        if quote:
-            current.append(char)
-            if char == quote:
-                quote = ""
-            continue
-        if char in "\"'" and depth >= 1:
-            quote = char
-            current.append(char)
-            continue
-        if char in _PAIRS:
-            depth += 1
-            closers.append(_PAIRS[char])
-            if depth == 1:
-                continue
-        elif closers and char == closers[-1]:
-            depth -= 1
-            closers.pop()
-            if depth == 0:
-                segments.append("".join(current))
-                return segments
-        if depth == 1 and char == ",":
-            segments.append("".join(current))
-            current = []
-            continue
-        current.append(char)
-    return segments
+        if scanner.feed(char):
+            break
+    return scanner.segments
 
 
 def signature_properties(signature: Any) -> dict[str, dict[str, Any]]:
@@ -273,15 +316,20 @@ def command_tool_name(app: str, command_id: str, taken: set[str]) -> str:
     return name
 
 
+def _menu_text(entry: dict[str, Any]) -> Any:
+    menu = entry.get("menu") or entry.get("location") or entry.get("panel")
+    if isinstance(menu, list):
+        menu = " > ".join(str(m) for m in menu)
+    return menu
+
+
 def _description(app: str, entry: dict[str, Any]) -> str:
     label = str(entry.get("label") or entry["id"])
     parts = [f"{app}: {label} (command `{entry['id']}`)."]
     params = entry.get("params")
     if isinstance(params, str) and params:
         parts.append(f"Params: {params}")
-    menu = entry.get("menu") or entry.get("location") or entry.get("panel")
-    if isinstance(menu, list):
-        menu = " > ".join(str(m) for m in menu)
+    menu = _menu_text(entry)
     if menu:
         parts.append(f"Menu: {menu}.")
     if entry.get("needsDocument"):
@@ -399,6 +447,10 @@ def _literal(text: str) -> Any:
         return None
 
 
+def _open_member(member: str) -> bool:
+    return not _IDENT.match(member) or member.lower() in _OPEN_WORDS
+
+
 def _choices(expr: str) -> list[str] | None:
     """The enum members of ``a|b|c`` or ``"a"|"b"``; ``None`` for a union."""
     if "…" in expr or "..." in expr:
@@ -407,24 +459,16 @@ def _choices(expr: str) -> list[str] | None:
     if len(expr) >= 2 and expr[0] == expr[-1] == '"' and expr.count('"') == 2:
         inner = expr[1:-1]
     members = [part.strip().strip('"') for part in inner.split("|")]
-    if len(members) < 2:
-        return None
-    if any(not _IDENT.match(m) or m.lower() in _OPEN_WORDS for m in members):
+    if len(members) < 2 or any(_open_member(m) for m in members):
         return None
     return members
 
 
-def fragment_schema(segment: str) -> dict[str, Any]:
-    """A compact JSON schema for one documented parameter, or ``{}`` (open).
-
-    Derived from the apps' prose signatures: ``"x":px``, ``"angle":-3600..3600=0``,
-    ``"mode":"rgb|gray"="rgb"``, ``flip?: bool``, ``size?: [w,h] pt``,
-    ``style?: straight|elbow|curved``. Only forms read without doubt are
-    typed; anything else stays open, so a valid call is never refused.
-    """
+def _split_tail(segment: str) -> tuple[str, str | None] | None:
+    """The type expression and default text of a segment, or ``None`` when open."""
     match = _KEY.match(segment)
     if not match:
-        return {}
+        return None
     tail = segment[match.end() :].strip()
     tail = tail.lstrip('"').strip()
     if tail.startswith("?"):
@@ -436,50 +480,77 @@ def fragment_schema(segment: str) -> dict[str, Any]:
     elif tail.startswith(":"):
         expr = tail[1:].strip()
     else:
-        return {}
+        return None
     if expr:
         pieces = _split_top(expr, "=")
         if len(pieces) == 2:
             expr, default_text = pieces[0].strip(), pieces[1].strip()
+    return expr, default_text
+
+
+def _word_type(expr: str) -> dict[str, Any]:
+    word = expr.split()[0].strip('",').lower()
+    if word in ("true", "false"):
+        return {"type": "boolean"}
+    if word in _TYPE_WORDS and len(expr.split()) <= 2 and "|" not in expr:
+        return {"type": _TYPE_WORDS[word]}
+    return {}
+
+
+def _expr_spec(expr: str) -> dict[str, Any]:
+    """The schema of one type expression; ``{}`` when it cannot be read without doubt."""
+    if expr.startswith("["):
+        return {"type": "array"}
+    if expr.startswith("{"):
+        return {"type": "object"}
+    if range_match := _RANGE.match(expr):
+        lo, hi = float(range_match["lo"]), float(range_match["hi"])
+        spec: dict[str, Any] = {"type": "number", "minimum": lo, "maximum": hi}
+        if lo.is_integer() and hi.is_integer():
+            spec["minimum"], spec["maximum"] = int(lo), int(hi)
+        return spec
+    if (members := _choices(expr)) is not None:
+        return {"type": "string", "enum": members}
+    return _word_type(expr) if expr else {}
+
+
+def _with_default(spec: dict[str, Any], default_text: str) -> dict[str, Any]:
+    value = _literal(default_text.split()[0].rstrip(",)"))
+    kind = spec.get("type")
+    if kind is None and isinstance(value, bool | int | float | str):
+        # An untyped parameter with a literal default takes its type.
+        kind = (
+            "boolean"
+            if isinstance(value, bool)
+            else ("string" if isinstance(value, str) else "number")
+        )
+        spec["type"] = kind
+    if kind is not None and fits_value(kind, value):
+        if "enum" not in spec or value in spec["enum"]:
+            spec["default"] = value
+    return spec
+
+
+def fragment_schema(segment: str) -> dict[str, Any]:
+    """A compact JSON schema for one documented parameter, or ``{}`` (open).
+
+    Derived from the apps' prose signatures: ``"x":px``, ``"angle":-3600..3600=0``,
+    ``"mode":"rgb|gray"="rgb"``, ``flip?: bool``, ``size?: [w,h] pt``,
+    ``style?: straight|elbow|curved``. Only forms read without doubt are
+    typed; anything else stays open, so a valid call is never refused.
+    """
+    split = _split_tail(segment)
+    if split is None:
+        return {}
+    expr, default_text = split
     if default_text and "|" in default_text.split(" (")[0]:
         # ``pt=612|"210 mm"``: the default lists alternative value forms.
         return {}
     # Drop a trailing prose note: ``bool (… default true)`` or ``— …``.
     expr = re.split(r"\s+\(|\s+—\s|\s+-\s", expr, maxsplit=1)[0].strip()
     expr = expr.rstrip("?").strip()
-    spec: dict[str, Any] = {}
-    if expr.startswith("["):
-        spec["type"] = "array"
-    elif expr.startswith("{"):
-        spec["type"] = "object"
-    elif range_match := _RANGE.match(expr):
-        lo, hi = float(range_match["lo"]), float(range_match["hi"])
-        spec = {"type": "number", "minimum": lo, "maximum": hi}
-        if lo.is_integer() and hi.is_integer():
-            spec["minimum"], spec["maximum"] = int(lo), int(hi)
-    elif (members := _choices(expr)) is not None:
-        spec = {"type": "string", "enum": members}
-    elif expr:
-        word = expr.split()[0].strip('",').lower()
-        if word in ("true", "false"):
-            spec["type"] = "boolean"
-        elif word in _TYPE_WORDS and len(expr.split()) <= 2 and "|" not in expr:
-            spec["type"] = _TYPE_WORDS[word]
-    if default_text:
-        value = _literal(default_text.split()[0].rstrip(",)"))
-        kind = spec.get("type")
-        if kind is None and isinstance(value, bool | int | float | str):
-            # An untyped parameter with a literal default takes its type.
-            kind = (
-                "boolean"
-                if isinstance(value, bool)
-                else ("string" if isinstance(value, str) else "number")
-            )
-            spec["type"] = kind
-        if kind is not None and fits_value(kind, value):
-            if "enum" not in spec or value in spec["enum"]:
-                spec["default"] = value
-    return spec
+    spec = _expr_spec(expr)
+    return _with_default(spec, default_text) if default_text else spec
 
 
 def fits_value(kind: str, value: Any) -> bool:

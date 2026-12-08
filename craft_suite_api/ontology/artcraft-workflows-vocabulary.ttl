@@ -1,5 +1,5 @@
-@prefix : <https://knuckles-team.github.io/ontology/connector/craft-common#> .
 @prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix : <https://knuckles-team.github.io/ontology/connector/craft-suite-api#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -9,7 +9,7 @@
 # core class by rdfs:subClassOf (the core is rooted under bfo:Entity); this module
 # imports nothing. Individuals live in artcraft-workflows.ttl.
 
-<https://knuckles-team.github.io/ontology/connector/craft-common/workflows-vocabulary> a owl:Ontology ;
+<https://knuckles-team.github.io/ontology/connector/craft-suite-api/workflows-vocabulary> a owl:Ontology ;
     rdfs:label "ArtCraft workflow vocabulary" ;
     rdfs:comment "Classes and properties for proven ArtCraft business workflows, their tool-use contracts, skills, agent prompts and data locations." .
 
@@ -73,6 +73,11 @@
     rdfs:label "Promotional video" ;
     rdfs:comment "A short edited promotional video." ;
     rdfs:subClassOf core:Video .
+
+:InvestigationReport a owl:Class ;
+    rdfs:label "Investigation report" ;
+    rdfs:comment "A report that answers a brief's question, grounded in the evidence ledger of the investigation that produced it." ;
+    rdfs:subClassOf core:CreativeWork .
 
 # -- skills, agent prompts and roles ---------------------------------------------
 

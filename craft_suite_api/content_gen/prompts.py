@@ -1,7 +1,7 @@
 """Render the prompt packs of one app (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R005).
 
 A pure function to JSON text, one prompt per functionality, reusing the key
-set of ``artcraft-specialist.json`` plus ``requires_namespace``. Each prompt
+set of ``artcraft_specialist.json`` plus ``requires_namespace``. Each prompt
 tells the model to activate the namespace first and names only tools the
 snapshot lists.
 """
@@ -32,11 +32,12 @@ def _prompt(
     source: AppSource, functionality, snapshot: ToolSnapshot
 ) -> dict[str, object]:
     app = source.app
-    namespaced = [f"{app}_{tool}" for tool in functionality.tools]
+    ns = source.served_namespace
+    namespaced = [f"{ns}_{tool}" for tool in functionality.tools]
     directive = (
         f"Use only the {app} upstream of the craft-suite-api connector. "
-        f"Activate the namespace `{app}` with registry_activate first; every "
-        f"tool below is namespaced {app}_<tool>. "
+        f"Activate the namespace `{ns}` with registry_activate first; every "
+        f"tool below is namespaced {ns}_<tool>. "
     )
     if namespaced:
         directive += (
@@ -78,26 +79,42 @@ def _prompt(
         "instructions": {
             "core_directive": directive,
             "quality_checklist": [
-                f"the namespace {app} was activated before the first tool call",
+                f"the namespace {ns} was activated before the first tool call",
                 "every tool named in this prompt exists in the app snapshot",
                 "refusals are reported to the operator, never retried silently",
             ],
         },
         "skills": [],
         "tools": namespaced,
-        "requires_namespace": app,
-        "agent": {
-            "kind": "business-role",
-            "business_role": "craft-suite administrator",
-            "tools": ["registry_activate", "registry_status"],
-            "skills": [app],
-            "data": {"reads": ["craft-media-library"], "writes": []},
-            "guardrails": {
-                "approval_required": [],
-                "never": ["expose a credential or a secret value"],
-            },
-            "outputs": ["a summary of each action taken and its result"],
+        "requires_namespace": ns,
+        "agent": _agent(app, functionality.name, namespaced),
+    }
+
+
+#: Tools an app prompt names in its agent definition. The engine caps the
+#: composed pack ontology at 2 MiB and the SDK renders every declared tool
+#: of every prompt into it, so the agent names the leading tools of the
+#: walk; the directive of the prompt still lists every tool in order.
+AGENT_TOOLS = 3
+
+
+def _agent(app: str, name: str, tools: list[str]) -> dict[str, object]:
+    """The agent definition of the connector-surface standard for one prompt."""
+    tools = tools[:AGENT_TOOLS]
+    use_case = name.replace("_", " ")
+    return {
+        "kind": "operator",
+        "tools": tools,
+        "skills": [app],
+        "data": {"reads": ["app-documents"], "writes": ["app-documents"]},
+        "guardrails": {
+            "approval_required": [],
+            "never": [
+                f"Call a tool outside the {app} snapshot.",
+                "Retry a refused call.",
+            ],
         },
+        "outputs": [f"The finished {use_case} result of {app} with its file paths."],
     }
 
 
@@ -106,7 +123,7 @@ def render_prompts(source: AppSource, snapshot: ToolSnapshot) -> Mapping[str, st
     rendered: dict[str, str] = {}
     for functionality in source.functionalities:
         _check_tools(source.app, functionality.tools, snapshot)
-        name = f"{source.app}-{functionality.name}.json".replace("_", "-")
+        name = f"{source.app}-{functionality.name}.json"
         rendered[name] = (
             json.dumps(
                 _prompt(source, functionality, snapshot),

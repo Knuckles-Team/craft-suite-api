@@ -9,17 +9,17 @@ warning (no ``ONTOLOGY_ORPHAN``), and the class queries over
 
 The served path needs the engine server binary (``medulla[server]``,
 resolved by ``medulla.server_binary.resolve_server_binary``; the
-deployment name is ``medulla-server``). Without it the test skips
+deployment name is ``epistemic-graph-server``). Without it the test skips
 with a clear reason: the in-process native engine exposes no
 ``ConnectorPack`` operation, so the import can only be proven served.
 """
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import importlib
 import importlib.metadata
-import os
 import shutil
 import signal
 import subprocess
@@ -30,29 +30,25 @@ from typing import Any
 
 import pytest
 
-from craft_suite_api.upstreams import APPS
-
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R008")
 
 #: The packaged connector's fleet name and ontology namespace.
 CONNECTOR = "craft-suite-api"
-KG = "https://knuckles-team.github.io/ontology/core#"
-CONNECTOR_NS = "https://knuckles-team.github.io/ontology/connector/craft-common#"
+KG = "https://knuckles-team.github.io/ontology/connector/craft-suite-api#"
 
-#: The import authority's tenant. The loopback engine runs in explicit
-#: no-auth mode, whose verified request tenant is its isolated ``local``
-#: namespace; the engine refuses a pack whose context names another tenant.
+#: One loopback tenant/principal for the import authority.
+#: The engine runs in its isolated anonymous mode (``--auth-mode none``):
+#: every request is bound by the engine to the principal ``anonymous`` in
+#: the tenant ``local``. A connector pack is only importable by the
+#: principal its connector is bound to, and that binding names the
+#: principal's persistence id (``principal:sha256:<sha256 of the id>``).
 TENANT = "local"
-#: The principal the no-auth engine verifies every request as; the engine
-#: authorizes a pack import only for the connector's bound importer.
 PRINCIPAL = "anonymous"
-#: The deployment's importer binding for this connector, by persistence id.
-IMPORTERS = (
-    f"{CONNECTOR}=principal:sha256:" + hashlib.sha256(PRINCIPAL.encode()).hexdigest()
-)
+IMPORTER = "principal:sha256:" + hashlib.sha256(PRINCIPAL.encode()).hexdigest()
 
 #: The two class queries of the spec row: each core class must reach the
 #: pack's new subclass.
+CORE = "https://knuckles-team.github.io/ontology/core#"
 CLASS_QUERIES = (
     ("Application", "App"),
     ("Task", "UseCase"),
@@ -71,7 +67,7 @@ def _engine_binary() -> str | None:
         except Exception:  # ServerBinaryNotFoundError
             pass
     # The deployment name of the same binary.
-    for name in ("medulla-server", "medulla-server"):
+    for name in ("epistemic-graph-server", "medulla-server"):
         found = shutil.which(name)
         if found is not None:
             return found
@@ -109,7 +105,7 @@ async def loopback_engine(tmp_path):
     if binary is None:
         pytest.skip(
             "the medulla server binary (medulla[server], e.g. "
-            "medulla-server) is not installed; the served "
+            "epistemic-graph-server) is not installed; the served "
             "ConnectorPack.Import path needs a loopback engine"
         )
 
@@ -119,17 +115,16 @@ async def loopback_engine(tmp_path):
     process = subprocess.Popen(
         [
             binary,
+            "--auth-mode",
+            "none",
             "--socket-path",
             str(socket_path),
             "--persist-dir",
             str(persist_dir),
-            "--auth-mode",
-            "none",
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         start_new_session=True,
-        env={**os.environ, "MEDULLA_CONNECTOR_PACK_IMPORTERS": IMPORTERS},
     )
     client = None
     try:
@@ -158,6 +153,26 @@ async def _pack() -> Any:
     )
     assert content.connector == CONNECTOR
     return await build_connector_content_pack(content)
+
+
+async def _bind_importer(client: Any, context: Any) -> None:
+    """Bind the connector to the loopback principal (the engine re-binds the context)."""
+    key = f"phase4:{CONNECTOR}:bind"
+    await client._send(
+        "ConnectorPack",
+        {
+            "op": {
+                "op": "bind",
+                "request": {
+                    "context": context.model_dump(mode="json"),
+                    "connector": CONNECTOR,
+                    "importer": IMPORTER,
+                },
+            }
+        },
+        None,
+        idempotency_key=key,
+    )
 
 
 async def _import_served(client: Any, pack: Any) -> Any:
@@ -193,53 +208,77 @@ async def _import_served(client: Any, pack: Any) -> Any:
             request_id=1,
             tenant_id=TENANT,
         )
+        if not bound:
+            await _bind_importer(client, context)
+            bound.append(True)
         return catalog, context
 
+    bound: list[bool] = []
     sink = MedullaSink(client, pack_import_authority=authority)
     return await sink.import_pack(pack)
 
 
-async def _sparql_once_projected(client: Any, query: str) -> list[dict[str, Any]]:
-    """Run ``query`` once the imported pack's graph projection is visible.
+async def projected_graph(client: Any) -> str:
+    """The graph the engine projects the imported pack into, once applied."""
+    from medulla import ConnectorPackClient
 
-    An import commits at once, but the engine projects the pack's ontology
-    asynchronously; until it applies, a read that requires the pack abstains
-    with ``PACK_NOT_IMPORTED``.
-    """
-    import asyncio
-
-    from medulla.client import EngineResponseError
-
+    packs = ConnectorPackClient(client)
     deadline = time.monotonic() + 120.0
-    while True:
-        try:
-            return await client.rdf.sparql(query, requires_packs=[CONNECTOR])
-        except EngineResponseError as error:
-            if "PACK_NOT_IMPORTED" not in str(error):
-                raise
-            assert time.monotonic() < deadline, str(error)
-            await asyncio.sleep(0.5)
+    while time.monotonic() < deadline:
+        status = await packs.status(tenant_id=TENANT, connector=CONNECTOR)
+        state = status.projection
+        assert state.projection != "failed", state
+        if state.projection == "applied":
+            return state.graph
+        await asyncio.sleep(0.2)
+    raise AssertionError("the pack projection did not apply in time")
+
+
+async def class_queries(client: Any, tmp_path: Path) -> dict[str, set[str]]:
+    """The subclasses of each core class, read from the pack's projected graph."""
+    from medulla.client import MedullaClient
+
+    graph = await projected_graph(client)
+    reader = await MedullaClient.connect(
+        socket_path=str(tmp_path / "medulla.sock"),
+        auth_mode="none",
+        graph_name=graph,
+    )
+    try:
+        found = {}
+        for parent, _child in CLASS_QUERIES:
+            rows = await reader.rdf.sparql(
+                "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
+                f"SELECT DISTINCT ?child WHERE {{ ?child rdfs:subClassOf <{CORE}{parent}> }}"
+            )
+            found[parent] = {row["child"].strip("<>") for row in rows}
+        return found
+    finally:
+        await reader.close()
 
 
 async def test_pack_imports_without_orphans_and_class_query_reaches_subclasses(
-    loopback_engine,
+    loopback_engine, tmp_path
 ) -> None:
     """T-008: the receipt holds no ontology warning; the class queries reach the subclasses."""
     pack = await _pack()
 
-    # The pack holds the core ontology, one ontology per app, the two
-    # workflow modules and the SDK-derived contracts ontology; the starter
-    # skill, one skill per app and one per proven workflow; and the prompts.
-    package = Path(importlib.import_module("craft_suite_api").__file__).parent
-    workflow_skills = [
-        path
-        for path in (package / "skills").glob("*-*/SKILL.md")
-        if path.parent.name != "artcraft-starter"
-    ]
+    # The pack holds the core ontology, one app ontology per declared app,
+    # the two authored workflow ontology modules, the app and workflow
+    # skills and the prompts of the packaged content.
+    import craft_suite_api
+    from craft_suite_api.upstreams import APPS
+
+    root = Path(list(craft_suite_api.__path__)[0])
+    skill_count = len(list(root.joinpath("skills").glob("*/SKILL.md")))
+    prompt_count = len(list(root.joinpath("prompts").glob("*.json")))
     kinds = Counter(entry.kind.value for entry in pack.archive.entries)
-    assert kinds["ontology"] == 1 + len(APPS) + 2 + 1
-    assert kinds["skill"] == 1 + len(APPS) + len(workflow_skills)
-    assert kinds["prompt"] >= len(APPS)
+    workflow_modules = {"artcraft-workflows.ttl", "artcraft-workflows-vocabulary.ttl"}
+    # The core pack ontology, one per app, the workflow modules and the
+    # served surface-contract module the SDK renders from the declarations.
+    assert kinds["ontology"] == 1 + len(APPS) + len(workflow_modules) + 1
+    assert kinds["skill"] == skill_count
+    assert kinds["prompt"] == prompt_count
 
     result = await _import_served(loopback_engine, pack)
 
@@ -257,13 +296,9 @@ async def test_pack_imports_without_orphans_and_class_query_reaches_subclasses(
         if warning.code.value.startswith("ONTOLOGY")
     ]
 
-    # The class queries over the served graph reach the new subclasses.
-    rows_by_parent = {}
+    # The class queries over the pack's projected graph reach the new
+    # subclasses. The engine projects the committed pack into its own graph
+    # after the import, so the query waits for that projection.
+    rows_by_parent = await class_queries(loopback_engine, tmp_path)
     for parent, child in CLASS_QUERIES:
-        rows = await _sparql_once_projected(
-            loopback_engine,
-            "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
-            f"SELECT DISTINCT ?child WHERE {{ ?child rdfs:subClassOf <{KG}{parent}> }}",
-        )
-        rows_by_parent[parent] = {row["child"] for row in rows}
-        assert f"{CONNECTOR_NS}{child}" in rows_by_parent[parent]
+        assert f"{KG}{child}" in rows_by_parent[parent]

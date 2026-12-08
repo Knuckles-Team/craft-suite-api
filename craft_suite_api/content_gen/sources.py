@@ -35,12 +35,22 @@ class Functionality:
 
 @dataclass(frozen=True)
 class AppSource:
-    """The authored half of an app's content: ``content/apps/<app>.yml``."""
+    """The authored half of an app's content: ``content/apps/<app>.yml``.
+
+    ``namespace`` is the served namespace the tool names carry; it defaults
+    to the app name, which every app's own name serves as.
+    """
 
     app: str
     summary: str
     classes: tuple[AppClass, ...]
     functionalities: tuple[Functionality, ...]
+    namespace: str | None = None
+
+    @property
+    def served_namespace(self) -> str:
+        """The namespace the generated content names in tool references."""
+        return self.namespace or self.app
 
 
 @dataclass(frozen=True)
@@ -64,13 +74,8 @@ class ToolSnapshot:
         return frozenset(tool.name for tool in self.tools)
 
 
-def load_app_source(path: Path) -> AppSource:
-    """Parse one authored app source; the app name must match the file."""
-    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    app = document.get("app")
-    if not isinstance(app, str) or app != path.stem:
-        raise ValueError(f"{path.name}: the app name must match the file name")
-    classes = tuple(
+def _classes(document: dict) -> tuple[AppClass, ...]:
+    return tuple(
         AppClass(
             name=str(item["name"]),
             parent=str(item["parent"]),
@@ -79,7 +84,10 @@ def load_app_source(path: Path) -> AppSource:
         for item in document.get("classes", [])
         if isinstance(item, dict) and item.get("name")
     )
-    functionalities = tuple(
+
+
+def _functionalities(document: dict) -> tuple[Functionality, ...]:
+    return tuple(
         Functionality(
             name=str(item["name"]),
             description=str(item.get("description", "")),
@@ -89,11 +97,20 @@ def load_app_source(path: Path) -> AppSource:
         for item in document.get("functionality", [])
         if isinstance(item, dict) and item.get("name")
     )
+
+
+def load_app_source(path: Path) -> AppSource:
+    """Parse one authored app source; the app name must match the file."""
+    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    app = document.get("app")
+    if not isinstance(app, str) or app != path.stem:
+        raise ValueError(f"{path.name}: the app name must match the file name")
     return AppSource(
         app=app,
         summary=str(document.get("summary", "")).strip(),
-        classes=classes,
-        functionalities=functionalities,
+        classes=_classes(document),
+        functionalities=_functionalities(document),
+        namespace=str(document["namespace"]) if document.get("namespace") else None,
     )
 
 

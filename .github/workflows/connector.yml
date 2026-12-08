@@ -75,12 +75,66 @@ jobs:
       org_site_app_id: ${{ secrets.org_site_app_id }}
       org_site_app_private_key: ${{ secrets.org_site_app_private_key }}
 
+  # Reads the app command registries from the published app packages and compares them with
+  # the declared command tools. Pull requests run it when a file it depends on changed (the
+  # job always reports, so `CI required` is satisfied); main, the nightly schedule and manual
+  # runs always run it.
+  command-registry:
+    name: Command registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide whether the registries are read
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          run=true
+          if [ "$EVENT" = pull_request ]; then
+            changed=$(git diff --name-only "origin/$BASE...HEAD")
+            echo "$changed"
+            if ! echo "$changed" | grep -Eq '^(craft_suite_api/(connector_contracts|app_commands|upstreams)\.py|craft_suite_api/prompts/|scripts/(generate_command_tools|fetch_apps)\.py|tests/(apps\.manifest\.json|test_connector_surface\.py)|pytest\.ini|pyproject\.toml|uv\.lock|\.github/workflows/connector\.yml)'; then
+              run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        if: steps.scope.outputs.run == 'true'
+
+      - name: Cache the app packages
+        if: steps.scope.outputs.run == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/debs
+          key: app-debs-${{ hashFiles('tests/apps.manifest.json') }}
+
+      - name: Download, verify and extract the app packages
+        if: steps.scope.outputs.run == 'true'
+        run: python3 scripts/fetch_apps.py "$RUNNER_TEMP/apps" --cache "$RUNNER_TEMP/debs"
+
+      - name: Compare the declarations with the registries
+        if: steps.scope.outputs.run == 'true'
+        env:
+          CRAFT_SUITE_APPS_DIR: ${{ runner.temp }}/apps
+        run: |
+          uv sync --frozen --extra test
+          uv run --frozen pytest tests/test_connector_surface.py -m live_registry -q -p no:cacheprovider
+
   # The one required status check (reference/ci-standard.md): named in the caller so the
   # ruleset context is exactly `CI required`. Skipped routes pass; failed or cancelled fail.
   ci-required:
     name: CI required
     if: always()
-    needs: [pipeline]
+    needs: [pipeline, command-registry]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -88,6 +142,8 @@ jobs:
       - name: Fail on a failed or cancelled pipeline (skipped is fine)
         env:
           RESULT: ${{ needs.pipeline.result }}
+          REGISTRY: ${{ needs.command-registry.result }}
         run: |
-          echo "pipeline result: $RESULT"
+          echo "pipeline result: $RESULT; command registry result: $REGISTRY"
           case "$RESULT" in failure|cancelled) echo "::error::the pipeline ended $RESULT"; exit 1;; esac
+          case "$REGISTRY" in success) ;; *) echo "::error::the command registry job ended $REGISTRY"; exit 1;; esac

@@ -22,6 +22,7 @@ __all__ = [
     "APPS",
     "FLAGLESS_APPS",
     "ROOT_FLAGS",
+    "NAMESPACES",
     "EXCHANGE",
     "READ_ROOTS_SETTING",
     "WRITE_ROOTS_SETTING",
@@ -30,7 +31,8 @@ __all__ = [
     "root_paths",
 ]
 
-#: The apps that expose an ``mcp`` subcommand, as of the last probe.
+#: The apps that expose an ``mcp`` subcommand, as of the last probe: the
+#: vendor suite in full (nineteen apps).
 APPS = (
     "photocraft",
     "wordcraft",
@@ -48,6 +50,9 @@ APPS = (
     "lightcraft",
     "materialcraft",
     "texturecraft",
+    "anicraft",
+    "craft-anything",
+    "mailcraft",
 )
 
 READ_ROOTS_SETTING = "CRAFT_SUITE_READ_ROOTS"
@@ -57,22 +62,59 @@ READ_FLAG = "--automation-read-root"
 WRITE_FLAG = "--automation-write-root"
 
 #: Apps whose ``mcp`` subcommand has no filesystem-root flags (verified
-#: against ``<app>-cli mcp --help`` in the shipped image). They take no root
+#: against ``<app>-cli mcp`` on the shipped binaries). They take no root
 #: flag, so the operator's root settings cannot reach them and the SDK passes
 #: nothing. Their file access is bounded by the container, not by a flag;
 #: calls that carry a ``path`` argument still run through the artifact
 #: exchange, which stages them in the run directory.
-FLAGLESS_APPS = ("filmcraft", "cadcraft", "gridcraft", "lightcraft")
+FLAGLESS_APPS = (
+    "filmcraft",
+    "cadcraft",
+    "gridcraft",
+    "lightcraft",
+    "craft-anything",
+    "mailcraft",
+)
 
 #: Apps whose root flags have other names than ``READ_FLAG``/``WRITE_FLAG``
 #: (verified against ``<app>-cli mcp --help``). solidcraft takes one
 #: ``--allow-path DIR`` per folder it may read or write, and silently ignores
 #: the automation flags, so without this its exports outside the folders of
-#: designs it opened or saved refused.
+#: designs it opened or saved refused. (mailcraft has a ``--files DIR`` mode,
+#: but its default is the data mode: agents pass and receive file content as
+#: base64 and never name files on the host, so no root flag is declared.)
 ROOT_FLAGS = {
     "materialcraft": ("--read-root", "--write-root"),
     "solidcraft": ("--allow-path", "--allow-path"),
 }
+
+#: Fixed extra arguments beside the ``mcp`` subcommand, per app. mailcraft
+#: gates its power classes behind ``--allow`` (verified against the shipped
+#: binary): headless, everything the owner has not allowed is refused, so
+#: without ``mailbox`` the agent cannot open, inspect or save a mailbox
+#: file, and without ``send`` it cannot write out a message (a send still
+#: needs the per-call ``confirmed`` flag and a real account). The other
+#: classes (delete, accounts, settings, input) stay refused: permanent
+#: deletion, credential changes and live-app input are not part of the
+#: headless suite. craft-anything keeps its target-reading tools
+#: (``core_target_open``, ``core_target_triage``, ``core_text_read``, …)
+#: behind Deep mode (verified against the shipped binary: 30 served tools
+#: without the flag, 39 with it); without it the investigation workflow
+#: cannot look at a target and records no evidence, so findings could never
+#: be grounded. ``--deep`` is read-only (the target's code, files and page
+#: source; nothing runs), so it is the right consent for the headless
+#: suite — ``--allow-run`` (tools that run code or change a device) is
+#: deliberately not passed.
+EXTRA_ARGS = {
+    "mailcraft": ("--allow", "mailbox,send"),
+    "craft-anything": ("--deep",),
+}
+
+#: Apps whose name cannot serve as their own namespace: the SDK namespace
+#: must match ``^[a-z][a-z0-9]{1,23}$`` and ``craft-anything`` holds a
+#: hyphen, so it is declared under the namespace ``craftanything`` (the
+#: served tool names, the ``ns:`` tag and the exchange folder follow it).
+NAMESPACES = {"craft-anything": "craftanything"}
 
 #: The arguments whose relative values land in the run's output directory
 #: (CONN-CRAFT-SUITE-API-APPS-R013). Every app writes beneath its write root.
@@ -110,9 +152,10 @@ def _declare(app: str, read: tuple[str, ...], write: tuple[str, ...]) -> Upstrea
         )
     return UpstreamDecl(
         name=app,
+        namespace=NAMESPACES.get(app),
         kind="stdio",
         command=f"{app}-cli",
-        args=("mcp",),
+        args=("mcp", *EXTRA_ARGS.get(app, ())),
         sandbox=sandbox,
         exchange=EXCHANGE,
     )

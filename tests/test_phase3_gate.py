@@ -1,6 +1,6 @@
 """CONN-CRAFT-SUITE-API-APPS-R011: phase 3 gate — content tier, clean import.
 
-Phase 3 proves the content tier for all eleven apps, calling the checks of
+Phase 3 proves the content tier for all nineteen apps, calling the checks of
 the content rows and adding no content logic:
 
 - ``artcraft-<app>.ttl``, ``<app>/SKILL.md`` and at least one
@@ -8,8 +8,9 @@ the content rows and adding no content logic:
   app and every prompt requires the app's namespace (R003 to R005);
 - the offline drift gate (``scripts/generate_app_content.py --check``) is
   green on the committed content (R007);
-- the pack built from the packaged content holds the twelve ontologies,
-  the twelve skills, a prompt per app and the resource surface, and each
+- the pack built from the packaged content holds the core ontology, one
+  app ontology per declared app, the app and workflow skills, a prompt per
+  app functionality and the resource surface, and each
   app ontology imports the core module only, redeclares no core IRI and
   lets every declared class walk up to the engine's core hierarchy (the
   in-process half of R008's orphan proof).
@@ -24,12 +25,10 @@ green.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import importlib
 import importlib.metadata
 import io
 import json
-import os
 import shutil
 import signal
 import subprocess
@@ -42,7 +41,8 @@ import pytest
 import rdflib
 from rdflib import OWL, RDF, RDFS
 
-from craft_suite_api.upstreams import APPS
+from craft_suite_api.upstreams import APPS, NAMESPACES
+from tests.test_pack_import_served import _import_served, class_queries
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R011")
 
@@ -51,9 +51,9 @@ PACKAGE = REPO / "craft_suite_api"
 CORE_ONTOLOGY = PACKAGE / "ontology" / "artcraft.ttl"
 
 CONNECTOR = "craft-suite-api"
-CORE_IRI = "https://knuckles-team.github.io/ontology/connector/craft-common"
-KG = "https://knuckles-team.github.io/ontology/core#"
-CONNECTOR_NS = "https://knuckles-team.github.io/ontology/connector/craft-common#"
+CORE_IRI = "https://knuckles-team.github.io/ontology/connector/craft-suite-api"
+KG = "https://knuckles-team.github.io/ontology/connector/craft-suite-api#"
+CORE_NS = "https://knuckles-team.github.io/ontology/core#"
 
 #: The engine's top-level classes. The engine ontology is served by the
 #: engine itself, so the in-process orphan proof treats these as roots:
@@ -106,7 +106,7 @@ def _graph(path: Path) -> rdflib.Graph:
 
 def _reachable_core_classes(core: rdflib.Graph) -> set[str]:
     """The engine roots plus every core class that walks up to one."""
-    reachable: set[str] = {KG + name for name in ENGINE_ROOTS}
+    reachable: set[str] = {CORE_NS + name for name in ENGINE_ROOTS}
     moved = True
     while moved:
         moved = False
@@ -166,7 +166,7 @@ def _engine_binary() -> str | None:
             return resolve_server_binary()
         except Exception:  # ServerBinaryNotFoundError
             pass
-    for name in ("medulla-server", "medulla-server"):
+    for name in ("epistemic-graph-server", "medulla-server"):
         found = shutil.which(name)
         if found is not None:
             return found
@@ -195,34 +195,9 @@ async def _wait_for_engine(process: subprocess.Popen, socket_path: Path) -> obje
     raise AssertionError("the loopback engine did not serve its socket in time")
 
 
-async def _sparql_once_projected(client: object, query: str) -> list[dict[str, object]]:
-    """Run ``query`` once the imported pack's graph projection is visible.
-
-    An import commits at once, but the engine projects the pack's ontology
-    asynchronously; until it applies, a read that requires the pack abstains
-    with ``PACK_NOT_IMPORTED``.
-    """
-    from medulla.client import EngineResponseError
-
-    deadline = time.monotonic() + 120.0
-    while True:
-        try:
-            return await client.rdf.sparql(query, requires_packs=[CONNECTOR])
-        except EngineResponseError as error:
-            if "PACK_NOT_IMPORTED" not in str(error):
-                raise
-            assert time.monotonic() < deadline, str(error)
-            await asyncio.sleep(0.5)
-
-
 async def _served_import(engine_path: str, pack: object, tmp_path: Path) -> None:
     """The served ConnectorPack.Import plus the two class queries of R008."""
-    from medulla.generated._shared import (
-        AgentLibraryMutationContext,
-        McpCatalogSnapshotBinding,
-    )
     from medulla.generated.connector_pack import PackImportResultImported
-    from scion_sdk.sinks.medulla import MedullaSink
 
     socket_path = tmp_path / "medulla.sock"
     persist_dir = tmp_path / "persist"
@@ -230,61 +205,22 @@ async def _served_import(engine_path: str, pack: object, tmp_path: Path) -> None
     process = subprocess.Popen(
         [
             engine_path,
+            "--auth-mode",
+            "none",
             "--socket-path",
             str(socket_path),
             "--persist-dir",
             str(persist_dir),
-            "--auth-mode",
-            "none",
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         start_new_session=True,
-        # The no-auth engine verifies every request as ``anonymous``; bind
-        # that principal as this connector's pack importer.
-        env={
-            **os.environ,
-            "MEDULLA_CONNECTOR_PACK_IMPORTERS": f"{CONNECTOR}=principal:sha256:"
-            + hashlib.sha256(b"anonymous").hexdigest(),
-        },
     )
     client = None
     try:
         client = await _wait_for_engine(process, socket_path)
 
-        zero_digest = "0" * 64
-        principal = "anonymous"
-        # The no-auth loopback engine verifies every request as its isolated
-        # ``local`` tenant; the pack context must name that tenant.
-        tenant = "local"
-
-        async def authority(_connector: str) -> tuple[object, object]:
-            """One deterministic loopback authority for the import."""
-            catalog = McpCatalogSnapshotBinding(
-                authorization_scope_digest=zero_digest,
-                catalog_generation=1,
-                child_connection_generation=1,
-                configuration_revision=1,
-                snapshot_digest=zero_digest,
-            )
-            context = AgentLibraryMutationContext(
-                actor_scope="phase3:content-import",
-                attempt_nonce=zero_digest,
-                caller_principal=principal,
-                created_at_ms=0,
-                idempotency_key="phase3:content-import",
-                policy_decision_id="phase3:policy-decision",
-                policy_digest=zero_digest,
-                policy_revision="phase3:v1",
-                principal=principal,
-                purpose_id="phase3:content-import",
-                request_id=1,
-                tenant_id=tenant,
-            )
-            return catalog, context
-
-        sink = MedullaSink(client, pack_import_authority=authority)
-        result = await sink.import_pack(pack)
+        result = await _import_served(client, pack)
 
         # The import lands with a receipt binding this connector, and the
         # receipt holds no ontology warning (no ONTOLOGY_ORPHAN, no
@@ -298,14 +234,10 @@ async def _served_import(engine_path: str, pack: object, tmp_path: Path) -> None
             if warning.code.value.startswith("ONTOLOGY")
         ]
 
-        # The class queries over the served graph reach the new subclasses.
+        # The class queries over the projected pack graph reach the subclasses.
+        found = await class_queries(client, tmp_path)
         for parent, child in (("Application", "App"), ("Task", "UseCase")):
-            rows = await _sparql_once_projected(
-                client,
-                "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
-                f"SELECT DISTINCT ?child WHERE {{ ?child rdfs:subClassOf <{KG}{parent}> }}",
-            )
-            assert f"{CONNECTOR_NS}{child}" in {row["child"] for row in rows}
+            assert f"{KG}{child}" in found[parent]
     finally:
         if client is not None:
             await client.close()
@@ -328,10 +260,9 @@ def test_all_apps_have_content_and_pack_imports_clean(tmp_path) -> None:
         prompts = sorted((PACKAGE / "prompts").glob(f"{app}-*.json"))
         assert prompts, f"{app}: no prompt file"
         for prompt in prompts:
-            assert (
-                json.loads(prompt.read_text(encoding="utf-8"))["requires_namespace"]
-                == app
-            )
+            assert json.loads(prompt.read_text(encoding="utf-8"))[
+                "requires_namespace"
+            ] == (NAMESPACES.get(app) or app)
 
     # (2) R007: the offline drift gate is green on the committed content.
     code, out = _run_check()
@@ -350,11 +281,11 @@ def test_all_apps_have_content_and_pack_imports_clean(tmp_path) -> None:
     workflow_skills = {
         path.parent.name
         for path in (PACKAGE / "skills").glob("*-*/SKILL.md")
-        if path.parent.name != "artcraft-starter"
+        if path.parent.name not in APPS and path.parent.name != "artcraft-starter"
     }
     assert workflow_skills
-    # One more module is the contracts ontology the SDK derives from the
-    # connector's declared tool-use contracts, links, locations and roles.
+    # The core pack ontology, one per app, the workflow modules and the
+    # served surface-contract module the SDK renders from the declarations.
     assert kinds["ontology"] == 1 + len(APPS) + len(workflow_modules) + 1
     assert kinds["skill"] == 1 + len(APPS) + len(workflow_skills)
     assert kinds["prompt"] >= len(APPS)
@@ -386,7 +317,7 @@ def test_all_apps_have_content_and_pack_imports_clean(tmp_path) -> None:
     if binary is None:
         pytest.skip(
             "served pack import not proven: the medulla server binary "
-            "(medulla[server], e.g. medulla-server) is not "
+            "(medulla[server], e.g. epistemic-graph-server) is not "
             "installed; the in-process native engine exposes no "
             "ConnectorPack operation, so the import can only be "
             "proven served."
