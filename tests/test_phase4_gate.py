@@ -29,6 +29,7 @@ a loopback gateway host.
 
 from __future__ import annotations
 
+import importlib
 import inspect
 import json
 import sys
@@ -82,7 +83,7 @@ def _seam_probe() -> str | None:
     (ARBORA-FLEET-R060.3) and the pin operation (ARBORA-FLEET-R059).
     """
     try:
-        import arbora  # noqa: F401
+        importlib.import_module("arbora")
     except ImportError:
         return (
             "arbora is not installed in this environment; the phase 4 gate "

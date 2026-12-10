@@ -126,7 +126,7 @@ def test_flagless_apps_survive_exchange_binding(tmp_path) -> None:
     class _Settings:
         staging_root = tmp_path
 
-    runtime = ExchangeRuntime(_Settings(), None, "craft-suite-api")  # type: ignore[arg-type]
+    runtime = ExchangeRuntime(_Settings(), None, "craft-suite-api")
     for decl in build_upstreams():
         bound = bind_exchange_roots(decl, runtime)
         if decl.name in FLAGLESS_APPS:

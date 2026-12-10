@@ -32,7 +32,9 @@ def sha256(path: Path) -> str:
 def fetch(entry: dict[str, str], cache: Path) -> Path:
     target = cache / entry["deb"]
     if not target.exists() or sha256(target) != entry["sha256"]:
-        urllib.request.urlretrieve(entry["url"], target)  # noqa: S310 - https URL from the committed manifest
+        urllib.request.urlretrieve(
+            entry["url"], target
+        )  # https URL from the committed manifest
     found = sha256(target)
     if found != entry["sha256"]:
         raise SystemExit(

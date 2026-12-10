@@ -43,7 +43,7 @@ EDGES: Final[dict[tuple[str, str, int | None], str]] = {
 }
 
 
-class LifecycleTransitionRefused(Exception):  # noqa: N818 - the row names the refusal
+class LifecycleTransitionRefused(Exception):  # the row names the refusal
     """An event that is illegal in the component's state (typed, never silent)."""
 
     code = LIFECYCLE_TRANSITION_REFUSED
