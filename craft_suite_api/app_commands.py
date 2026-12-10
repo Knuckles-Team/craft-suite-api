@@ -635,7 +635,7 @@ def _exchange_runtime() -> Any:
 
         try:
             _EXCHANGE_RUNTIME = load_exchange_runtime(UPSTREAMS, "craft-suite-api")
-        except Exception as exc:  # noqa: BLE001 - a bad exchange setting never breaks a call; the SDK refuses it at startup
+        except Exception as exc:  # a bad exchange setting never breaks a call; the SDK refuses it at startup
             _logger.warning("command tools run without the exchange: %r", exc)
             _EXCHANGE_RUNTIME = None
     return _EXCHANGE_RUNTIME
@@ -647,7 +647,7 @@ def _caller() -> str:
         from scion_sdk.identity import current_actor
 
         return current_actor().actor_id
-    except Exception:  # noqa: BLE001 - no identity in scope is an anonymous call
+    except Exception:  # no identity in scope is an anonymous call
         return "anonymous"
 
 
@@ -1055,7 +1055,7 @@ class SessionTracker(Middleware):
         self.server = server
         self.sessions: weakref.WeakSet[Any] = weakref.WeakSet()
 
-    async def on_message(self, context, call_next):  # noqa: ANN001 - fastmcp hook
+    async def on_message(self, context, call_next):  # fastmcp hook
         ctx = context.fastmcp_context
         if ctx is not None:
             with contextlib.suppress(Exception):
@@ -1081,7 +1081,7 @@ class SessionTracker(Middleware):
             try:
                 await session.send_tool_list_changed()
                 sent += 1
-            except Exception:  # noqa: BLE001 - a closed session is dropped, never raised
+            except Exception:  # a closed session is dropped, never raised
                 self.sessions.discard(session)
         return sent
 
@@ -1132,7 +1132,9 @@ class AppCommandProvider(Provider):
         for attempt in range(self.retries + 1):
             try:
                 tools = await _read_registry(app, self._apps[app], DISPATCH[app])
-            except Exception as exc:  # noqa: BLE001 - an app failure never blocks the server; the cause is logged
+            except (
+                Exception
+            ) as exc:  # an app failure never blocks the server; the cause is logged
                 _logger.warning("%s: %s: %r", APP_REGISTRY_UNREADABLE, app, exc)
                 tools = []
             if tools:

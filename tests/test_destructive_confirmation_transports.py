@@ -60,7 +60,7 @@ class _Upstream:
         recorded = self.requests
 
         class Handler(BaseHTTPRequestHandler):
-            def do_POST(self) -> None:  # noqa: N802 - http.server API
+            def do_POST(self) -> None:  # http.server API
                 recorded.append(self.path)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
@@ -113,7 +113,7 @@ def jwt_world():
     body = json.dumps(_jwks(keys)).encode()
 
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:  # noqa: N802 - http.server API
+        def do_GET(self) -> None:  # http.server API
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
