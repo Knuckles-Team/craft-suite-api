@@ -1,5 +1,7 @@
 # CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT — The connector serves its packaged content
 
+Part: conn.business.craft-suite-api — craft-suite-api
+
 Owner: craft-suite-api. Cross-repo IDs: `SCION-CONNECTOR-CONTROL-R073`, `SCION-CONNECTOR-CONTROL-R022`, `MEDULLA-TYPED-PACKS-R071.2`, `MEDULLA-TYPED-PACKS-R102.3`, `MEDULLA-TYPED-PACKS-R105`, `CONN-CRAFT-SUITE-API-APPS-R002`.
 
 ## Purpose and user stories
