@@ -1,5 +1,7 @@
 # CONN-CRAFT-SUITE-API-APPS — ArtCraft suite upstream registry
 
+Part: conn.business.craft-suite-api — craft-suite-api
+
 Owner: craft-suite-api. Cross-repo IDs: `SCION-CONNECTOR-CONTROL-R914`, `ARBORA-FLEET-R059`, `ARBORA-FLEET-R060`, `ARBORA-FLEET-R061`, `CONN-CRAFT-SUITE-API-R003`.
 
 ## Purpose and user stories
