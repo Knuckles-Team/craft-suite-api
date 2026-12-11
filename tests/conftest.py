@@ -4,6 +4,22 @@ import httpx
 import pytest
 
 
+@pytest.fixture(scope="session")
+def connector_content_pack():
+    """The connector content pack of the packaged content, built once per session.
+
+    The phase 3 gate (CONN-CRAFT-SUITE-API-APPS-R011) and the served import
+    test (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R008) both capture the same
+    packaged content through the same SDK build: identical work. The session
+    builds the pack once and both tests share the immutable archive.
+    """
+    import asyncio
+
+    from tests.test_pack_import_served import _pack
+
+    return asyncio.run(_pack())
+
+
 @pytest.fixture
 def backend(monkeypatch):
     """Build the backend sub-server over a fake transport.

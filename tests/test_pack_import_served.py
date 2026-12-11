@@ -298,10 +298,11 @@ async def class_queries(client: Any, socket_path: Path) -> dict[str, set[str]]:
 
 async def test_pack_imports_without_orphans_and_class_query_reaches_subclasses(
     loopback_engine,
+    connector_content_pack,
 ) -> None:
     """T-008: the receipt holds no ontology warning; the class queries reach the subclasses."""
     engine, engine_socket = loopback_engine
-    pack = await _pack()
+    pack = connector_content_pack
 
     # The pack holds the core ontology, one app ontology per declared app,
     # the two authored workflow ontology modules, the app and workflow
