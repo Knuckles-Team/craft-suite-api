@@ -29,9 +29,11 @@ The owner must retain failure evidence and use canonical lifecycle tooling to re
 ## Row test entries
 
 - `CONN-CRAFT-SUITE-API-R011`: `tests/test_backend_tools.py::test_every_operation_is_one_typed_tool` must observe the same typed tools with the governance in `backend_governance.py`, and `tests/test_lifecycle_readiness.py` must observe the transition refusals unchanged with the keyword-only failure count.
+- `CONN-CRAFT-SUITE-API-R012`: `tests/test_scion_0_16.py::test_the_scion_sdk_0_16_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.16.0,<0.17, reads uv.lock for a resolved 0.16.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
 
 ## Failure modes
 
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
 | `CONN-CRAFT-SUITE-API-R011` | `CONN-CRAFT-SUITE-API-R008` | `CONN-CRAFT-SUITE-API-R008` | n/a: the split adds no shared mutable state; the governance keeps one middleware instance per server | n/a: no partial-failure path changes; the gate refuses every call wholesale | n/a: the backend tier has no retry path | `CONN-CRAFT-SUITE-API-R002` | `CONN-CRAFT-SUITE-API-R006` | n/a: verbatim module move; the served document pin is unchanged |
+| `CONN-CRAFT-SUITE-API-R012` | n/a: the row reads a manifest and a lock, it takes no input | n/a: the dependency set is fixed by pyproject.toml | n/a: resolution is single-threaded at build time | n/a: the manifest and the lock resolve whole or not at all | n/a: reading them is a pure read | n/a: no I/O beyond the local files | n/a: the row holds no credential | `CONN-CRAFT-SUITE-API-R012` (the bound test fails when a pin leaves the 0.16 line or the lock resolves another line) |
