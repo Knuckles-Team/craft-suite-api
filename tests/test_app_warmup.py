@@ -83,6 +83,7 @@ def _server(fake, monkeypatch, *, wait_s=0.2, retry_s=0.05, apps=None):
     return server, provider, calls
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.3")
 def test_listing_answers_at_once_and_each_app_lands_with_list_changed(
     monkeypatch,
 ) -> None:
@@ -113,6 +114,7 @@ def test_listing_answers_at_once_and_each_app_lands_with_list_changed(
     asyncio.run(scenario())
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R022")
 def test_a_call_to_a_warming_app_waits_then_refuses_retryable(monkeypatch) -> None:
     async def scenario():
         gate = asyncio.Event()

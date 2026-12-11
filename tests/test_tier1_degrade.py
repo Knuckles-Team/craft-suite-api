@@ -146,6 +146,7 @@ def test_unusable_backend_setting_starts_and_refuses_typed(
     ],
     ids=lambda v: v if isinstance(v, str) and v.isalpha() else None,
 )
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R001.1")
 def test_backend_detail_is_rendered_from_the_lifecycle_state(
     monkeypatch, case, env, view, state
 ) -> None:

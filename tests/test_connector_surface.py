@@ -29,6 +29,7 @@ def _declared_commands() -> dict:
     return {t.name: t for t in declaration.upstream_tools if "_cmd_" in t.name}
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012.1")
 def test_the_served_surface_is_complete() -> None:
     """Contracts, links, locations, roles and agent prompts leave no gap."""
     assert surface_check("craft_suite_api") == []

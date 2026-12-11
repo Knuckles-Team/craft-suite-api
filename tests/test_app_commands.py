@@ -99,6 +99,7 @@ def test_names_are_unique_and_bounded() -> None:
     assert len(long) <= MAX_NAME
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R022")
 def test_listing_stays_within_a_gateway_response() -> None:
     # A gateway reads tools/list as one response (8 MiB SSE cap); the largest
     # registry (about 1000 commands) must stay far below its share of it.

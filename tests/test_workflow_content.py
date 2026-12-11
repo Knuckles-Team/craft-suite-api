@@ -59,6 +59,7 @@ def _reaches_entity(cls, graph: rdflib.Graph, seen=frozenset()) -> bool:
     )
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010")
 def test_every_packaged_class_rolls_up_to_core_without_importing_it() -> None:
     pack = _pack_graph()
     assert (None, OWL.imports, CORE_IRI) not in pack
@@ -154,6 +155,7 @@ def test_agent_prompts_are_complete_definitions_linked_in_the_ontology() -> None
             assert f"`{tool}`" in directive, (name, tool)
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.1")
 def test_pack_declares_no_lifecycle_state_classes_of_its_own() -> None:
     """CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.1: reuse, never redeclare."""
     pack = _pack_graph()
@@ -179,6 +181,7 @@ def test_pack_declares_no_lifecycle_state_classes_of_its_own() -> None:
     assert (None, OWL.imports, CORE_IRI) not in pack
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.2")
 def test_every_app_skill_states_the_not_ready_refusals_and_retry() -> None:
     """CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.2."""
     from craft_suite_api.upstreams import APPS
