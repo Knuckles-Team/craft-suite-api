@@ -29,3 +29,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T025 [US1] CONN-CRAFT-SUITE-API-APPS-R018.4 Wiring and hot-path proof: a broken backend never reports ready.
 - [ ] T026 [US1] CONN-CRAFT-SUITE-API-APPS-R001.1 Backend readiness detail comes from the backend lifecycle.
 - [ ] T027 [US1] CONN-CRAFT-SUITE-API-APPS-R021 Per-app consent flags join the mcp command.
+- [ ] T028 [US1] CONN-CRAFT-SUITE-API-APPS-R022 Split the app command assembly into focused modules; the served tool set, warm-up states and refusals stay unchanged and `WARMUP` is owned by the module that defines it.

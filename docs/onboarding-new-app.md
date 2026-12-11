@@ -39,7 +39,7 @@ root raises before the server starts.
 
 ## 3 — Declare the dispatch
 
-In `craft_suite_api/app_commands.py`, one `Dispatch` entry per app:
+In `craft_suite_api/app_dispatch.py`, one `Dispatch` entry per app:
 `Dispatch(list_tool, run_tool, id_arg=...)` names the app's registry
 listing command and its runner. Two shapes:
 

@@ -4,12 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from craft_suite_api.app_commands import (
-    DISPATCH,
-    build_command_tools,
-    fragment_schema,
-    typed_properties,
-)
+from craft_suite_api.app_command_build import build_command_tools
+from craft_suite_api.app_dispatch import DISPATCH
+from craft_suite_api.app_param_fragments import fragment_schema, typed_properties
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R019")
 
@@ -92,7 +89,9 @@ def test_pdfcraft_json_schema_params_are_served_as_the_schema() -> None:
             "required": ["doc"],
         },
     }
-    (tool,) = build_command_tools("pdfcraft", DISPATCH["pdfcraft"], [entry], RUN)
+    (tool,) = build_command_tools(
+        "pdfcraft", DISPATCH["pdfcraft"], entries=[entry], run_schema=RUN
+    )
     assert tool.parameters["properties"]["doc"] == {"type": "integer", "minimum": 1}
     assert tool.parameters["properties"]["at"] == {"type": "integer", "minimum": 1}
     assert tool.parameters["required"] == ["doc"]

@@ -38,13 +38,13 @@ def backend_probe() -> ProbeResult:
 
 def app_probe(app: str) -> ProbeResult:
     """The registry load of one app (``AppWarmup``), as a result."""
-    from . import app_commands
+    from . import app_warmup
     from .lifecycle import READY, WARMING
 
-    warmup = app_commands.WARMUP
+    warmup = app_warmup.WARMUP
     component = None if warmup is None else warmup.components.get(app)
     if component is None or component.state == WARMING:
         return ProbeResult(False, "APP_WARMING")
     if component.state == READY:
         return ProbeResult(True)
-    return ProbeResult(False, app_commands.APP_REGISTRY_UNREADABLE)
+    return ProbeResult(False, app_warmup.APP_REGISTRY_UNREADABLE)

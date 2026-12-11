@@ -2,7 +2,7 @@
 """Declare the app command tools the packaged prompts name (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012).
 
 The ``<app>_cmd_<command>`` tools exist only at runtime: each app engine keeps
-a command registry and ``craft_suite_api.app_commands`` serves one tool per
+a command registry and ``craft_suite_api.app_command_build`` serves one tool per
 command. The connector-surface standard needs a declared schema for every
 tool a prompt names, so this script reads each app's registry, keeps the
 commands the prompts name and writes them as literal ``UpstreamTool`` calls
@@ -47,13 +47,16 @@ async def registry(app: str) -> dict[str, tuple[str, dict[str, Any], bool]]:
     from fastmcp import Client
     from fastmcp.client.transports import StdioTransport
 
-    from craft_suite_api import app_commands as ac
+    from craft_suite_api import app_command_build
+    from craft_suite_api.app_dispatch import DISPATCH
     from craft_suite_api.upstreams import UPSTREAMS
 
     decl = next(d for d in UPSTREAMS if d.name == app)
-    dispatch = ac.DISPATCH[app]
+    dispatch = DISPATCH[app]
     if dispatch.generate:
-        tools = await ac._read_registry(app, (decl.command, *decl.args), dispatch)
+        tools = await app_command_build._read_registry(
+            app, (decl.command, *decl.args), dispatch
+        )
         return {
             t.name: (
                 t.description or "",
@@ -64,7 +67,7 @@ async def registry(app: str) -> dict[str, tuple[str, dict[str, Any], bool]]:
         }
     # An app whose own MCP serves one tool per command: its tools, namespaced.
     transport = StdioTransport(decl.command, list(decl.args))
-    async with Client(transport, timeout=ac.LIST_TIMEOUT_S) as client:
+    async with Client(transport, timeout=app_command_build.LIST_TIMEOUT_S) as client:
         listed = await client.list_tools()
     return {
         f"{app}_{t.name}": (

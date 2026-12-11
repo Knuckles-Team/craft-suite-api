@@ -17,8 +17,9 @@ from pathlib import Path
 import pytest
 from fastmcp import Client, FastMCP
 
-from craft_suite_api import app_commands
-from craft_suite_api.app_commands import DISPATCH, build_command_tools
+from craft_suite_api import app_command_tool
+from craft_suite_api.app_command_build import build_command_tools
+from craft_suite_api.app_dispatch import DISPATCH
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R020")
 
@@ -45,15 +46,17 @@ def exchange(monkeypatch, tmp_path):
     settings.write_text(json.dumps(document))
     monkeypatch.setenv("SCION_EXCHANGE_FILE", str(settings))
     monkeypatch.setenv("SCION_EXCHANGE_STAGING_ROOT", str(tmp_path / "staging"))
-    monkeypatch.setattr(app_commands, "_EXCHANGE_RUNTIME", app_commands._UNSET)
+    monkeypatch.setattr(app_command_tool, "_EXCHANGE_RUNTIME", app_command_tool._UNSET)
     yield tmp_path
-    monkeypatch.setattr(app_commands, "_EXCHANGE_RUNTIME", app_commands._UNSET)
+    monkeypatch.setattr(app_command_tool, "_EXCHANGE_RUNTIME", app_command_tool._UNSET)
 
 
 def _server(entries, app, run):
     server = FastMCP("fixture")
     server.tool(name=f"{app}_{DISPATCH[app].run_tool}")(run)
-    for tool in build_command_tools(app, DISPATCH[app], entries, RUN):
+    for tool in build_command_tools(
+        app, DISPATCH[app], entries=entries, run_schema=RUN
+    ):
         server.add_tool(tool)
     return server
 
@@ -96,7 +99,7 @@ def test_nested_paths_are_staged_placed_and_published(exchange) -> None:
 def test_a_background_job_is_awaited_before_its_output_is_published(
     exchange, monkeypatch
 ) -> None:
-    monkeypatch.setattr(app_commands, "JOB_WAIT_S", 30.0)
+    monkeypatch.setattr(app_command_tool, "JOB_WAIT_S", 30.0)
     state = {"polls": 0, "path": None}
 
     def run(id: str, params: dict | None = None) -> object:
@@ -152,7 +155,7 @@ def test_a_failed_job_answers_an_error(exchange, monkeypatch) -> None:
 
 
 def test_only_real_output_paths_move_into_the_run() -> None:
-    from craft_suite_api.app_commands import output_path_args
+    from craft_suite_api.app_output_paths import output_path_args
 
     assert output_path_args(
         {
@@ -173,11 +176,12 @@ def test_app_tools_keep_non_file_paths(exchange) -> None:
     from fastmcp.server.providers.proxy import ProxyTool
     from scion_sdk.mcp.upstreams.exchange import ExchangeProxyTool
 
-    from craft_suite_api.app_commands import ExchangeOutputPaths
+    from craft_suite_api.app_output_paths import output_path_args
+    from craft_suite_api.app_tool_transforms import ExchangeOutputPaths
     from craft_suite_api.upstreams import UPSTREAMS
 
     decl = next(d for d in UPSTREAMS if d.name == "effectcraft")
-    runtime = app_commands._exchange_runtime()
+    runtime = app_command_tool._exchange_runtime()
     proxy = ProxyTool(lambda: None, name="effectcraft_set_property", parameters={})
     native = ExchangeProxyTool.bind(proxy, decl, runtime)
 
@@ -186,18 +190,18 @@ def test_app_tools_keep_non_file_paths(exchange) -> None:
 
     wrapped = _asyncio.run(ExchangeOutputPaths().get_tool("x", call_next))
     assert isinstance(wrapped, ExchangeProxyTool) and wrapped is not native
-    wrapped._call_path_args = app_commands.output_path_args(
+    wrapped._call_path_args = output_path_args(
         {"path": "transform/opacity", "value": 50}
     )
     assert wrapped._spec().path_args == ()
-    wrapped._call_path_args = app_commands.output_path_args({"path": "frame.png"})
+    wrapped._call_path_args = output_path_args({"path": "frame.png"})
     assert wrapped._spec().path_args == ("path",)
 
 
 def test_root_relative_apps_get_paths_relative_to_their_roots(exchange) -> None:
-    from craft_suite_api.app_commands import ROOT_RELATIVE_APPS, root_relative
+    from craft_suite_api.app_output_paths import ROOT_RELATIVE_APPS, root_relative
 
-    runtime = app_commands._exchange_runtime()
+    runtime = app_command_tool._exchange_runtime()
     staging = exchange / "staging"
     assert {"materialcraft", "texturecraft"} <= ROOT_RELATIVE_APPS
     assert root_relative(

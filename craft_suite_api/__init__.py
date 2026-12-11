@@ -22,10 +22,10 @@ async def _tier1_readiness() -> Readiness:
     is made and no exception escapes: a bad or missing configuration reads
     ``not_configured`` or ``invalid`` (R001.1).
     """
-    from . import app_commands
+    from . import app_warmup
     from .lifecycle import BACKEND, DEGRADED, backend_view, record_backend
 
-    warmup = app_commands.WARMUP
+    warmup = app_warmup.WARMUP
     apps = warmup.readiness_detail() if warmup is not None else {}
     warm = warmup is None or warmup.settled
     if BACKEND.state != DEGRADED:

@@ -16,16 +16,13 @@ from mcp.client.subscriptions import listen
 from mcp.server.subscriptions import ToolsListChanged
 from scion_sdk.mcp.change_events import serve_change_subscriptions
 
-from craft_suite_api import _tier1_readiness, app_commands
-from craft_suite_api.app_commands import (
-    APP_REGISTRY_UNREADABLE,
-    APP_WARMING,
-    DISPATCH,
-    AppCommandProvider,
-    HideDispatchTools,
-    SessionTracker,
-    build_command_tools,
-)
+from craft_suite_api import _tier1_readiness, app_command_provider, app_warmup
+from craft_suite_api.app_command_build import build_command_tools
+from craft_suite_api.app_command_provider import AppCommandProvider
+from craft_suite_api.app_dispatch import DISPATCH
+from craft_suite_api.app_session_tracker import SessionTracker
+from craft_suite_api.app_tool_transforms import HideDispatchTools
+from craft_suite_api.app_warmup import APP_REGISTRY_UNREADABLE, APP_WARMING
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018")
 
@@ -52,11 +49,13 @@ class FakeRegistries:
         if app in self.gates:
             await self.gates[app].wait()
         entries = [{"id": "file.new", "params": "{width?: px}"}]
-        return build_command_tools(app, DISPATCH[app], entries, RUN_SCHEMA)
+        return build_command_tools(
+            app, DISPATCH[app], entries=entries, run_schema=RUN_SCHEMA
+        )
 
 
 def _server(fake, monkeypatch, *, wait_s=0.2, retry_s=0.05, apps=None):
-    monkeypatch.setattr(app_commands, "_read_registry", fake)
+    monkeypatch.setattr(app_command_provider, "_read_registry", fake)
     calls: list[tuple[str, str]] = []
     server = FastMCP("fixture")
     apps = apps or ("photocraft", "filmcraft", "pdfcraft")
@@ -221,4 +220,4 @@ def test_readiness_waits_for_every_app_to_settle(monkeypatch) -> None:
     try:
         asyncio.run(scenario())
     finally:
-        monkeypatch.setattr(app_commands, "WARMUP", None)
+        monkeypatch.setattr(app_warmup, "WARMUP", None)
