@@ -25,8 +25,6 @@ green.
 from __future__ import annotations
 
 import asyncio
-import importlib
-import importlib.metadata
 import io
 import json
 import shutil
@@ -146,20 +144,6 @@ def _app_ontology_clean(app: str, core: rdflib.Graph, reachable: set[str]) -> No
     assert all(parent in reachable for _, parent in parents), app
 
 
-async def _build_pack() -> object:
-    """The connector content pack of the packaged content (R008 entry)."""
-    from scion_sdk.artifacts.pack import build_connector_content_pack
-    from scion_sdk.mcp.content import ConnectorContent
-
-    package = importlib.import_module("craft_suite_api")
-    root = Path(list(package.__path__)[0])
-    content = ConnectorContent.for_package(
-        "craft_suite_api", root, importlib.metadata.version("craft-suite-api")
-    )
-    assert content.connector == CONNECTOR
-    return await build_connector_content_pack(content)
-
-
 async def _served_import(engine_path: str, pack: object) -> None:
     """The served ConnectorPack.Import plus the two class queries of R008.
 
@@ -221,7 +205,9 @@ async def _served_import(engine_path: str, pack: object) -> None:
         shutil.rmtree(runtime, ignore_errors=True)
 
 
-def test_all_apps_have_content_and_pack_imports_clean() -> None:
+def test_all_apps_have_content_and_pack_imports_clean(
+    connector_content_pack,
+) -> None:
     # (1) R003 to R005: the generated ontology, skill and prompts per app.
     for app in APPS:
         ontology = PACKAGE / "ontology" / f"artcraft-{app}.ttl"
@@ -243,7 +229,7 @@ def test_all_apps_have_content_and_pack_imports_clean() -> None:
     assert f"check clean: {len(APPS)} apps" in out
 
     # (3) R008: the pack of the packaged content, and its structure.
-    pack = asyncio.run(_build_pack())
+    pack = connector_content_pack
     entries = pack.archive.entries
     kinds = Counter(entry.kind.value for entry in entries)
     # The authored workflow content (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R009)
