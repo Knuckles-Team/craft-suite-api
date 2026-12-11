@@ -18,3 +18,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T012 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.2 Skills and prompts state how to read an app that is not ready.
 - [x] T013 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R011 Pack extends only the core ontology.
 - [x] T014 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012 The connector declares its whole surface.
+- [x] T015 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012.1 Split the surface declarations into focused modules under `surface/`; the five tuples keep their order and content and the command-tool generator writes its blocks as whole generated modules.

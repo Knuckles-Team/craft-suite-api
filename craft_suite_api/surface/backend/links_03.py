@@ -1,0 +1,66 @@
+"""Backend tag links, in served order (part 3)."""
+
+from scion_sdk.surface_contracts import SurfaceLink
+
+LINKS = (
+    SurfaceLink(
+        "backend-user-referral-codes",
+        tools=(
+            "craft_suite_delete_referral_code_handler",
+            "craft_suite_create_referral_code_handler",
+            "craft_suite_list_referral_codes_handler",
+        ),
+        prompts=(),
+        skills=("artcraft-starter",),
+    ),
+    SurfaceLink(
+        "backend-users",
+        tools=(
+            "craft_suite_google_sso_handler",
+            "craft_suite_create_account_handler",
+            "craft_suite_login_handler",
+            "craft_suite_logout_handler",
+            "craft_suite_session_info_handler",
+            "craft_suite_session_token_info_handler",
+            "craft_suite_change_password_handler",
+            "craft_suite_edit_email_handler",
+            "craft_suite_edit_username_handler",
+            "craft_suite_get_profile_handler",
+        ),
+        prompts=(),
+        skills=("artcraft-starter",),
+    ),
+    SurfaceLink(
+        "backend-video-info",
+        tools=(
+            "craft_suite_video_info_notes_handler",
+            "craft_suite_video_info_read_info_handler",
+            "craft_suite_video_info_upload_handler",
+        ),
+        prompts=(),
+        skills=("artcraft-starter",),
+    ),
+    SurfaceLink(
+        "backend-video-style-transfer",
+        tools=("craft_suite_enqueue_video_style_transfer_handler",),
+        prompts=(),
+        skills=("artcraft-starter",),
+    ),
+    SurfaceLink(
+        "backend-web-referrals",
+        tools=("craft_suite_log_web_referral_handler",),
+        prompts=(),
+        skills=("artcraft-starter",),
+    ),
+    SurfaceLink(
+        "backend-workflows",
+        tools=(
+            "craft_suite_enqueue_live_portrait_workflow_handler",
+            "craft_suite_enqueue_face_fusion_workflow_handler",
+            "craft_suite_enqueue_studio_workflow_handler",
+            "craft_suite_enqueue_video_style_transfer_workflow_handler",
+        ),
+        prompts=(),
+        skills=("artcraft-starter",),
+    ),
+)
