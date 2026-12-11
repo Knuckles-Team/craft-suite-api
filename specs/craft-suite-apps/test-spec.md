@@ -31,3 +31,13 @@ Governing spec: [spec.md](spec.md).
 | T-025 | `CONN-CRAFT-SUITE-API-APPS-R018.4` | `tests/test_lifecycle_readiness.py::test_ready_shows_broken_backend_and_app_as_not_ready_and_recovers` (planned) | A broken component is visible in `/ready`. |
 | T-026 | `CONN-CRAFT-SUITE-API-APPS-R001.1` | `tests/test_tier1_degrade.py::test_backend_detail_is_rendered_from_the_lifecycle_state` (planned) | One source of backend state. |
 | T-027 | `CONN-CRAFT-SUITE-API-APPS-R021` | `tests/test_upstream_declarations.py::test_consent_flags_join_the_mcp_command` | mailcraft's command line carries `--allow mailbox,send` and craft-anything's carries `--deep`; the other seventeen apps' command lines hold no extra args, and `--allow-run` reaches no command line. |
+
+## Row test entries
+
+- `CONN-CRAFT-SUITE-API-APPS-R022`: `tests/test_app_commands.py::test_listing_stays_within_a_gateway_response` must observe the same command tools built from the split modules, and `tests/test_app_warmup.py::test_a_call_to_a_warming_app_waits_then_refuses_retryable` must observe the warm-up refusal reading `app_warmup.WARMUP`.
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CONN-CRAFT-SUITE-API-APPS-R022` | `CONN-CRAFT-SUITE-API-APPS-R018` | `CONN-CRAFT-SUITE-API-APPS-R018` | n/a: the split adds no shared mutable state; `WARMUP` has one defining module | `CONN-CRAFT-SUITE-API-APPS-R018` | `CONN-CRAFT-SUITE-API-APPS-R018` | `CONN-CRAFT-SUITE-API-APPS-R020` | `CONN-CRAFT-SUITE-API-APPS-R017` | n/a: verbatim module move; the served tool set is read from the app registries at serve time |

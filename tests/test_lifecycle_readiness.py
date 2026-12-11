@@ -7,7 +7,7 @@ import asyncio
 import pytest
 from fastmcp import Client
 
-from craft_suite_api import _tier1_readiness, app_commands
+from craft_suite_api import _tier1_readiness, app_warmup
 from craft_suite_api.lifecycle import (
     BACKEND,
     BACKOFF,
@@ -40,7 +40,7 @@ OUTCOMES = {
 
 @pytest.fixture(autouse=True)
 def _reset(monkeypatch):
-    monkeypatch.setattr(app_commands, "WARMUP", None)
+    monkeypatch.setattr(app_warmup, "WARMUP", None)
     BACKEND.state, BACKEND.code, BACKEND.failures = UNCONFIGURED, "", 0
     yield
     BACKEND.state, BACKEND.code, BACKEND.failures = UNCONFIGURED, "", 0

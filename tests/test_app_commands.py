@@ -8,17 +8,16 @@ import json
 import pytest
 from fastmcp import Client, FastMCP
 
-from craft_suite_api.app_commands import (
-    DISPATCH,
+from craft_suite_api.app_command_build import (
     MAX_NAME,
-    AppCommandProvider,
-    HideDispatchTools,
     build_command_tools,
     command_tool_name,
-    dispatch_tool_names,
-    parse_registry,
-    signature_properties,
 )
+from craft_suite_api.app_command_provider import AppCommandProvider
+from craft_suite_api.app_dispatch import DISPATCH, dispatch_tool_names
+from craft_suite_api.app_registry import parse_registry
+from craft_suite_api.app_signature import signature_properties
+from craft_suite_api.app_tool_transforms import HideDispatchTools
 from craft_suite_api.upstreams import APPS
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R017")
@@ -112,7 +111,10 @@ def test_listing_stays_within_a_gateway_response() -> None:
         for i in range(1000)
     ]
     tools = build_command_tools(
-        "photocraft", DISPATCH["photocraft"], entries, PHOTO_RUN_SCHEMA
+        "photocraft",
+        DISPATCH["photocraft"],
+        entries=entries,
+        run_schema=PHOTO_RUN_SCHEMA,
     )
     size = sum(
         len(
@@ -142,7 +144,10 @@ def test_schemas_carry_the_documented_parameters() -> None:
     tools = {
         t.name: t
         for t in build_command_tools(
-            "photocraft", DISPATCH["photocraft"], entries, PHOTO_RUN_SCHEMA
+            "photocraft",
+            DISPATCH["photocraft"],
+            entries=entries,
+            run_schema=PHOTO_RUN_SCHEMA,
         )
     }
     new = tools["photocraft_cmd_file_new"]
@@ -172,7 +177,10 @@ async def _serve_and_call():
     provider = AppCommandProvider({})
     entries = [{"id": "file.new", "params": "{width?: px}"}]
     for tool in build_command_tools(
-        "photocraft", DISPATCH["photocraft"], entries, PHOTO_RUN_SCHEMA
+        "photocraft",
+        DISPATCH["photocraft"],
+        entries=entries,
+        run_schema=PHOTO_RUN_SCHEMA,
     ):
         provider._tools[tool.name] = tool
     provider._apps = {"photocraft": ("photocraft-cli", "mcp")}

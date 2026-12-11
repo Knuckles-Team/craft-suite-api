@@ -62,10 +62,10 @@ def test_unconfigured_backend_lists_tools_and_refuses_typed(monkeypatch) -> None
 
 
 def test_readiness_reports_not_configured_and_stays_ready(monkeypatch) -> None:
-    from craft_suite_api import app_commands
+    from craft_suite_api import app_warmup
 
     # No server is warming in this test: the backend state alone decides.
-    monkeypatch.setattr(app_commands, "WARMUP", None)
+    monkeypatch.setattr(app_warmup, "WARMUP", None)
     monkeypatch.delenv("CRAFT_SUITE_API_BASE_URL", raising=False)
     probe = asyncio.run(_tier1_readiness())
     assert probe.ready is True
@@ -113,9 +113,9 @@ def test_unusable_backend_setting_starts_and_refuses_typed(
         # R001 is about the backend: the app warm-up state is the R018
         # tests' ground, and this test's per-call servers never let their
         # warm-up tasks settle.
-        from craft_suite_api import app_commands
+        from craft_suite_api import app_warmup
 
-        monkeypatch.setattr(app_commands, "WARMUP", None)
+        monkeypatch.setattr(app_warmup, "WARMUP", None)
         probe = asyncio.run(_tier1_readiness())
         assert probe.ready is True
         assert {k: probe.detail[k] for k in ("backend", "code", "state_backend")} == {
@@ -149,10 +149,10 @@ def test_unusable_backend_setting_starts_and_refuses_typed(
 def test_backend_detail_is_rendered_from_the_lifecycle_state(
     monkeypatch, case, env, view, state
 ) -> None:
-    from craft_suite_api import app_commands
+    from craft_suite_api import app_warmup
     from craft_suite_api.lifecycle import BACKEND, UNCONFIGURED, record_backend
 
-    monkeypatch.setattr(app_commands, "WARMUP", None)
+    monkeypatch.setattr(app_warmup, "WARMUP", None)
     monkeypatch.delenv("CRAFT_SUITE_API_BASE_URL", raising=False)
     for key, value in env.items():
         monkeypatch.setenv(key, value)
