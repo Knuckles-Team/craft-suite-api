@@ -32,7 +32,6 @@ import json
 import shutil
 import signal
 import subprocess
-import time
 from collections import Counter
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -42,7 +41,13 @@ import rdflib
 from rdflib import OWL, RDF, RDFS
 
 from craft_suite_api.upstreams import APPS, NAMESPACES
-from tests.test_pack_import_served import _import_served, class_queries
+from tests.test_pack_import_served import (
+    _engine_binary,
+    _engine_runtime_dir,
+    _import_served,
+    _wait_for_engine,
+    class_queries,
+)
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R011")
 
@@ -155,52 +160,18 @@ async def _build_pack() -> object:
     return await build_connector_content_pack(content)
 
 
-def _engine_binary() -> str | None:
-    """The loopback engine binary, or ``None`` when the served path is absent."""
-    try:
-        from medulla.server_binary import resolve_server_binary
-    except ImportError:
-        resolve_server_binary = None
-    if resolve_server_binary is not None:
-        try:
-            return resolve_server_binary()
-        except Exception:  # ServerBinaryNotFoundError
-            pass
-    for name in ("epistemic-graph-server", "medulla-server"):
-        found = shutil.which(name)
-        if found is not None:
-            return found
-    return None
+async def _served_import(engine_path: str, pack: object) -> None:
+    """The served ConnectorPack.Import plus the two class queries of R008.
 
-
-async def _wait_for_engine(process: subprocess.Popen, socket_path: Path) -> object:
-    """Connect to the engine once its loopback socket answers."""
-    from medulla.client import MedullaClient
-
-    deadline = time.monotonic() + 30.0
-    while time.monotonic() < deadline:
-        if process.poll() is not None:
-            raise AssertionError("the loopback engine exited while starting")
-        if socket_path.exists():
-            try:
-                return await asyncio.wait_for(
-                    MedullaClient.connect(
-                        socket_path=str(socket_path), auth_mode="none"
-                    ),
-                    timeout=5.0,
-                )
-            except (OSError, ConnectionError):
-                pass
-        await asyncio.sleep(0.2)
-    raise AssertionError("the loopback engine did not serve its socket in time")
-
-
-async def _served_import(engine_path: str, pack: object, tmp_path: Path) -> None:
-    """The served ConnectorPack.Import plus the two class queries of R008."""
+    The engine's socket and storage live in one short-lived runtime directory:
+    the engine refuses socket paths at or above its ``SUN_LEN`` limit, which a
+    pytest ``tmp_path`` under a deep temporary root can exceed.
+    """
     from medulla.generated.connector_pack import PackImportResultImported
 
-    socket_path = tmp_path / "medulla.sock"
-    persist_dir = tmp_path / "persist"
+    runtime = _engine_runtime_dir()
+    socket_path = runtime / "medulla.sock"
+    persist_dir = runtime / "persist"
     persist_dir.mkdir()
     process = subprocess.Popen(
         [
@@ -235,7 +206,7 @@ async def _served_import(engine_path: str, pack: object, tmp_path: Path) -> None
         ]
 
         # The class queries over the projected pack graph reach the subclasses.
-        found = await class_queries(client, tmp_path)
+        found = await class_queries(client, socket_path)
         for parent, child in (("Application", "App"), ("Task", "UseCase")):
             assert f"{KG}{child}" in found[parent]
     finally:
@@ -247,9 +218,10 @@ async def _served_import(engine_path: str, pack: object, tmp_path: Path) -> None
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait()
+        shutil.rmtree(runtime, ignore_errors=True)
 
 
-def test_all_apps_have_content_and_pack_imports_clean(tmp_path) -> None:
+def test_all_apps_have_content_and_pack_imports_clean() -> None:
     # (1) R003 to R005: the generated ontology, skill and prompts per app.
     for app in APPS:
         ontology = PACKAGE / "ontology" / f"artcraft-{app}.ttl"
@@ -322,4 +294,4 @@ def test_all_apps_have_content_and_pack_imports_clean(tmp_path) -> None:
             "ConnectorPack operation, so the import can only be "
             "proven served."
         )
-    asyncio.run(_served_import(binary, pack, tmp_path))
+    asyncio.run(_served_import(binary, pack))

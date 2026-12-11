@@ -23,6 +23,7 @@ import importlib.metadata
 import shutil
 import signal
 import subprocess
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -45,6 +46,36 @@ KG = "https://knuckles-team.github.io/ontology/connector/craft-suite-api#"
 TENANT = "local"
 PRINCIPAL = "anonymous"
 IMPORTER = "principal:sha256:" + hashlib.sha256(PRINCIPAL.encode()).hexdigest()
+
+#: The prefix of one engine's runtime directory. The engine binds its
+#: loopback socket through a Linux ``sun_path`` address, so the socket path
+#: must stay shorter than ``SUN_LEN`` (108 bytes including the terminator);
+#: the engine refuses a longer path at startup. A pytest ``tmp_path`` under
+#: a deep temporary root exceeds that limit, so the engine's socket and
+#: storage live in a short-lived directory created directly under the
+#: temporary root with this short prefix instead.
+RUNTIME_PREFIX = "csa-eng-"
+
+
+def _engine_runtime_dir() -> Path:
+    """One short-lived runtime directory for one engine's socket and storage.
+
+    The directory is placed under the first temporary-root candidate whose
+    engine socket path stays well below the engine's ``SUN_LEN`` limit. The
+    caller deletes the directory (and everything under it) when its engine
+    stops.
+    """
+    bases = (tempfile.gettempdir(), "/var/tmp", "/tmp")
+    base = next(
+        (
+            candidate
+            for candidate in bases
+            if len(candidate) + len(RUNTIME_PREFIX) + 8 + len("/medulla.sock") < 96
+        ),
+        "/tmp",
+    )
+    return Path(tempfile.mkdtemp(prefix=RUNTIME_PREFIX, dir=base))
+
 
 #: The two class queries of the spec row: each core class must reach the
 #: pack's new subclass.
@@ -99,8 +130,14 @@ async def _wait_for_engine(process: subprocess.Popen, socket_path: Path) -> Any:
 
 
 @pytest.fixture
-async def loopback_engine(tmp_path):
-    """A loopback medulla engine on a private socket, or a clean skip."""
+async def loopback_engine():
+    """A loopback medulla engine on a private socket, or a clean skip.
+
+    Yields ``(client, socket_path)``. The engine's socket and storage live in
+    one short-lived runtime directory: the engine refuses socket paths at or
+    above its ``SUN_LEN`` limit, which a pytest ``tmp_path`` under a deep
+    temporary root can exceed.
+    """
     binary = _engine_binary()
     if binary is None:
         pytest.skip(
@@ -109,8 +146,9 @@ async def loopback_engine(tmp_path):
             "ConnectorPack.Import path needs a loopback engine"
         )
 
-    socket_path = tmp_path / "medulla.sock"
-    persist_dir = tmp_path / "persist"
+    runtime = _engine_runtime_dir()
+    socket_path = runtime / "medulla.sock"
+    persist_dir = runtime / "persist"
     persist_dir.mkdir()
     process = subprocess.Popen(
         [
@@ -129,7 +167,7 @@ async def loopback_engine(tmp_path):
     client = None
     try:
         client = await _wait_for_engine(process, socket_path)
-        yield client
+        yield client, socket_path
     finally:
         if client is not None:
             await client.close()
@@ -139,6 +177,7 @@ async def loopback_engine(tmp_path):
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait()
+        shutil.rmtree(runtime, ignore_errors=True)
 
 
 async def _pack() -> Any:
@@ -234,13 +273,13 @@ async def projected_graph(client: Any) -> str:
     raise AssertionError("the pack projection did not apply in time")
 
 
-async def class_queries(client: Any, tmp_path: Path) -> dict[str, set[str]]:
+async def class_queries(client: Any, socket_path: Path) -> dict[str, set[str]]:
     """The subclasses of each core class, read from the pack's projected graph."""
     from medulla.client import MedullaClient
 
     graph = await projected_graph(client)
     reader = await MedullaClient.connect(
-        socket_path=str(tmp_path / "medulla.sock"),
+        socket_path=str(socket_path),
         auth_mode="none",
         graph_name=graph,
     )
@@ -258,9 +297,10 @@ async def class_queries(client: Any, tmp_path: Path) -> dict[str, set[str]]:
 
 
 async def test_pack_imports_without_orphans_and_class_query_reaches_subclasses(
-    loopback_engine, tmp_path
+    loopback_engine,
 ) -> None:
     """T-008: the receipt holds no ontology warning; the class queries reach the subclasses."""
+    engine, engine_socket = loopback_engine
     pack = await _pack()
 
     # The pack holds the core ontology, one app ontology per declared app,
@@ -280,7 +320,7 @@ async def test_pack_imports_without_orphans_and_class_query_reaches_subclasses(
     assert kinds["skill"] == skill_count
     assert kinds["prompt"] == prompt_count
 
-    result = await _import_served(loopback_engine, pack)
+    result = await _import_served(engine, pack)
 
     # The import lands with a receipt binding this connector, and the
     # receipt holds no ontology warning (no ONTOLOGY_ORPHAN).
@@ -299,6 +339,6 @@ async def test_pack_imports_without_orphans_and_class_query_reaches_subclasses(
     # The class queries over the pack's projected graph reach the new
     # subclasses. The engine projects the committed pack into its own graph
     # after the import, so the query waits for that projection.
-    rows_by_parent = await class_queries(loopback_engine, tmp_path)
+    rows_by_parent = await class_queries(engine, engine_socket)
     for parent, child in CLASS_QUERIES:
         assert f"{KG}{child}" in rows_by_parent[parent]
