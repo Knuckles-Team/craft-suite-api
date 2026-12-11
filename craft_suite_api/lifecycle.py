@@ -66,7 +66,7 @@ class LifecycleTransitionRefused(Exception):  # the row names the refusal
         }
 
 
-def transition(component: str, state: str, event: str, failures: int = 0) -> str:
+def transition(component: str, state: str, event: str, *, failures: int = 0) -> str:
     """The next state, or raise :class:`LifecycleTransitionRefused`."""
     if event == REMOVED and state != STOPPED:
         return STOPPED
@@ -89,7 +89,7 @@ class Component:
 
     def apply(self, event: str, *, code: str = "", failures: int = 0) -> str:
         """Move by one event through :func:`transition`; the refusal propagates."""
-        self.state = transition(self.name, self.state, event, failures)
+        self.state = transition(self.name, self.state, event, failures=failures)
         self.failures = failures
         self.code = code if self.state in (DEGRADED, BACKOFF) else ""
         self.changed_at = time.monotonic()

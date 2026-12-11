@@ -79,7 +79,7 @@ def test_failed_app_registry_reports_a_typed_failure(monkeypatch) -> None:
 def test_every_warmup_and_backend_outcome_maps_to_one_lifecycle_state(outcome) -> None:
     src, event, failures, dst = OUTCOMES[outcome]
     assert dst in STATES
-    assert transition("x", src, event, failures) == dst
+    assert transition("x", src, event, failures=failures) == dst
 
 
 def test_backend_unconfigured_stays_unconfigured(monkeypatch) -> None:
@@ -104,7 +104,7 @@ def test_an_illegal_probe_event_is_refused_with_the_sdk_error_and_the_state_is_k
     with pytest.raises(LifecycleTransitionRefused):
         transition("x", STOPPED, "cycle_ok")
     with pytest.raises(LifecycleTransitionRefused):
-        transition("x", WARMING, "cycle_fail", 3)
+        transition("x", WARMING, "cycle_fail", failures=3)
 
 
 def test_ready_is_true_once_no_component_is_warming(monkeypatch) -> None:
