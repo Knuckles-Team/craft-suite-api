@@ -22,13 +22,14 @@ import json
 from importlib import resources
 from typing import Any
 
+from .backend_schema_refs import references, schema_closure, strip_enums
+from .backend_write_class import write_class
+
 __all__ = [
     "CLASS_KEY",
     "normalize",
     "pinned_source",
     "served_document",
-    "strip_enums",
-    "write_class",
 ]
 
 #: The vendor extension that carries an operation's governance class.
@@ -83,53 +84,6 @@ FILE_PART = {
 
 SESSION_SCHEME = {"type": "apiKey", "in": "header", "name": "session"}
 
-#: Path segments that mark an account-class write.
-ACCOUNT_SEGMENTS = (
-    "accounts",
-    "api_keys",
-    "beta_keys",
-    "billing",
-    "create_account",
-    "credits",
-    "login",
-    "logout",
-    "mcp",
-    "session",
-    "session_token",
-    "user",
-    "user_bans",
-    "user_referral_codes",
-)
-
-
-def write_class(method: str, path: str) -> str:
-    """``read`` for GET; else the governance class of the write."""
-    if method == "get":
-        return "read"
-    parts = path.strip("/").split("/")
-    segment = parts[1] if len(parts) > 1 else ""
-    if "upload" in parts:
-        return "upload"
-    if segment in ("generate", "omni_gen", "image_studio") or "generate" in parts:
-        return "generation"
-    if segment == "moderation":
-        return "moderation"
-    if segment in ACCOUNT_SEGMENTS:
-        return "account"
-    return "write"
-
-
-def references(value, found: set[str]) -> None:
-    if isinstance(value, dict):
-        ref = value.get("$ref")
-        if isinstance(ref, str):
-            found.add(ref.rsplit("/", 1)[1])
-        for item in value.values():
-            references(item, found)
-    elif isinstance(value, list):
-        for item in value:
-            references(item, found)
-
 
 def _typed_file_parts(schema: dict) -> dict:
     """Replace byte-array file parts with base64 text parts."""
@@ -166,7 +120,9 @@ def _repair_parameters(operation: dict) -> None:
             parameter["schema"] = {"type": "string"}
 
 
-def _repair_operation(operation: dict, schemas: dict, path: str, method: str) -> None:
+def _repair_operation(
+    operation: dict, schemas: dict, *, path: str, method: str
+) -> None:
     if any(
         p.get("in") == "path" and p.get("name") == "request"
         for p in operation.get("parameters", [])
@@ -199,7 +155,7 @@ def normalize(document: dict) -> dict:
         for method in METHODS:
             operation = item.get(method)
             if operation is not None:
-                _repair_operation(operation, schemas, path, method)
+                _repair_operation(operation, schemas, path=path, method=method)
     _open_response_enums(document)
     return document
 
@@ -215,31 +171,6 @@ def _drop_request_parameter(operation: dict) -> None:
         for p in operation.get("parameters", [])
         if not (p.get("in") == "path" and p.get("name") == "request")
     ]
-
-
-def _schema_closure(roots: set[str], schemas: dict) -> set[str]:
-    seen: set[str] = set()
-    todo = list(roots)
-    while todo:
-        name = todo.pop()
-        if name in seen or name not in schemas:
-            continue
-        seen.add(name)
-        found: set[str] = set()
-        references(schemas[name], found)
-        todo.extend(found - seen)
-    return seen
-
-
-def strip_enums(value) -> None:
-    """Remove every ``enum`` constraint in a schema, in place."""
-    if isinstance(value, dict):
-        value.pop("enum", None)
-        for item in value.values():
-            strip_enums(item)
-    elif isinstance(value, list):
-        for item in value:
-            strip_enums(item)
 
 
 def _open_response_enums(document: dict) -> None:
@@ -263,8 +194,8 @@ def _open_response_enums(document: dict) -> None:
             references(operation.get("responses", {}), responses)
             for response in operation.get("responses", {}).values():
                 strip_enums(response.get("content", {}))
-    request_side = _schema_closure(requests, schemas)
-    for name in _schema_closure(responses, schemas) - request_side:
+    request_side = schema_closure(requests, schemas)
+    for name in schema_closure(responses, schemas) - request_side:
         strip_enums(schemas[name])
 
 

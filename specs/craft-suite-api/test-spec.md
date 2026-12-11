@@ -25,3 +25,13 @@ The owner must retain failure evidence and use canonical lifecycle tooling to re
 | Requirement | Test | Observation |
 |---|---|---|
 | `CONN-CRAFT-SUITE-API-R010` | `tests/test_scion_sdk_0_10_imports.py::test_every_scion_sdk_import_resolves_on_the_pinned_release` | Every `scion_sdk` import resolves on the pinned release; a removed path fails the test. |
+
+## Row test entries
+
+- `CONN-CRAFT-SUITE-API-R011`: `tests/test_backend_tools.py::test_every_operation_is_one_typed_tool` must observe the same typed tools with the governance in `backend_governance.py`, and `tests/test_lifecycle_readiness.py` must observe the transition refusals unchanged with the keyword-only failure count.
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CONN-CRAFT-SUITE-API-R011` | `CONN-CRAFT-SUITE-API-R008` | `CONN-CRAFT-SUITE-API-R008` | n/a: the split adds no shared mutable state; the governance keeps one middleware instance per server | n/a: no partial-failure path changes; the gate refuses every call wholesale | n/a: the backend tier has no retry path | `CONN-CRAFT-SUITE-API-R002` | `CONN-CRAFT-SUITE-API-R006` | n/a: verbatim module move; the served document pin is unchanged |
