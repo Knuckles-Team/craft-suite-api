@@ -18,3 +18,13 @@ Governing spec: [spec.md](spec.md).
 | T-012 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.2` | `tests/test_workflow_content.py::test_every_app_skill_states_the_not_ready_refusals_and_retry` (planned) | Every skill names the refusals and the retry. |
 | T-013 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R011` | `tests/test_pack_extends_core.py` | No core term is redeclared and no retired IRI base remains. |
 | T-014 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012` | `tests/test_connector_surface.py::test_the_served_surface_is_complete` | The SDK surface check finds no gap. |
+
+## Row test entries
+
+- `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012.1`: `tests/test_connector_surface.py::test_the_served_surface_is_complete` must observe `surface_check` still finding no gap after the split, and `::test_every_command_tool_a_prompt_names_is_declared` the generated command declarations in their own modules.
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012.1` | n/a: the split changes no input handling | n/a: the declaration modules import only the SDK contract vocabulary | n/a: the declarations are literal tuples read at load time; no shared mutable state | n/a: a module that cannot be imported fails the server start, never a partial surface | n/a: the declarations are static; the generator rewrites them deterministically | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012` | n/a: the split adds no authorization boundary | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012` |

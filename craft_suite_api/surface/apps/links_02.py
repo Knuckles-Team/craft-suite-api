@@ -1,0 +1,276 @@
+"""App functionality links, in served order (part 1)."""
+
+from scion_sdk.surface_contracts import SurfaceLink
+
+APP_LINKS = (
+    SurfaceLink(
+        "anicraft-use",
+        tools=("anicraft_anicraft_document", "anicraft_anicraft_commands"),
+        prompts=("anicraft-inspect_document",),
+        skills=("anicraft", "anicraft-compose-frame"),
+    ),
+    SurfaceLink(
+        "anicraft-use",
+        tools=("anicraft_anicraft_commands", "anicraft_anicraft_run"),
+        prompts=("anicraft-run_command",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "anicraft-use",
+        tools=("anicraft_anicraft_commands", "anicraft_anicraft_run_script"),
+        prompts=("anicraft-run_script",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "anicraft-use",
+        tools=("anicraft_anicraft_document", "anicraft_anicraft_render"),
+        prompts=("anicraft-render_frame",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "cadcraft-use",
+        tools=("cadcraft_new_drawing", "cadcraft_list_commands", "cadcraft_execute"),
+        prompts=("cadcraft-create_drawing",),
+        skills=("cadcraft", "cadcraft-product-drawing"),
+    ),
+    SurfaceLink(
+        "cadcraft-use",
+        tools=(
+            "cadcraft_inspect_drawing",
+            "cadcraft_query_entities",
+            "cadcraft_find_text",
+        ),
+        prompts=("cadcraft-query_drawing",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "cadcraft-use",
+        tools=("cadcraft_script", "cadcraft_command_line", "cadcraft_save"),
+        prompts=("cadcraft-script_drawing",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "craft-anything-use",
+        tools=(
+            "craftanything_core_brief_write",
+            "craftanything_core_plan_update",
+            "craftanything_core_targets_list",
+        ),
+        prompts=("craft-anything-open_investigation",),
+        skills=("craft-anything", "craft-anything-investigate-target"),
+    ),
+    SurfaceLink(
+        "craft-anything-use",
+        tools=(
+            "craftanything_core_evidence_show",
+            "craftanything_core_evidence_browse",
+            "craftanything_core_unknowns_show",
+        ),
+        prompts=("craft-anything-gather_evidence",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "craft-anything-use",
+        tools=(
+            "craftanything_core_report_write",
+            "craftanything_core_report_save",
+            "craftanything_core_handoff_write",
+        ),
+        prompts=("craft-anything-write_report",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "deckcraft-use",
+        tools=(
+            "deckcraft_new_presentation",
+            "deckcraft_add_slide",
+            "deckcraft_add_text_box",
+        ),
+        prompts=("deckcraft-build_deck",),
+        skills=("deckcraft", "deckcraft-product-pitch"),
+    ),
+    SurfaceLink(
+        "deckcraft-use",
+        tools=(
+            "deckcraft_inspect_document",
+            "deckcraft_add_shape",
+            "deckcraft_insert_chart",
+        ),
+        prompts=("deckcraft-insert_content",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "deckcraft-use",
+        tools=(
+            "deckcraft_render_slide",
+            "deckcraft_export",
+            "deckcraft_save_presentation",
+        ),
+        prompts=("deckcraft-export_deck",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "designcraft-use",
+        tools=(
+            "designcraft_new_document",
+            "designcraft_place_image",
+            "designcraft_set_story_text",
+        ),
+        prompts=("designcraft-lay_out_document",),
+        skills=("designcraft", "designcraft-social-post"),
+    ),
+    SurfaceLink(
+        "designcraft-use",
+        tools=(
+            "designcraft_open_document",
+            "designcraft_inspect_document",
+            "designcraft_get_story",
+        ),
+        prompts=("designcraft-inspect_document",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "designcraft-use",
+        tools=("designcraft_list_commands", "designcraft_execute", "designcraft_batch"),
+        prompts=("designcraft-run_commands",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "effectcraft-use",
+        tools=(
+            "effectcraft_open_project",
+            "effectcraft_get_comp",
+            "effectcraft_add_effect",
+        ),
+        prompts=("effectcraft-build_composition",),
+        skills=("effectcraft", "effectcraft-title-card"),
+    ),
+    SurfaceLink(
+        "effectcraft-use",
+        tools=(
+            "effectcraft_get_layer",
+            "effectcraft_get_property",
+            "effectcraft_add_keyframe",
+        ),
+        prompts=("effectcraft-keyframe_property",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "effectcraft-use",
+        tools=(
+            "effectcraft_list_commands",
+            "effectcraft_execute_command",
+            "effectcraft_run_script",
+        ),
+        prompts=("effectcraft-script_project",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "figcraft-use",
+        tools=(
+            "figcraft_inspect_document",
+            "figcraft_create_node",
+            "figcraft_set_properties",
+        ),
+        prompts=("figcraft-create_figure",),
+        skills=("figcraft", "figcraft-ad-banner"),
+    ),
+    SurfaceLink(
+        "figcraft-use",
+        tools=("figcraft_get_node", "figcraft_select", "figcraft_set_properties"),
+        prompts=("figcraft-edit_layers",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "figcraft-use",
+        tools=("figcraft_list_commands", "figcraft_run_command", "figcraft_batch"),
+        prompts=("figcraft-batch_edits",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "filmcraft-use",
+        tools=(
+            "filmcraft_media_import",
+            "filmcraft_project_inspect",
+            "filmcraft_sequence_inspect",
+        ),
+        prompts=("filmcraft-import_and_sequence",),
+        skills=("filmcraft", "filmcraft-cut-promo-video"),
+    ),
+    SurfaceLink(
+        "filmcraft-use",
+        tools=(
+            "filmcraft_command_list",
+            "filmcraft_command_run",
+            "filmcraft_render_frame",
+        ),
+        prompts=("filmcraft-trim_sequence",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "filmcraft-use",
+        tools=(
+            "filmcraft_project_inspect",
+            "filmcraft_sequence_inspect",
+            "filmcraft_doc_inspect",
+        ),
+        prompts=("filmcraft-inspect_project",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "gridcraft-use",
+        tools=(
+            "gridcraft_new_workbook",
+            "gridcraft_open_workbook",
+            "gridcraft_write_range",
+        ),
+        prompts=("gridcraft-edit_workbook",),
+        skills=("gridcraft", "gridcraft-price-list"),
+    ),
+    SurfaceLink(
+        "gridcraft-use",
+        tools=(
+            "gridcraft_read_range",
+            "gridcraft_evaluate_formula",
+            "gridcraft_create_table",
+        ),
+        prompts=("gridcraft-analyse_data",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "gridcraft-use",
+        tools=(
+            "gridcraft_list_commands",
+            "gridcraft_list_functions",
+            "gridcraft_execute_command",
+        ),
+        prompts=("gridcraft-run_commands",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "lightcraft-use",
+        tools=("lightcraft_import", "lightcraft_get_develop", "lightcraft_set_develop"),
+        prompts=("lightcraft-develop_photo",),
+        skills=("lightcraft", "lightcraft-develop-product-photo"),
+    ),
+    SurfaceLink(
+        "lightcraft-use",
+        tools=(
+            "lightcraft_query_photos",
+            "lightcraft_select_photos",
+            "lightcraft_list_controls",
+        ),
+        prompts=("lightcraft-query_library",),
+        skills=(),
+    ),
+    SurfaceLink(
+        "lightcraft-use",
+        tools=(
+            "lightcraft_list_commands",
+            "lightcraft_command_list",
+            "lightcraft_command_batch",
+        ),
+        prompts=("lightcraft-run_commands",),
+        skills=(),
+    ),
+)
