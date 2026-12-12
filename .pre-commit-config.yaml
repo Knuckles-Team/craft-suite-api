@@ -65,7 +65,7 @@ repos:
     files: ^(content/|craft_suite_api/(skills|ontology|prompts)/|scripts/generate_app_content\.py$)
   - id: pytest
     name: Generated connector contracts
-    entry: python -m pytest tests -q
+    entry: uv run python -m pytest tests -q
     language: system
     pass_filenames: false
     always_run: true
