@@ -46,6 +46,7 @@ def _never(request: httpx.Request) -> httpx.Response:
 
 
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-R007")
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-R011")
 async def test_every_operation_is_one_typed_tool(backend):
     server = backend(_never, configured=False)
     async with Client(server) as client:

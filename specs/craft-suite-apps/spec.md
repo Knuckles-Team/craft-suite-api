@@ -68,7 +68,7 @@ An operator runs an app tool through the gateway. The output appears in the file
 - **FR-006**: Register the facade once and load one app at a time. Rows: `CONN-CRAFT-SUITE-API-APPS-R008`.
 - **FR-008**: Exchange app inputs and outputs with configured sinks. Rows: `CONN-CRAFT-SUITE-API-APPS-R013`, `CONN-CRAFT-SUITE-API-APPS-R014`, `CONN-CRAFT-SUITE-API-APPS-R015`, `CONN-CRAFT-SUITE-API-APPS-R016`.
 - **FR-009**: Serve every app engine command as its own tool. Rows: `CONN-CRAFT-SUITE-API-APPS-R017`.
-- **FR-010**: Start gracefully: each app warms on its own and calls to a warming app wait or refuse retryably, and each component's readiness is an SDK lifecycle state. Rows: `CONN-CRAFT-SUITE-API-APPS-R018`, `CONN-CRAFT-SUITE-API-APPS-R018.1`, `CONN-CRAFT-SUITE-API-APPS-R018.2`, `CONN-CRAFT-SUITE-API-APPS-R018.3`, `CONN-CRAFT-SUITE-API-APPS-R018.4`, `CONN-CRAFT-SUITE-API-APPS-R018.5`.
+- **FR-010**: Start gracefully: each app warms on its own and calls to a warming app wait or refuse retryably, and each component's readiness is a lifecycle state of the connector's one machine. Rows: `CONN-CRAFT-SUITE-API-APPS-R018`, `CONN-CRAFT-SUITE-API-APPS-R018.1`, `CONN-CRAFT-SUITE-API-APPS-R018.2`, `CONN-CRAFT-SUITE-API-APPS-R018.3`, `CONN-CRAFT-SUITE-API-APPS-R018.4`, `CONN-CRAFT-SUITE-API-APPS-R018.5`.
 - **FR-011**: Type every command tool's parameters the apps document. Rows: `CONN-CRAFT-SUITE-API-APPS-R019`.
 - **FR-012**: Run command tools through the artifact exchange and await their background jobs. Rows: `CONN-CRAFT-SUITE-API-APPS-R020`.
 - **FR-007**: Pass four phased acceptance gates. Rows: `CONN-CRAFT-SUITE-API-APPS-R009`, `CONN-CRAFT-SUITE-API-APPS-R010`, `CONN-CRAFT-SUITE-API-APPS-R011`, `CONN-CRAFT-SUITE-API-APPS-R012`.

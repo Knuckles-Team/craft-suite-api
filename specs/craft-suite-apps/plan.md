@@ -121,6 +121,10 @@ Every other pair is refused. An empty backend setting stays `Unconfigured` with 
 
 `/ready` answers ready once no component is `warming`. A `Degraded`, `Backoff` or `Unconfigured` component never holds the server unready, and the detail names every component with its lifecycle state.
 
+#### Amendments
+
+- 2026-12-11 (`CONN-CRAFT-SUITE-API-APPS-R018.1`): the row corrected to the code. The machine ships as the connector-local form `craft_suite_api/lifecycle.py` — the same closed state set, edges and refusal code as the SDK machine — and `_tier1_readiness` renders it at `/ready`. The scion-sdk 0.16 `connector_lifecycle` machine is per-connector and carries `CredentialsPending`/`Warming`, a different vocabulary; adopting it as the connector's state store is an SDK-owned step (`SCION-CONNECTOR-CONTROL-R917`), not a deletion in this repository. The named tests are the machine's own: `test_backend_unconfigured_stays_unconfigured` and `test_ready_is_true_once_no_component_is_warming`.
+
 ## Phase 2: Task approach
 
 Order the work producer first. The SDK rows `SCION-CONNECTOR-CONTROL-R914.1` to `SCION-CONNECTOR-CONTROL-R914.5` land before `CONN-CRAFT-SUITE-API-APPS-R002`. The gateway row `ARBORA-FLEET-R061` lands before `CONN-CRAFT-SUITE-API-APPS-R008`. The phase gates land last, one after each group of rows.

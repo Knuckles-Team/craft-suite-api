@@ -296,6 +296,7 @@ async def class_queries(client: Any, socket_path: Path) -> dict[str, set[str]]:
         await reader.close()
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.1")
 async def test_pack_imports_without_orphans_and_class_query_reaches_subclasses(
     loopback_engine,
     connector_content_pack,

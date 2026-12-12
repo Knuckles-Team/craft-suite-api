@@ -46,6 +46,7 @@ def _reset(monkeypatch):
     BACKEND.state, BACKEND.code, BACKEND.failures = UNCONFIGURED, "", 0
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.2")
 def test_probes_return_results_not_states(monkeypatch) -> None:
     monkeypatch.delenv("CRAFT_SUITE_API_BASE_URL", raising=False)
     result = backend_probe()
@@ -76,18 +77,21 @@ def test_failed_app_registry_reports_a_typed_failure(monkeypatch) -> None:
 
 
 @pytest.mark.parametrize("outcome", list(OUTCOMES))
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.3")
 def test_every_warmup_and_backend_outcome_maps_to_one_lifecycle_state(outcome) -> None:
     src, event, failures, dst = OUTCOMES[outcome]
     assert dst in STATES
     assert transition("x", src, event, failures=failures) == dst
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.1")
 def test_backend_unconfigured_stays_unconfigured(monkeypatch) -> None:
     monkeypatch.delenv("CRAFT_SUITE_API_BASE_URL", raising=False)
     asyncio.run(_tier1_readiness())
     assert BACKEND.state == UNCONFIGURED and BACKEND.code == "BACKEND_NOT_CONFIGURED"
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-R011")
 def test_an_illegal_probe_event_is_refused_with_the_sdk_error_and_the_state_is_kept() -> (
     None
 ):
@@ -107,6 +111,7 @@ def test_an_illegal_probe_event_is_refused_with_the_sdk_error_and_the_state_is_k
         transition("x", WARMING, "cycle_fail", failures=3)
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.5")
 def test_ready_is_true_once_no_component_is_warming(monkeypatch) -> None:
     monkeypatch.delenv("CRAFT_SUITE_API_BASE_URL", raising=False)
 
@@ -133,6 +138,7 @@ def test_ready_is_true_once_no_component_is_warming(monkeypatch) -> None:
     asyncio.run(scenario())
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.5")
 def test_broken_components_do_not_hold_ready_and_show_their_state_in_the_detail(
     monkeypatch,
 ) -> None:
@@ -158,6 +164,7 @@ def test_broken_components_do_not_hold_ready_and_show_their_state_in_the_detail(
     asyncio.run(scenario())
 
 
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.4")
 def test_ready_shows_broken_backend_and_app_as_not_ready_and_recovers(
     monkeypatch,
 ) -> None:
