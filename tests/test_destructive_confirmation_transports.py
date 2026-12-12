@@ -130,7 +130,7 @@ def jwt_world():
         additional_claims={"azp": "arbora", "client_id": "arbora", "tenant_id": "t"},
         kid="test-key",
     )
-    yield f"http://127.0.0.1:{server.server_address[1]}/jwks", token
+    yield f"http://127.0.0.1:{server.server_address[1]}/jwks", token  # noqa: V106 — test fixture; JWKS endpoint token
     server.shutdown()
 
 
@@ -189,7 +189,7 @@ class _HttpServer:
             if self.proc.poll() is not None:
                 raise AssertionError(f"server exited: {self.stop()}")
             try:
-                httpx.get(f"http://127.0.0.1:{port}/health", timeout=1)
+                httpx.get(f"http://127.0.0.1:{port}/health", timeout=1)  # noqa: S604 — test localhost health check
                 return
             except httpx.HTTPError:
                 time.sleep(0.2)

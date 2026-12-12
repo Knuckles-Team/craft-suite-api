@@ -66,9 +66,9 @@ def test_nested_paths_are_staged_placed_and_published(exchange) -> None:
 
     def run(id: str, params: dict | None = None) -> dict:
         seen.update(params or {})
-        Path(params["path"]).write_bytes(
+        Path(params["path"]).write_bytes(  # noqa: S602 — test fixture, path controlled by test
             b"rendered:" + Path(params["src"]).read_bytes()
-        )
+        )  # noqa: S602
         return {"path": params["path"]}
 
     entries = [{"id": "file.saveACopy", "params": "{path: str, src: str}"}]

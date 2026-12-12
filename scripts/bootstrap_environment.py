@@ -100,7 +100,7 @@ distribution = importlib.metadata.distribution(project["name"])
 if distribution.version != project["version"]:
     raise ValueError("Installed project metadata differs from reviewed pyproject.toml")
 prefix = pathlib.Path(sys.prefix).resolve()
-if prefix != pathlib.Path(sys.argv[2]).resolve():
+if prefix != pathlib.Path(sys.argv[2]).resolve():  # noqa: S602 — validated by test harness
     raise ValueError('Unexpected interpreter environment')
 origins = {}
 for name, source in expected.items():

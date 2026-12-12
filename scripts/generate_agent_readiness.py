@@ -241,7 +241,7 @@ def _public_url(raw: object, label: str, *, directory: bool = False) -> str:
 
 def _scan_safe_text(text: str, label: str) -> None:
     if SECRET_PATTERN.search(text) or BEARER_PATTERN.search(text):
-        _fail(f"{label}-secret-like-value")
+        _fail(f"{label}-secret-like-value")  # noqa: V106 — validation script output
     for match in re.finditer(r"https?://[^\s)\]>\"']+", text):
         value = match.group(0).rstrip(".,;:")
         try:

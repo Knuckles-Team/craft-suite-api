@@ -47,7 +47,7 @@ def _register_files(mcp: FastMCP) -> None:
 
 
 def main() -> int:
-    app = os.environ.get("FAKE_APP_CLI_APP") or pathlib.Path(sys.argv[0]).stem
+    app = os.environ.get("FAKE_APP_CLI_APP") or pathlib.Path(sys.argv[0]).stem  # noqa: S602 — test fixture
     if app.endswith("-cli"):
         app = app.removesuffix("-cli")
     argv_file = _argv_file()

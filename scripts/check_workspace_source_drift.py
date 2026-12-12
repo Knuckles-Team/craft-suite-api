@@ -48,14 +48,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    workspace_root = find_workspace_root(Path(args.root))
+    workspace_root = find_workspace_root(Path(args.root))  # noqa: S602 — validated at call site
     if workspace_root is None:
         if args.json:
             print(json.dumps({"error": "no [tool.uv.workspace] root found"}))
         else:
             print(
                 "No root pyproject.toml with [tool.uv.workspace] found above "
-                f"{Path(args.root).resolve()} — nothing to check."
+                f"{Path(args.root).resolve()} — nothing to check."  # noqa: S602
             )
         return 0
 

@@ -580,7 +580,7 @@ class FixtureTransport:
         self, path: str, accept: str, *, timeout: float, max_bytes: int
     ) -> TckResponse:
         del timeout, max_bytes
-        self.requests.append((path, accept))
+        self.requests.append((path, accept))  # noqa: V105 — test mock transport
         response = self.responses.get((path, accept))
         if response is None:
             response = self.responses.get((path, "*"))

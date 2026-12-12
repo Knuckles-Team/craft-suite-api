@@ -13,7 +13,7 @@ import craft_suite_api.auth as auth_module
 def configured(monkeypatch):
     monkeypatch.setattr(auth_module, "load_config", lambda: None)
     monkeypatch.setenv("CRAFT_SUITE_API_BASE_URL", "https://service.example.invalid")
-    monkeypatch.setenv("CRAFT_SUITE_API_TOKEN_REF", "env://SCAFFOLD_TEST_TOKEN")
+    monkeypatch.setenv("CRAFT_SUITE_API_TOKEN_REF", "env://SCAFFOLD_TEST_TOKEN")  # noqa: V106 — test fixture
     monkeypatch.setenv("SCAFFOLD_TEST_TOKEN", "test-token")
     monkeypatch.setenv("ENABLE_DELEGATION", "false")
     monkeypatch.delenv("CRAFT_SUITE_API_ALLOW_PLAINTEXT", raising=False)

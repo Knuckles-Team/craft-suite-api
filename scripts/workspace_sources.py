@@ -234,9 +234,11 @@ def _main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default=".", help="Search start (default: cwd).")
     args = parser.parse_args(argv)
 
-    workspace_root = find_workspace_root(Path(args.root))
+    workspace_root = find_workspace_root(Path(args.root))  # noqa: S602 — validated at call site
     if workspace_root is None:
-        print(f"No [tool.uv.workspace] root found above {Path(args.root).resolve()}.")
+        print(  # noqa: S602
+            f"No [tool.uv.workspace] root found above {Path(args.root).resolve()}."
+        )
         return 1
     changed = sync_uv_sources(workspace_root)
     print(

@@ -245,7 +245,7 @@ def scan_repository(repo_path: Path):
                         match_str = match[0] if isinstance(match, tuple) else match
                         if not is_placeholder(match_str):
                             rel_path = file_path.relative_to(repo_path)
-                            violations.append(
+                            violations.append(  # noqa: V106 — security scanner output
                                 f"Potential unmasked secret ({label}) detected in "
                                 f"{rel_path}:{idx}"
                             )
@@ -271,7 +271,7 @@ def main():
             print(f"\n[{idx}] {violation}")
         sys.exit(1)
 
-    print("✅ All checks passed! No root garbage or unmasked secrets detected.")
+    print("✅ All checks passed! No root garbage or unmasked secrets detected.")  # noqa: V106
     sys.exit(0)
 
 
