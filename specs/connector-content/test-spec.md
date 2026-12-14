@@ -22,9 +22,12 @@ Governing spec: [spec.md](spec.md).
 ## Row test entries
 
 - `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012.1`: `tests/test_connector_surface.py::test_the_served_surface_is_complete` must observe `surface_check` still finding no gap after the split, and `::test_every_command_tool_a_prompt_names_is_declared` the generated command declarations in their own modules.
+- `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R013`: `tests/test_surface_aggregator.py::test_the_served_surface_is_byte_identical` (planned): the served surface reads byte-identical through the declaration module alone and through the aggregator's reachable modules.
+
 
 ## Failure modes
 
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012.1` | n/a: the split changes no input handling | n/a: the declaration modules import only the SDK contract vocabulary | n/a: the declarations are literal tuples read at load time; no shared mutable state | n/a: a module that cannot be imported fails the server start, never a partial surface | n/a: the declarations are static; the generator rewrites them deterministically | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012` | n/a: the split adds no authorization boundary | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012` |
+| `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R013` | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R013` (a malformed aggregator re-export refuses at the reader, naming the module and the line). | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R013` (the reader follows the aggregator's in-package imports; without the reachable modules it reads nothing rather than a partial surface). | n/a: the audit reads the package offline and holds no shared state. | n/a: the audit reads every reachable module in one run and reports all gaps at once. | n/a: the read is deterministic over the package content. | n/a: the read sets no limit and walks the package only. | n/a: the audit reads the package and holds no credentials. | n/a: the re-export is a module shape inside the package; a rollback restores the single-module declaration file. |

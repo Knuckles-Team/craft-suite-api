@@ -19,3 +19,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T013 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R011 Pack extends only the core ontology.
 - [x] T014 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012 The connector declares its whole surface.
 - [x] T015 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012.1 Split the surface declarations into focused modules under `surface/`; the five tuples keep their order and content and the command-tool generator writes its blocks as whole generated modules.
+- [ ] T016 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R013 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
