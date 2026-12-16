@@ -24,3 +24,4 @@ See "Decisions" in `plan.md`.
 ## Open items
 
 None.
+- The hosting rule and the digest reference implementation are owned in pipelines (PIPE-PAGES-R071): CONN-CRAFT-SUITE-API-APPS-R023 and CONN-CRAFT-SUITE-API-APPS-R024 consume them by reference; this connector commits the scene sources, the digest record and the README embed.

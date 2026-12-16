@@ -31,8 +31,17 @@ Governing spec: [spec.md](spec.md).
 | T-025 | `CONN-CRAFT-SUITE-API-APPS-R018.4` | `tests/test_lifecycle_readiness.py::test_ready_shows_broken_backend_and_app_as_not_ready_and_recovers` (planned) | A broken component is visible in `/ready`. |
 | T-026 | `CONN-CRAFT-SUITE-API-APPS-R001.1` | `tests/test_tier1_degrade.py::test_backend_detail_is_rendered_from_the_lifecycle_state` (planned) | One source of backend state. |
 | T-027 | `CONN-CRAFT-SUITE-API-APPS-R021` | `tests/test_upstream_declarations.py::test_consent_flags_join_the_mcp_command` | mailcraft's command line carries `--allow mailbox,send` and craft-anything's carries `--deep`; the other seventeen apps' command lines hold no extra args, and `--allow-run` reaches no command line. |
+| T-028 | `CONN-CRAFT-SUITE-API-APPS-R023` | `tests/test_repo_video_source.py::test_the_video_source_shape_is_valid` |
+| T-029 | `CONN-CRAFT-SUITE-API-APPS-R023` | `tests/test_repo_video_source.py::test_the_video_source_stays_inside_the_sentence_ceiling` |
+| T-030 | `CONN-CRAFT-SUITE-API-APPS-R023` | `tests/test_repo_video_source.py::test_the_video_source_names_its_grounding` |
+| T-031 | `CONN-CRAFT-SUITE-API-APPS-R023` | `tests/test_repo_video_source.py::test_the_video_source_holds_no_private_content` |
+| T-032 | `CONN-CRAFT-SUITE-API-APPS-R024` | `tests/test_repo_video_source.py::test_the_scene_content_digest_matches_the_sources` |
+| T-033 | `CONN-CRAFT-SUITE-API-APPS-R024` | `tests/test_repo_video_source.py::test_the_readme_links_the_video_by_release_asset_url` |
 
 ## Row test entries
+
+- `CONN-CRAFT-SUITE-API-APPS-R023`: `tests/test_repo_video_source.py::test_the_video_source_shape_is_valid` (with the ceiling, grounding and privacy tests beside it): the committed source validates against its shape, stays inside the sentence ceiling, names the document each sentence echoes, and holds no private content.
+- `CONN-CRAFT-SUITE-API-APPS-R024`: `tests/test_repo_video_source.py::test_the_scene_content_digest_matches_the_sources` (with the release-asset embed test beside it): the recorded scene content digest matches the committed scene sources, and the README links the video by release asset URL.
 
 - `CONN-CRAFT-SUITE-API-APPS-R022`: `tests/test_app_commands.py::test_listing_stays_within_a_gateway_response` must observe the same command tools built from the split modules, and `tests/test_app_warmup.py::test_a_call_to_a_warming_app_waits_then_refuses_retryable` must observe the warm-up refusal reading `app_warmup.WARMUP`.
 
@@ -41,3 +50,5 @@ Governing spec: [spec.md](spec.md).
 | Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
 |---|---|---|---|---|---|---|---|---|
 | `CONN-CRAFT-SUITE-API-APPS-R022` | `CONN-CRAFT-SUITE-API-APPS-R018` | `CONN-CRAFT-SUITE-API-APPS-R018` | n/a: the split adds no shared mutable state; `WARMUP` has one defining module | `CONN-CRAFT-SUITE-API-APPS-R018` | `CONN-CRAFT-SUITE-API-APPS-R018` | `CONN-CRAFT-SUITE-API-APPS-R020` | `CONN-CRAFT-SUITE-API-APPS-R017` | n/a: verbatim module move; the served tool set is read from the app registries at serve time |
+| `CONN-CRAFT-SUITE-API-APPS-R023` | `CONN-CRAFT-SUITE-API-APPS-R023` (an empty sentence or a broken palette color refuses, named by the bound test) | n/a: the bound test reads no external service | n/a: one test process reads the files | n/a: validation refuses before any upload | n/a: the suite reruns identically | n/a: the suite bounds the run | n/a: the test reads the checkout only | n/a: no state persists between releases |
+| `CONN-CRAFT-SUITE-API-APPS-R024` | `CONN-CRAFT-SUITE-API-APPS-R024` (a stale digest refuses before any upload) | n/a: the README holds a plain release URL | n/a: one release cuts per version | n/a: a missing asset fails the release procedure | n/a: cutting the release is idempotent | n/a: the release procedure bounds the run | n/a: only the owner cuts a release | n/a: a removed release fails the embed check |

@@ -1,0 +1,37 @@
+{
+  "topic": "craft-suite-api — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "The MCP connector for the ArtCraft suite."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "craft-suite-api serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Reads (GET) are annotated read-only."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "TLS verification stays on."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Both ship in the package."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Nothing generated is committed and there is no regenerate step."
+    }
+  ]
+}
