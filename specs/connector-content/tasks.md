@@ -20,3 +20,72 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T014 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012 The connector declares its whole surface.
 - [x] T015 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012.1 Split the surface declarations into focused modules under `surface/`; the five tuples keep their order and content and the command-tool generator writes its blocks as whole generated modules.
 - [ ] T016 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R013 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T017 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R014 Anicraft Inspect Document Specialist agent.
+- [ ] T018 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R015 Anicraft Render Frame Specialist agent: render a frame of the current scene as a PNG, exactly as exported.
+- [ ] T019 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R016 Anicraft Run Command Specialist agent: run one engine command with its params and inspect the result.
+- [ ] T020 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R017 Anicraft Run Script Specialist agent: run a sequence of commands in order, one result per step.
+- [ ] T021 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R018 ArtCraft Specialist agent.
+- [ ] T022 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R019 Brand Designer agent.
+- [ ] T023 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R020 Cadcraft Create Drawing Specialist agent: start a drawing, run drafting commands and render it.
+- [ ] T024 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R021 Cadcraft Query Drawing Specialist agent: inspect a drawing and query its entities and texts.
+- [ ] T025 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R022 Cadcraft Script Drawing Specialist agent: drive the command line with a script and save the result.
+- [ ] T026 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R023 Craft-Anything Gather Evidence Specialist agent: browse and record evidence, track unknowns and record settled findings.
+- [ ] T027 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R024 Craft-Anything Open Investigation Specialist agent: set the investigation brief, plan the steps and manage the open targets.
+- [ ] T028 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R025 Craft-Anything Write Report Specialist agent.
+- [ ] T029 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R026 Craft Suite Operator agent.
+- [ ] T030 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R027 Deckcraft Build Deck Specialist agent: start a presentation, add slides and text, then save.
+- [ ] T031 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R028 Deckcraft Export Deck Specialist agent: render a slide, check it, and export the deck.
+- [ ] T032 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R029 Deckcraft Insert Content Specialist agent: add shapes, charts and tables to the current slide.
+- [ ] T033 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R030 Designcraft Inspect Document Specialist agent: open a document and read its pages and stories.
+- [ ] T034 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R031 Designcraft Lay Out Document Specialist agent: start a document, place images and set story text.
+- [ ] T035 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R032 Designcraft Run Commands Specialist agent: look up engine commands and run them, alone or in a batch.
+- [ ] T036 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R033 Effectcraft Build Composition Specialist agent: open a project, inspect a composition and add effects.
+- [ ] T037 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R034 Effectcraft Keyframe Property Specialist agent: read a property and animate it with keyframes.
+- [ ] T038 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R035 Effectcraft Script Project Specialist agent: drive the project through commands and scripts.
+- [ ] T039 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R036 Figcraft Batch Edits Specialist agent: apply several edits as one undo step and review them.
+- [ ] T040 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R037 Figcraft Create Figure Specialist agent: create layers, set their properties and save the document.
+- [ ] T041 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R038 Figcraft Edit Layers Specialist agent: read, select and restyle layers of an open document.
+- [ ] T042 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R039 Filmcraft Import And Sequence Specialist agent: import media and lay it into a sequence.
+- [ ] T043 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R040 Filmcraft Inspect Project Specialist agent: read the project, sequence and document state.
+- [ ] T044 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R041 Filmcraft Trim Sequence Specialist agent: run timeline commands and check the rendered frame.
+- [ ] T045 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R042 Gridcraft Analyse Data Specialist agent: read ranges, evaluate formulas and add tables and charts.
+- [ ] T046 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R043 Gridcraft Edit Workbook Specialist agent: open or start a workbook, write ranges and save it.
+- [ ] T047 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R044 Gridcraft Run Commands Specialist agent: look up engine commands and spreadsheet functions and run commands.
+- [ ] T048 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R045 Lightcraft Develop Photo Specialist agent: import a photo, adjust its develop settings and export it.
+- [ ] T049 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R046 Lightcraft Query Library Specialist agent: find and select photos in the library.
+- [ ] T050 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R047 Lightcraft Run Commands Specialist agent: look up engine commands and run them.
+- [ ] T051 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R048 Mailcraft Open Mailbox Specialist agent.
+- [ ] T052 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R049 Mailcraft Read Messages Specialist agent: list a folder's messages and read one in full.
+- [ ] T053 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R050 Mailcraft Save Mailbox Specialist agent: save the mailbox back to a .mailcraft file.
+- [ ] T054 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R051 Mailcraft Send Message Specialist agent: write and send a new message from an account.
+- [ ] T055 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R052 Marketing Asset Producer agent.
+- [ ] T056 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R053 Materialcraft Build Material Specialist agent: start a graph, add and connect nodes and set parameters.
+- [ ] T057 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R054 Materialcraft Export Material Specialist agent: open a package, render the material and export its outputs.
+- [ ] T058 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R055 Materialcraft Run Commands Specialist agent: look up engine commands and run them, alone or in a batch.
+- [ ] T059 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R056 Pdfcraft Add Bookmarks Specialist agent: build and adjust the bookmark outline of a document.
+- [ ] T060 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R057 Pdfcraft Edit Pdf Specialist agent: inspect a PDF, run engine commands on it and check the render.
+- [ ] T061 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R058 Pdfcraft Extract Content Specialist agent: extract text and pages from a document.
+- [ ] T062 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R059 Pdfcraft Fill Form Specialist agent: detect, fill and reset the fields of a PDF form.
+- [ ] T063 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R060 Pdfcraft Recognize Scans Specialist agent: run OCR on scanned pages and read the recognized text.
+- [ ] T064 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R061 Pdfcraft Redact Document Specialist agent: mark, apply and audit redactions in a document.
+- [ ] T065 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R062 Photocraft Edit Image Specialist agent: open an image, inspect it, run engine commands and save the result.
+- [ ] T066 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R063 Photocraft Export Document Specialist agent: export the active document or its layers to files.
+- [ ] T067 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R064 Photocraft Inspect Session Specialist agent: survey the open documents of the running session.
+- [ ] T068 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R065 Product Visualizer agent.
+- [ ] T069 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R066 Promo Video Editor agent.
+- [ ] T070 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R067 Sales Collateral Producer agent.
+- [ ] T071 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R068 Solidcraft Export Model Specialist agent: measure a design and export its bodies.
+- [ ] T072 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R069 Solidcraft Model Body Specialist agent: start a design, run modeling commands and look at the result.
+- [ ] T073 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R070 Solidcraft Parameterize Design Specialist agent: add parameters to a design and verify their effect.
+- [ ] T074 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R071 Soundcraft Edit Session Specialist agent: run session commands and review the result.
+- [ ] T075 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R072 Soundcraft Import And Save Specialist agent: import audio onto the session and save it.
+- [ ] T076 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R073 Soundcraft Mix Session Specialist agent: start a session, inspect the tracks and bounce the mix.
+- [ ] T077 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R074 Texturecraft Export Textures Specialist agent: open a project, render the viewport and export the textures.
+- [ ] T078 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R075 Texturecraft Paint Mesh Specialist agent: start a project from a mesh, bake its maps and paint it.
+- [ ] T079 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R076 Texturecraft Run Commands Specialist agent: look up engine commands and run them, alone or in a batch.
+- [ ] T080 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R077 Vectorcraft Create Illustration Specialist agent: draw shapes and paths, paint them and save the document.
+- [ ] T081 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R078 Vectorcraft Edit Selection Specialist agent: combine, transform and undo edits on the selection.
+- [ ] T082 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R079 Vectorcraft Export Artwork Specialist agent: export the document and check the rendered result.
+- [ ] T083 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R080 Wordcraft Format Document Specialist agent: inspect the document structure and apply formatting commands.
+- [ ] T084 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R081 Wordcraft Open And Review Specialist agent: open an existing document, read its text and save changes.
+- [ ] T085 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R082 Wordcraft Write Document Specialist agent: start a document, type content and save it.

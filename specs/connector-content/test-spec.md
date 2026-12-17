@@ -18,6 +18,75 @@ Governing spec: [spec.md](spec.md).
 | T-012 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R010.2` | `tests/test_workflow_content.py::test_every_app_skill_states_the_not_ready_refusals_and_retry` (planned) | Every skill names the refusals and the retry. |
 | T-013 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R011` | `tests/test_pack_extends_core.py` | No core term is redeclared and no retired IRI base remains. |
 | T-014 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R012` | `tests/test_connector_surface.py::test_the_served_surface_is_complete` | The SDK surface check finds no gap. |
+| T-015 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R014` | `tests/test_agent_rows.py` | The prompt `anicraft-inspect_document` has exactly one row and the row names only tools the prompt holds. |
+| T-016 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R015` | `tests/test_agent_rows.py` | The prompt `anicraft-render_frame` has exactly one row and the row names only tools the prompt holds. |
+| T-017 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R016` | `tests/test_agent_rows.py` | The prompt `anicraft-run_command` has exactly one row and the row names only tools the prompt holds. |
+| T-018 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R017` | `tests/test_agent_rows.py` | The prompt `anicraft-run_script` has exactly one row and the row names only tools the prompt holds. |
+| T-019 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R018` | `tests/test_agent_rows.py` | The prompt `artcraft_specialist` has exactly one row and the row names only tools the prompt holds. |
+| T-020 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R019` | `tests/test_agent_rows.py` | The prompt `brand-designer` has exactly one row and the row names only tools the prompt holds. |
+| T-021 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R020` | `tests/test_agent_rows.py` | The prompt `cadcraft-create_drawing` has exactly one row and the row names only tools the prompt holds. |
+| T-022 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R021` | `tests/test_agent_rows.py` | The prompt `cadcraft-query_drawing` has exactly one row and the row names only tools the prompt holds. |
+| T-023 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R022` | `tests/test_agent_rows.py` | The prompt `cadcraft-script_drawing` has exactly one row and the row names only tools the prompt holds. |
+| T-024 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R023` | `tests/test_agent_rows.py` | The prompt `craft-anything-gather_evidence` has exactly one row and the row names only tools the prompt holds. |
+| T-025 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R024` | `tests/test_agent_rows.py` | The prompt `craft-anything-open_investigation` has exactly one row and the row names only tools the prompt holds. |
+| T-026 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R025` | `tests/test_agent_rows.py` | The prompt `craft-anything-write_report` has exactly one row and the row names only tools the prompt holds. |
+| T-027 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R026` | `tests/test_agent_rows.py` | The prompt `craft-suite-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-028 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R027` | `tests/test_agent_rows.py` | The prompt `deckcraft-build_deck` has exactly one row and the row names only tools the prompt holds. |
+| T-029 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R028` | `tests/test_agent_rows.py` | The prompt `deckcraft-export_deck` has exactly one row and the row names only tools the prompt holds. |
+| T-030 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R029` | `tests/test_agent_rows.py` | The prompt `deckcraft-insert_content` has exactly one row and the row names only tools the prompt holds. |
+| T-031 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R030` | `tests/test_agent_rows.py` | The prompt `designcraft-inspect_document` has exactly one row and the row names only tools the prompt holds. |
+| T-032 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R031` | `tests/test_agent_rows.py` | The prompt `designcraft-lay_out_document` has exactly one row and the row names only tools the prompt holds. |
+| T-033 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R032` | `tests/test_agent_rows.py` | The prompt `designcraft-run_commands` has exactly one row and the row names only tools the prompt holds. |
+| T-034 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R033` | `tests/test_agent_rows.py` | The prompt `effectcraft-build_composition` has exactly one row and the row names only tools the prompt holds. |
+| T-035 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R034` | `tests/test_agent_rows.py` | The prompt `effectcraft-keyframe_property` has exactly one row and the row names only tools the prompt holds. |
+| T-036 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R035` | `tests/test_agent_rows.py` | The prompt `effectcraft-script_project` has exactly one row and the row names only tools the prompt holds. |
+| T-037 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R036` | `tests/test_agent_rows.py` | The prompt `figcraft-batch_edits` has exactly one row and the row names only tools the prompt holds. |
+| T-038 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R037` | `tests/test_agent_rows.py` | The prompt `figcraft-create_figure` has exactly one row and the row names only tools the prompt holds. |
+| T-039 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R038` | `tests/test_agent_rows.py` | The prompt `figcraft-edit_layers` has exactly one row and the row names only tools the prompt holds. |
+| T-040 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R039` | `tests/test_agent_rows.py` | The prompt `filmcraft-import_and_sequence` has exactly one row and the row names only tools the prompt holds. |
+| T-041 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R040` | `tests/test_agent_rows.py` | The prompt `filmcraft-inspect_project` has exactly one row and the row names only tools the prompt holds. |
+| T-042 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R041` | `tests/test_agent_rows.py` | The prompt `filmcraft-trim_sequence` has exactly one row and the row names only tools the prompt holds. |
+| T-043 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R042` | `tests/test_agent_rows.py` | The prompt `gridcraft-analyse_data` has exactly one row and the row names only tools the prompt holds. |
+| T-044 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R043` | `tests/test_agent_rows.py` | The prompt `gridcraft-edit_workbook` has exactly one row and the row names only tools the prompt holds. |
+| T-045 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R044` | `tests/test_agent_rows.py` | The prompt `gridcraft-run_commands` has exactly one row and the row names only tools the prompt holds. |
+| T-046 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R045` | `tests/test_agent_rows.py` | The prompt `lightcraft-develop_photo` has exactly one row and the row names only tools the prompt holds. |
+| T-047 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R046` | `tests/test_agent_rows.py` | The prompt `lightcraft-query_library` has exactly one row and the row names only tools the prompt holds. |
+| T-048 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R047` | `tests/test_agent_rows.py` | The prompt `lightcraft-run_commands` has exactly one row and the row names only tools the prompt holds. |
+| T-049 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R048` | `tests/test_agent_rows.py` | The prompt `mailcraft-open_mailbox` has exactly one row and the row names only tools the prompt holds. |
+| T-050 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R049` | `tests/test_agent_rows.py` | The prompt `mailcraft-read_messages` has exactly one row and the row names only tools the prompt holds. |
+| T-051 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R050` | `tests/test_agent_rows.py` | The prompt `mailcraft-save_mailbox` has exactly one row and the row names only tools the prompt holds. |
+| T-052 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R051` | `tests/test_agent_rows.py` | The prompt `mailcraft-send_message` has exactly one row and the row names only tools the prompt holds. |
+| T-053 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R052` | `tests/test_agent_rows.py` | The prompt `marketing-asset-producer` has exactly one row and the row names only tools the prompt holds. |
+| T-054 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R053` | `tests/test_agent_rows.py` | The prompt `materialcraft-build_material` has exactly one row and the row names only tools the prompt holds. |
+| T-055 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R054` | `tests/test_agent_rows.py` | The prompt `materialcraft-export_material` has exactly one row and the row names only tools the prompt holds. |
+| T-056 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R055` | `tests/test_agent_rows.py` | The prompt `materialcraft-run_commands` has exactly one row and the row names only tools the prompt holds. |
+| T-057 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R056` | `tests/test_agent_rows.py` | The prompt `pdfcraft-add_bookmarks` has exactly one row and the row names only tools the prompt holds. |
+| T-058 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R057` | `tests/test_agent_rows.py` | The prompt `pdfcraft-edit_pdf` has exactly one row and the row names only tools the prompt holds. |
+| T-059 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R058` | `tests/test_agent_rows.py` | The prompt `pdfcraft-extract_content` has exactly one row and the row names only tools the prompt holds. |
+| T-060 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R059` | `tests/test_agent_rows.py` | The prompt `pdfcraft-fill_form` has exactly one row and the row names only tools the prompt holds. |
+| T-061 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R060` | `tests/test_agent_rows.py` | The prompt `pdfcraft-recognize_scans` has exactly one row and the row names only tools the prompt holds. |
+| T-062 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R061` | `tests/test_agent_rows.py` | The prompt `pdfcraft-redact_document` has exactly one row and the row names only tools the prompt holds. |
+| T-063 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R062` | `tests/test_agent_rows.py` | The prompt `photocraft-edit_image` has exactly one row and the row names only tools the prompt holds. |
+| T-064 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R063` | `tests/test_agent_rows.py` | The prompt `photocraft-export_document` has exactly one row and the row names only tools the prompt holds. |
+| T-065 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R064` | `tests/test_agent_rows.py` | The prompt `photocraft-inspect_session` has exactly one row and the row names only tools the prompt holds. |
+| T-066 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R065` | `tests/test_agent_rows.py` | The prompt `product-visualizer` has exactly one row and the row names only tools the prompt holds. |
+| T-067 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R066` | `tests/test_agent_rows.py` | The prompt `promo-video-editor` has exactly one row and the row names only tools the prompt holds. |
+| T-068 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R067` | `tests/test_agent_rows.py` | The prompt `sales-collateral-producer` has exactly one row and the row names only tools the prompt holds. |
+| T-069 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R068` | `tests/test_agent_rows.py` | The prompt `solidcraft-export_model` has exactly one row and the row names only tools the prompt holds. |
+| T-070 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R069` | `tests/test_agent_rows.py` | The prompt `solidcraft-model_body` has exactly one row and the row names only tools the prompt holds. |
+| T-071 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R070` | `tests/test_agent_rows.py` | The prompt `solidcraft-parameterize_design` has exactly one row and the row names only tools the prompt holds. |
+| T-072 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R071` | `tests/test_agent_rows.py` | The prompt `soundcraft-edit_session` has exactly one row and the row names only tools the prompt holds. |
+| T-073 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R072` | `tests/test_agent_rows.py` | The prompt `soundcraft-import_and_save` has exactly one row and the row names only tools the prompt holds. |
+| T-074 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R073` | `tests/test_agent_rows.py` | The prompt `soundcraft-mix_session` has exactly one row and the row names only tools the prompt holds. |
+| T-075 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R074` | `tests/test_agent_rows.py` | The prompt `texturecraft-export_textures` has exactly one row and the row names only tools the prompt holds. |
+| T-076 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R075` | `tests/test_agent_rows.py` | The prompt `texturecraft-paint_mesh` has exactly one row and the row names only tools the prompt holds. |
+| T-077 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R076` | `tests/test_agent_rows.py` | The prompt `texturecraft-run_commands` has exactly one row and the row names only tools the prompt holds. |
+| T-078 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R077` | `tests/test_agent_rows.py` | The prompt `vectorcraft-create_illustration` has exactly one row and the row names only tools the prompt holds. |
+| T-079 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R078` | `tests/test_agent_rows.py` | The prompt `vectorcraft-edit_selection` has exactly one row and the row names only tools the prompt holds. |
+| T-080 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R079` | `tests/test_agent_rows.py` | The prompt `vectorcraft-export_artwork` has exactly one row and the row names only tools the prompt holds. |
+| T-081 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R080` | `tests/test_agent_rows.py` | The prompt `wordcraft-format_document` has exactly one row and the row names only tools the prompt holds. |
+| T-082 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R081` | `tests/test_agent_rows.py` | The prompt `wordcraft-open_and_review` has exactly one row and the row names only tools the prompt holds. |
+| T-083 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R082` | `tests/test_agent_rows.py` | The prompt `wordcraft-write_document` has exactly one row and the row names only tools the prompt holds. |
 
 ## Row test entries
 
