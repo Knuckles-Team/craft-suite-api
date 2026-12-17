@@ -89,3 +89,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T083 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R080 Wordcraft Format Document Specialist agent: inspect the document structure and apply formatting commands.
 - [ ] T084 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R081 Wordcraft Open And Review Specialist agent: open an existing document, read its text and save changes.
 - [ ] T085 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R082 Wordcraft Write Document Specialist agent: start a document, type content and save it.
+- [ ] T086 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R083 The connector declares what it provides to the core.
