@@ -12,7 +12,7 @@ graft tests
 graft docs
 graft specs
 graft docker
-include mkdocs.yml pytest.ini .bumpversion.cfg
+include mkdocs.yml pytest.ini
 include .config/spec-dashboard.json
 global-exclude __pycache__ *.py[cod]
 recursive-include craft_suite_api *.py *.json *.md *.yaml *.yml

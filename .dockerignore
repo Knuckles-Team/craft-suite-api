@@ -10,7 +10,6 @@ craft_suite_api.egg-info*
 models/
 .github/
 build/
-.bumpversion.cfg
 .pre-commit-config.yaml
 pytest.ini
 ./tests/

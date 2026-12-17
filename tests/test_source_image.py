@@ -1,6 +1,5 @@
 """Parity with universal-skills PR17's local-source image contract, without a build."""
 
-import configparser
 import tomllib
 from pathlib import Path
 
@@ -30,9 +29,6 @@ def test_image_installs_the_published_wheel_only():
         "api_spec/*.json"
         in metadata["tool"]["setuptools"]["package-data"]["craft_suite_api"]
     )
-    config = configparser.ConfigParser(interpolation=None)
-    config.read(ROOT / ".bumpversion.cfg")
-    assert any("docker/Dockerfile" in section for section in config.sections())
 
 
 def test_source_build_docs_use_exact_reviewed_commit():
