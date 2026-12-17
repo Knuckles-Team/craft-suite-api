@@ -142,7 +142,7 @@ UPSTREAM_TOOLS = (
             "required": ["path"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "solidcraft",
@@ -227,7 +227,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "solidcraft",

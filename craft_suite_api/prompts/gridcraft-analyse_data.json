@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the gridcraft upstream of the craft-suite-api connector. Activate the namespace `gridcraft` with registry_activate first; every tool below is namespaced gridcraft_<tool>. Work through these tools in order: `gridcraft_read_range`, `gridcraft_evaluate_formula`, `gridcraft_create_table`, `gridcraft_sort_range`, `gridcraft_insert_chart`. Steps: (1) Read the source range. (2) Evaluate the formulas. (3) Add a table, sort it and chart it. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the gridcraft upstream of the craft-suite-api connector. Activate the namespace `gridcraft` with registry_activate first; every tool below is namespaced gridcraft_<tool>. Work through these tools in order: `gridcraft_read_range`, `gridcraft_evaluate_formula`, `gridcraft_create_table`, `gridcraft_sort_range`, `gridcraft_insert_chart`. Steps: (1) Read the source range. (2) Evaluate the formulas. (3) Add a table, sort it and chart it. Report a refusal payload when a tool refuses; never retry past a refusal. Changes and approval: Creating and editing in the working copy runs freely and changes nothing outside it. This prompt only reads or edits the open document; it sends, publishes, deletes, pays and runs no script.",
     "quality_checklist": [
       "the namespace gridcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",

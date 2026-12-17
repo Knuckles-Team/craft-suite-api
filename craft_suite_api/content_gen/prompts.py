@@ -9,8 +9,10 @@ snapshot lists.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 
+from craft_suite_api.approval import APPROVAL_TOOLS, EFFECT_PHRASE, approval_effect
 from craft_suite_api.content_gen.errors import (
     CONTENT_PROMPT_TOOL_UNKNOWN,
     ContentError,
@@ -26,6 +28,61 @@ def _check_tools(app: str, tools, snapshot: ToolSnapshot) -> None:
                 CONTENT_PROMPT_TOOL_UNKNOWN,
                 f"{app}: functionality names tool {tool!r} not in the snapshot",
             )
+
+
+#: The tools that run any command by id, so a save, export or script can go through them.
+_DISPATCH_NAMES = re.compile(
+    r"^(?:execute|execute_command|batch|command_run|command_batch|run_command|"
+    r"anicraft_run|figcraft_run_command)$"
+)
+
+
+def gated_tools(ns: str, names: list[str], text: str) -> list[str]:
+    """The tools that wait for approval which a prompt lists or tells the agent to call."""
+    gated = [name for name in names if approval_effect(name)]
+    for name in sorted(APPROVAL_TOOLS):
+        bare = name.removeprefix(f"{ns}_")
+        if name.startswith(f"{ns}_") and name not in gated:
+            if re.search(rf"(?<![A-Za-z0-9_]){re.escape(bare)}(?![A-Za-z0-9_])", text):
+                gated.append(name)
+    return gated
+
+
+def approval_paragraph(ns: str, names: list[str], gated: list[str]) -> str:
+    """What the prompt changes, what it shows first and what waits for approval."""
+    head = (
+        "Changes and approval: Creating and editing in the working copy runs "
+        "freely and changes nothing outside it."
+    )
+    dispatch = any(_DISPATCH_NAMES.match(n.removeprefix(f"{ns}_")) for n in names)
+    if not gated and not dispatch:
+        return (
+            f"{head} This prompt only reads or edits the open document; it sends, "
+            "publishes, deletes, pays and runs no script."
+        )
+    parts = []
+    for effect, phrase in EFFECT_PHRASE.items():
+        tools = [f"`{t}`" for t in gated if approval_effect(t) == effect]
+        if tools:
+            parts.append(f"{phrase} ({', '.join(tools)})")
+    text = (
+        f"{head} Before overwriting the original, exporting over an existing file, "
+        "sending or running a script it shows the person what will happen (the "
+        "target, the content and the effect) and waits for their approval"
+    )
+    if parts:
+        text += ": " + "; ".join(parts)
+    text += ". "
+    if dispatch:
+        text += (
+            "A command run by id through the generic command tools follows the "
+            "same rule: a save, export, send or script command waits for approval "
+            "like the dedicated tool. "
+        )
+    return (
+        text
+        + "Sending, publishing, deleting, paying and running commands never proceed without it."
+    )
 
 
 def _prompt(
@@ -53,8 +110,10 @@ def _prompt(
             )
             + " "
         )
+    gated = gated_tools(ns, namespaced, directive)
     directive += (
-        "Report a refusal payload when a tool refuses; never retry past a refusal."
+        "Report a refusal payload when a tool refuses; never retry past a refusal. "
+        + approval_paragraph(ns, namespaced, gated)
     )
     return {
         "task": f"{app}-{functionality.name}".replace("_", "-"),
@@ -87,7 +146,7 @@ def _prompt(
         "skills": [],
         "tools": namespaced,
         "requires_namespace": ns,
-        "agent": _agent(app, functionality.name, namespaced),
+        "agent": _agent(app, functionality.name, namespaced, gated),
     }
 
 
@@ -98,7 +157,9 @@ def _prompt(
 AGENT_TOOLS = 3
 
 
-def _agent(app: str, name: str, tools: list[str]) -> dict[str, object]:
+def _agent(
+    app: str, name: str, tools: list[str], gated: list[str]
+) -> dict[str, object]:
     """The agent definition of the connector-surface standard for one prompt."""
     tools = tools[:AGENT_TOOLS]
     use_case = name.replace("_", " ")
@@ -108,7 +169,7 @@ def _agent(app: str, name: str, tools: list[str]) -> dict[str, object]:
         "skills": [app],
         "data": {"reads": ["app-documents"], "writes": ["app-documents"]},
         "guardrails": {
-            "approval_required": [],
+            "approval_required": sorted(gated),
             "never": [
                 f"Call a tool outside the {app} snapshot.",
                 "Retry a refused call.",

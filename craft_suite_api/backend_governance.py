@@ -34,6 +34,7 @@ from .backend_catalog import (
     tool_names,
 )
 from .backend_schema_refs import strip_enums
+from .backend_write_class import LOOKUP_TOKENS, write_is_destructive
 from .error_authority import BACKEND_NOT_CONFIGURED
 
 __all__ = [
@@ -74,6 +75,17 @@ def _write_class(route: HTTPRoute) -> str:
     return str(route.extensions.get(CLASS_KEY, "write"))
 
 
+def _effect(route: HTTPRoute, klass: str, name: str) -> str:
+    """The effect a backend tool states: read, write or destructive."""
+    if klass == "read":
+        return "read"
+    if write_is_destructive(route.method, klass, name):
+        return "destructive"
+    if set(name.lower().replace("-", "_").split("_")) & LOOKUP_TOKENS:
+        return "read"
+    return "write"
+
+
 def _component(route: HTTPRoute, component: Any) -> None:
     """Tag, annotate and widen each tool for governance."""
     if not isinstance(component, Tool):
@@ -83,10 +95,11 @@ def _component(route: HTTPRoute, component: Any) -> None:
     component.tags = set(component.tags) | {"backend", klass}
     component.annotations = ToolAnnotations(
         readOnlyHint=read_only,
-        destructiveHint=route.method.upper() == "DELETE",
+        destructiveHint=write_is_destructive(route.method, klass, component.name),
         idempotentHint=route.method.upper() in ("GET", "PUT", "DELETE"),
         openWorldHint=True,
     )
+    component.meta = {**(component.meta or {}), "effect": _effect(route, klass, component.name)}
     if not read_only:
         parameters = copy.deepcopy(component.parameters)
         parameters.setdefault("properties", {})[CONFIRM_PARAMETER] = CONFIRM_SCHEMA

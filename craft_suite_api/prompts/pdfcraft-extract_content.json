@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the pdfcraft upstream of the craft-suite-api connector. Activate the namespace `pdfcraft` with registry_activate first; every tool below is namespaced pdfcraft_<tool>. Work through these tools in order: `pdfcraft_text_extract`, `pdfcraft_page_extract`, `pdfcraft_doc_export_text`. Steps: (1) Extract the text. (2) Pull out the requested pages. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the pdfcraft upstream of the craft-suite-api connector. Activate the namespace `pdfcraft` with registry_activate first; every tool below is namespaced pdfcraft_<tool>. Work through these tools in order: `pdfcraft_text_extract`, `pdfcraft_page_extract`, `pdfcraft_doc_export_text`. Steps: (1) Extract the text. (2) Pull out the requested pages. Report a refusal payload when a tool refuses; never retry past a refusal. Changes and approval: Creating and editing in the working copy runs freely and changes nothing outside it. Before overwriting the original, exporting over an existing file, sending or running a script it shows the person what will happen (the target, the content and the effect) and waits for their approval: saving or exporting over an existing file, or applying a redaction (`pdfcraft_doc_export_text`). Sending, publishing, deleting, paying and running commands never proceed without it.",
     "quality_checklist": [
       "the namespace pdfcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -52,7 +52,9 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "pdfcraft_doc_export_text"
+      ],
       "never": [
         "Call a tool outside the pdfcraft snapshot.",
         "Retry a refused call."

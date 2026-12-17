@@ -92,7 +92,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "photocraft",
@@ -138,7 +138,7 @@ UPSTREAM_TOOLS = (
             "required": ["dir"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "photocraft",

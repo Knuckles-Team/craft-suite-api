@@ -124,7 +124,7 @@ UPSTREAM_TOOLS = (
             "required": [],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "wordcraft",

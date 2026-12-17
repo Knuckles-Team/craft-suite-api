@@ -266,6 +266,6 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        False,
+        True,
     ),
 )

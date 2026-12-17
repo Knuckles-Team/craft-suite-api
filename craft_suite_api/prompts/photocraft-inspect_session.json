@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the photocraft upstream of the craft-suite-api connector. Activate the namespace `photocraft` with registry_activate first; every tool below is namespaced photocraft_<tool>. Work through these tools in order: `photocraft_session_list`, `photocraft_doc_select`, `photocraft_doc_inspect`. Steps: (1) List the open documents. (2) Select and inspect the target document. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the photocraft upstream of the craft-suite-api connector. Activate the namespace `photocraft` with registry_activate first; every tool below is namespaced photocraft_<tool>. Work through these tools in order: `photocraft_session_list`, `photocraft_doc_select`, `photocraft_doc_inspect`. Steps: (1) List the open documents. (2) Select and inspect the target document. Report a refusal payload when a tool refuses; never retry past a refusal. Changes and approval: Creating and editing in the working copy runs freely and changes nothing outside it. This prompt only reads or edits the open document; it sends, publishes, deletes, pays and runs no script.",
     "quality_checklist": [
       "the namespace photocraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",

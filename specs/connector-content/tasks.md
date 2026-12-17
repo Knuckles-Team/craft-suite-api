@@ -90,3 +90,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T084 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R081 Wordcraft Open And Review Specialist agent: open an existing document, read its text and save changes.
 - [ ] T085 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R082 Wordcraft Write Document Specialist agent: start a document, type content and save it.
 - [ ] T086 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R083 The connector declares what it provides to the core.
+- [ ] T087 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R085 Every prompt states what it changes and waits for approval on each destructive tool it names.
+- [ ] T088 [US1] CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R085 A call to an app command router has the effect of the command inside it.

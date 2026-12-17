@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the anicraft upstream of the craft-suite-api connector. Activate the namespace `anicraft` with registry_activate first; every tool below is namespaced anicraft_<tool>. Work through these tools in order: `anicraft_anicraft_document`, `anicraft_anicraft_commands`. Steps: (1) Read the document structure and the current frame. (2) List the commands anicraft_run accepts, with their params. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the anicraft upstream of the craft-suite-api connector. Activate the namespace `anicraft` with registry_activate first; every tool below is namespaced anicraft_<tool>. Work through these tools in order: `anicraft_anicraft_document`, `anicraft_anicraft_commands`. Steps: (1) Read the document structure and the current frame. (2) List the commands anicraft_run accepts, with their params. Report a refusal payload when a tool refuses; never retry past a refusal. Changes and approval: Creating and editing in the working copy runs freely and changes nothing outside it. This prompt only reads or edits the open document; it sends, publishes, deletes, pays and runs no script.",
     "quality_checklist": [
       "the namespace anicraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",

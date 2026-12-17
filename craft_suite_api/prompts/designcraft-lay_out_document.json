@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the designcraft upstream of the craft-suite-api connector. Activate the namespace `designcraft` with registry_activate first; every tool below is namespaced designcraft_<tool>. Work through these tools in order: `designcraft_new_document`, `designcraft_place_image`, `designcraft_set_story_text`, `designcraft_save_document`. Steps: (1) Start the document from a preset. (2) Place the images. (3) Set the story text. (4) Save the document. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the designcraft upstream of the craft-suite-api connector. Activate the namespace `designcraft` with registry_activate first; every tool below is namespaced designcraft_<tool>. Work through these tools in order: `designcraft_new_document`, `designcraft_place_image`, `designcraft_set_story_text`, `designcraft_save_document`. Steps: (1) Start the document from a preset. (2) Place the images. (3) Set the story text. (4) Save the document. Report a refusal payload when a tool refuses; never retry past a refusal. Changes and approval: Creating and editing in the working copy runs freely and changes nothing outside it. This prompt only reads or edits the open document; it sends, publishes, deletes, pays and runs no script.",
     "quality_checklist": [
       "the namespace designcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",

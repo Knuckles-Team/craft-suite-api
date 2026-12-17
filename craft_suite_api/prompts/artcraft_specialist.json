@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Each backend operation is its own craft_suite_<operation> tool with a typed schema (for example craft_suite_list_tags_handler, craft_suite_omni_gen_image_models_handler, craft_suite_omni_api_image_generate_handler). Reads run directly. Every write (generation, upload, account, moderation and other changes) needs operator write enablement and a confirmation: answer the confirmation prompt, or repeat the call with confirm=true when the client cannot elicit. Upload tools take the file part as base64 text. A refusal is a typed result with cancelled, operation, reason and write_class: report it, do not retry around it. Poll generation jobs with the job-status tools and pass returned cursors unchanged. Session credentials are SDK references; graph ingestion is unavailable.",
+    "core_directive": "Each backend operation is its own craft_suite_<operation> tool with a typed schema (for example craft_suite_list_tags_handler, craft_suite_omni_gen_image_models_handler, craft_suite_omni_api_image_generate_handler). Reads run directly. Every write (generation, upload, account, moderation and other changes) needs operator write enablement and a confirmation: answer the confirmation prompt, or repeat the call with confirm=true when the client cannot elicit. Upload tools take the file part as base64 text. A refusal is a typed result with cancelled, operation, reason and write_class: report it, do not retry around it. Poll generation jobs with the job-status tools and pass returned cursors unchanged. Session credentials are SDK references; graph ingestion is unavailable. Changes and approval: It reads the media library and runs backend operations; every backend write needs the operator's write enablement and the person's approval, shown first with the target, the content and the effect. A generation spends credits (for example `craft_suite_omni_api_image_generate_handler`), an upload, an account change, a moderation action, a comment, a featured item or a visibility change reaches other people, and a delete removes data: the backend declares all of these destructive, so the caller's approval rules apply. Sending, publishing, deleting, paying and running commands never proceed without it.",
     "quality_checklist": [
       "Use an admitted operation and its declared schema.",
       "Preserve credential-reference, owner-access and confirmation boundaries.",
@@ -58,7 +58,9 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "craft_suite_omni_api_image_generate_handler"
+      ],
       "never": [
         "Delete, overwrite or move an existing business asset.",
         "Send or publish anything outside the exchange sinks without approval."
