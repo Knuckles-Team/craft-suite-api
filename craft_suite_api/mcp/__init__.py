@@ -17,6 +17,7 @@ from ..app_dispatch import dispatch_tool_names
 from ..app_session_tracker import SessionTracker
 from ..app_tool_transforms import ExchangeOutputPaths, HideDispatchTools
 from ..approval import DeclareApprovalTools
+from ..dispatch_guard import GuardCommandRouters
 from ..auth import PLACEHOLDER_ORIGIN, backend_settings, build_client
 from ..backend import NAMESPACE, Gate, build_backend_server
 from ..error_authority import BACKEND_CONFIG_INVALID
@@ -94,6 +95,7 @@ def register_app_command_tools(mcp):
             retry_s=setting("CRAFT_SUITE_REGISTRY_RETRY_S", 15.0),
         )
     )
+    mcp.add_middleware(GuardCommandRouters())
     mcp.add_transform(HideDispatchTools(dispatch_tool_names(tuple(apps))))
     mcp.add_transform(ExchangeOutputPaths())
     mcp.add_transform(DeclareApprovalTools())

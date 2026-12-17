@@ -8,7 +8,7 @@ governance middleware can refuse, confirm and audit it
 
 from __future__ import annotations
 
-__all__ = ["ACCOUNT_SEGMENTS", "write_class", "write_is_destructive"]
+__all__ = ["ACCOUNT_SEGMENTS", "LOOKUP_TOKENS", "write_class", "write_is_destructive"]
 
 #: Path segments that mark an account-class write.
 ACCOUNT_SEGMENTS = (
@@ -60,7 +60,7 @@ _PUBLISHING_TOKENS = frozenset(
 )
 
 #: Name tokens of a class member that only estimates or looks something up.
-_LOOKUP_TOKENS = frozenset(
+LOOKUP_TOKENS = frozenset(
     {"cost", "estimate", "list", "lookup", "get", "info", "read", "search"}
 )
 
@@ -78,7 +78,7 @@ def write_is_destructive(method: str, klass: str, operation: str) -> bool:
     if method.lower() == "delete":
         return True
     tokens = set(operation.lower().replace("-", "_").split("_"))
-    if tokens & _LOOKUP_TOKENS and not tokens & {"generate"}:
+    if tokens & LOOKUP_TOKENS and not tokens & {"generate"}:
         return False
     if klass in _DESTRUCTIVE_CLASSES:
         return True

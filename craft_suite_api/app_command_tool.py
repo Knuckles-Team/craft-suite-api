@@ -21,6 +21,7 @@ from typing import Any
 
 from fastmcp.tools import Tool, ToolResult
 
+from .dispatch_guard import routed_by_command_tool
 from .app_output_paths import ROOT_RELATIVE_APPS, output_path_args, root_relative
 
 __all__ = ["JOB_WAIT_S", "CommandTool"]
@@ -102,7 +103,11 @@ class CommandTool(Tool):
         if runtime is not None and self.app in ROOT_RELATIVE_APPS:
             params = root_relative(params, runtime)
         forwarded = {**context, self.id_arg: self.command_id, self.params_arg: params}
-        result = await ctx.fastmcp.call_tool(self.dispatch_name, forwarded)
+        token = routed_by_command_tool.set(True)
+        try:
+            result = await ctx.fastmcp.call_tool(self.dispatch_name, forwarded)
+        finally:
+            routed_by_command_tool.reset(token)
         return await self._await_job(ctx, context, result)
 
     async def _await_job(self, ctx: Any, context: dict[str, Any], result: Any) -> Any:
@@ -118,10 +123,14 @@ class CommandTool(Tool):
         while time.monotonic() < deadline:
             await asyncio.sleep(delay)
             delay = min(delay * 1.5, 5.0)
-            listing = await ctx.fastmcp.call_tool(
-                self.dispatch_name,
-                {**context, self.id_arg: started["poll"], self.params_arg: {}},
-            )
+            token = routed_by_command_tool.set(True)
+            try:
+                listing = await ctx.fastmcp.call_tool(
+                    self.dispatch_name,
+                    {**context, self.id_arg: started["poll"], self.params_arg: {}},
+                )
+            finally:
+                routed_by_command_tool.reset(token)
             job = _find_job(_result_json(listing), started["job"])
             if job is None:
                 return result
