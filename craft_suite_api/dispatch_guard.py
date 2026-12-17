@@ -7,7 +7,7 @@ destructive declaration the per-command tool carries. This guard resolves the
 command ids in the call before anything runs: a command the generated tables
 know and that only edits the working copy runs freely, a send, a save or export,
 a script or command line waits for approval, and a command no table names counts
-as destructive (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R084).
+as destructive (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R086).
 """
 
 from __future__ import annotations

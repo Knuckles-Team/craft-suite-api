@@ -1,4 +1,4 @@
-"""Every prompt states what it changes and waits for approval on each destructive tool it names (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R083)."""
+"""Every prompt states what it changes and waits for approval on each destructive tool it names (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R085)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from craft_suite_api.approval import (
 from craft_suite_api.backend_write_class import write_is_destructive
 from craft_suite_api.surface.upstream import UPSTREAM_TOOLS
 
-pytestmark = [pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R083")]
+pytestmark = [pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R085")]
 
 PROMPTS = Path(__file__).resolve().parents[1] / "craft_suite_api" / "prompts"
 MARK = "Changes and approval:"

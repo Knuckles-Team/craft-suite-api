@@ -1,4 +1,4 @@
-"""A call to an app's command router has the effect of the command inside it (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R084)."""
+"""A call to an app's command router has the effect of the command inside it (CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R086)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from scion_sdk.mcp.dispatch_effect import DispatchEffect, dispatch_effect, guard
 
 from craft_suite_api.dispatch_guard import classify_command, router_calls
 
-pytestmark = [pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R084")]
+pytestmark = [pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R086")]
 
 
 def _effect(name: str, arguments: dict) -> DispatchEffect:
