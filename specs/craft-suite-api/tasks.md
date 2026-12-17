@@ -15,5 +15,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T009 [US1] CONN-CRAFT-SUITE-API-R009 Hot-path proof.
 - [ ] T010 [US1] CONN-CRAFT-SUITE-API-R010 Adopt scion-sdk 0.10.0 import paths. Size: S, 1 PR, 30 minutes.
 - [ ] T011 [US1] CONN-CRAFT-SUITE-API-R011 Split the backend server assembly and the document repairs into focused modules; the served tools, refusals and audit stay unchanged and `lifecycle.transition` takes its failure count keyword-only.
-- [x] T012 [US1] CONN-CRAFT-SUITE-API-R012 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
+- [x] T012 [US1] CONN-CRAFT-SUITE-API-R012 Run on the scion-sdk the connector declares: bind the installed-version test.
 - [ ] T013 [US1] CONN-CRAFT-SUITE-API-R013 Drafting frame anchors export as typed records: the shaping layer over the drawing reads and the bound tests.
