@@ -111,7 +111,7 @@ UPSTREAM_TOOLS = (
             "required": ["doc"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "pdfcraft",

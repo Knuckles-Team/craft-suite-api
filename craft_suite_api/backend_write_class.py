@@ -8,7 +8,7 @@ governance middleware can refuse, confirm and audit it
 
 from __future__ import annotations
 
-__all__ = ["ACCOUNT_SEGMENTS", "write_class"]
+__all__ = ["ACCOUNT_SEGMENTS", "write_class", "write_is_destructive"]
 
 #: Path segments that mark an account-class write.
 ACCOUNT_SEGMENTS = (
@@ -49,3 +49,39 @@ def write_class(method: str, path: str) -> str:
     if "generate" in parts:
         return "generation"
     return SEGMENT_CLASSES.get(segment, "write")
+
+
+#: Write classes that spend credits, change an account or act as a moderator.
+_DESTRUCTIVE_CLASSES = frozenset({"generation", "account", "moderation"})
+
+#: Name tokens of a write that publishes to other people or queues paid work.
+_PUBLISHING_TOKENS = frozenset(
+    {"comment", "featured", "visibility", "enqueue", "alert"}
+)
+
+#: Name tokens of a class member that only estimates or looks something up.
+_LOOKUP_TOKENS = frozenset(
+    {"cost", "estimate", "list", "lookup", "get", "info", "read", "search"}
+)
+
+
+def write_is_destructive(method: str, klass: str, operation: str) -> bool:
+    """Whether a backend write is served as destructive.
+
+    A DELETE, a generation that spends credits, a change to an account, a
+    moderator's action, and a write that publishes to other people (a comment, a
+    featured item, a visibility change) or queues paid work carry the
+    declaration; a cost estimate or a lookup in those classes does not.
+    """
+    if klass == "read":
+        return False
+    if method.lower() == "delete":
+        return True
+    tokens = set(operation.lower().replace("-", "_").split("_"))
+    if tokens & _LOOKUP_TOKENS and not tokens & {"generate"}:
+        return False
+    if klass in _DESTRUCTIVE_CLASSES:
+        return True
+    if klass == "upload":
+        return "updated" in tokens
+    return bool(tokens & _PUBLISHING_TOKENS)

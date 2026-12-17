@@ -97,7 +97,7 @@ UPSTREAM_TOOLS = (
             "required": [],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "mailcraft",
@@ -116,7 +116,7 @@ UPSTREAM_TOOLS = (
             "required": ["to", "subject", "body"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "mailcraft",

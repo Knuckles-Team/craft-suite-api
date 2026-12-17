@@ -34,6 +34,7 @@ from .backend_catalog import (
     tool_names,
 )
 from .backend_schema_refs import strip_enums
+from .backend_write_class import write_is_destructive
 from .error_authority import BACKEND_NOT_CONFIGURED
 
 __all__ = [
@@ -83,7 +84,7 @@ def _component(route: HTTPRoute, component: Any) -> None:
     component.tags = set(component.tags) | {"backend", klass}
     component.annotations = ToolAnnotations(
         readOnlyHint=read_only,
-        destructiveHint=route.method.upper() == "DELETE",
+        destructiveHint=write_is_destructive(route.method, klass, component.name),
         idempotentHint=route.method.upper() in ("GET", "PUT", "DELETE"),
         openWorldHint=True,
     )

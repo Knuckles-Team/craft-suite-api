@@ -79,6 +79,6 @@ UPSTREAM_TOOLS = (
             "required": ["steps"],
             "type": "object",
         },
-        False,
+        True,
     ),
 )

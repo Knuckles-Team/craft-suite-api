@@ -160,7 +160,7 @@ UPSTREAM_TOOLS = (
             "required": ["path"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "deckcraft",
@@ -253,6 +253,6 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        False,
+        True,
     ),
 )

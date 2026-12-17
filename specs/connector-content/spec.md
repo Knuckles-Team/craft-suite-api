@@ -129,6 +129,7 @@ A maintainer updates an app and sees what changed.
 - **FR-079**: Wordcraft Format Document Specialist agent: inspect the document structure and apply formatting commands. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R080`.
 - **FR-080**: Wordcraft Open And Review Specialist agent: open an existing document, read its text and save changes. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R081`.
 - **FR-081**: Wordcraft Write Document Specialist agent: start a document, type content and save it. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R082`.
+- **FR-082**: Every prompt states what it changes and waits for approval on each destructive tool it names. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R083`.
 
 ## Success Criteria
 
@@ -207,6 +208,7 @@ A maintainer updates an app and sees what changed.
 - **SC-079**: The prompt `wordcraft-format_document` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R080`.
 - **SC-080**: The prompt `wordcraft-open_and_review` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R081`.
 - **SC-081**: The prompt `wordcraft-write_document` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R082`.
+- **SC-082**: Every prompt states what it changes and waits for approval on each destructive tool it names. Rows: `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R083`.
 
 ## Assumptions
 
@@ -302,3 +304,4 @@ In scope: the rows of [requirements.md](requirements.md). The upstream registry 
 | FR-079 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R080` | [plan.md](plan.md) | T-081 | [test-spec.md](test-spec.md) |
 | FR-080 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R081` | [plan.md](plan.md) | T-082 | [test-spec.md](test-spec.md) |
 | FR-081 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R082` | [plan.md](plan.md) | T-083 | [test-spec.md](test-spec.md) |
+| FR-082 | `CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R083` | plan.md Production caller chain | T-084 | tests/test_prompt_approval.py::test_every_prompt_waits_for_approval_on_the_destructive_tools_it_names |

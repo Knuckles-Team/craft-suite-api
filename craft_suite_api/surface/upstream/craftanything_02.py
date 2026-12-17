@@ -21,7 +21,7 @@ UPSTREAM_TOOLS = (
             "title": "SaveParams",
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "craftanything",
@@ -51,7 +51,7 @@ UPSTREAM_TOOLS = (
             "title": "ReportParams",
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "craftanything",

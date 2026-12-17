@@ -258,6 +258,6 @@ UPSTREAM_TOOLS = (
             "required": ["code"],
             "type": "object",
         },
-        False,
+        True,
     ),
 )

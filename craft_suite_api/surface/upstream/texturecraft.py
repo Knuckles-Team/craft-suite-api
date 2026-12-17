@@ -203,7 +203,7 @@ UPSTREAM_TOOLS = (
             "required": ["dir"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "texturecraft",

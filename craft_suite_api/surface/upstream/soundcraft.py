@@ -22,7 +22,7 @@ UPSTREAM_TOOLS = (
             "required": ["path"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "soundcraft",
@@ -98,6 +98,6 @@ UPSTREAM_TOOLS = (
             "required": [],
             "type": "object",
         },
-        False,
+        True,
     ),
 )
