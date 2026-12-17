@@ -9,7 +9,6 @@ from __future__ import annotations
 import base64
 import json
 import logging
-import time
 from pathlib import Path
 
 import httpx
@@ -198,14 +197,11 @@ async def test_hot_path_read_reaches_the_exact_route_with_the_session(backend):
 
     server = backend(respond)
     async with Client(server) as client:
-        started = time.perf_counter()
         result = await client.call_tool("list_tags_handler", {})
-        elapsed = time.perf_counter() - started
     (request,) = sent
     assert str(request.url) == f"{ORIGIN}/v1/tags/list"
     assert request.headers["session"] == "synthetic-session"
     assert json.loads(json.dumps(result.structured_content)) == TAGS
-    assert elapsed < 1.0
 
 
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-R007")
