@@ -34,7 +34,6 @@ ACTION = "clear_media_file_tags_handler"
 TOOL = f"craft_suite_{ACTION}"
 ARGUMENTS = {"media_file_token": "fixture_token"}
 RESPONSE = {"success": True, "removed_count": 0}
-CALL_TIMEOUT = 60
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-R006")
 
@@ -184,16 +183,16 @@ class _HttpServer:
             stderr=self.log,
             text=True,
         )
-        deadline = time.monotonic() + 60
-        while time.monotonic() < deadline:
+        # Ready when /health answers; a server that dies ends the wait. There is
+        # no wall-clock deadline to race a loaded host.
+        while True:
             if self.proc.poll() is not None:
                 raise AssertionError(f"server exited: {self.stop()}")
             try:
-                httpx.get(f"http://127.0.0.1:{port}/health", timeout=1)  # noqa: S604 — test localhost health check
+                httpx.get(f"http://127.0.0.1:{port}/health", timeout=None)  # noqa: S604 — test localhost health check
                 return
             except httpx.HTTPError:
-                time.sleep(0.2)
-        raise AssertionError(f"server did not start: {self.stop()}")
+                time.sleep(0.05)
 
     def stop(self) -> str:
         self.proc.terminate()
@@ -213,7 +212,9 @@ async def _accept(message: str, response_type: Any, params: Any, context: Any) -
 
 
 async def _flow(open_client: Any, upstream: _Upstream, *, elicits: bool) -> None:
-    kwargs: dict[str, Any] = {"timeout": CALL_TIMEOUT}
+    # No request deadline: a loaded host starts the server subprocess slowly, and
+    # the exit of the server process (not a wall clock) ends a failed wait.
+    kwargs: dict[str, Any] = {}
     if elicits:
         kwargs["elicitation_handler"] = _accept
     async with open_client(**kwargs) as client:

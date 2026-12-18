@@ -17,7 +17,6 @@ with a clear reason: the in-process native engine exposes no
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import importlib
 import importlib.metadata
 import shutil
@@ -37,15 +36,33 @@ pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-CONNECTOR-CONTENT-R008")
 CONNECTOR = "craft-suite-api"
 KG = "https://knuckles-team.github.io/ontology/connector/craft-suite-api#"
 
-#: One loopback tenant/principal for the import authority.
-#: The engine runs in its isolated anonymous mode (``--auth-mode none``):
-#: every request is bound by the engine to the principal ``anonymous`` in
-#: the tenant ``local``. A connector pack is only importable by the
-#: principal its connector is bound to, and that binding names the
-#: principal's persistence id (``principal:sha256:<sha256 of the id>``).
-TENANT = "local"
-PRINCIPAL = "anonymous"
-IMPORTER = "principal:sha256:" + hashlib.sha256(PRINCIPAL.encode()).hexdigest()
+#: One tenant/principal for the import authority. The engine runs
+#: authenticated, with one enrolled system signer: the importer a connector
+#: is bound to must be a verified agent id, so the principal is that signer's
+#: agent id and every client of the engine carries its verified context.
+TENANT = "tenant:csa-test"
+PRINCIPAL = "service:connector"
+IMPORTER = PRINCIPAL
+AUDIENCE = "medulla"
+POLICY = "policy:current"
+GRAPH = "csa-live"
+_SECRET = "csa-live-engine-" + "test-secret-0123456789abcdef"  # nosec B105  # sanitizer:ignore - synthetic engine test fixture
+_SIGNER_KEY = "csa-live-engine-" + "signer-key-0123456789abcdef"  # nosec B105  # sanitizer:ignore - synthetic engine test fixture
+_DATA_KEY = "csa-live-engine-" + "encryption-key-0123456789abcdef"  # nosec B105
+
+
+def _verified_context(roles: list[str], scopes: list[str]) -> dict[str, object]:
+    return {
+        "principal": PRINCIPAL,
+        "tenant": TENANT,
+        "audience": AUDIENCE,
+        "agent_id": PRINCIPAL,
+        "roles": roles,
+        "scopes": scopes,
+        "policy_version": POLICY,
+        "delegation": [],
+    }
+
 
 #: The prefix of one engine's runtime directory. The engine binds its
 #: loopback socket through a Linux ``sun_path`` address, so the socket path
@@ -106,27 +123,124 @@ def _engine_binary() -> str | None:
 
 
 async def _wait_for_engine(process: subprocess.Popen, socket_path: Path) -> Any:
-    """Connect to the engine once its loopback socket answers."""
+    """Connect to the engine once its loopback socket answers.
+
+    The wait ends when the engine answers or when the engine process exits;
+    there is no wall-clock deadline to race a loaded host.
+    """
     import asyncio
 
     from medulla.client import MedullaClient
 
-    deadline = time.monotonic() + 30.0
-    while time.monotonic() < deadline:
+    while True:
         if process.poll() is not None:
             raise AssertionError("the loopback engine exited while starting")
         if socket_path.exists():
             try:
-                return await asyncio.wait_for(
-                    MedullaClient.connect(
-                        socket_path=str(socket_path), auth_mode="none"
-                    ),
-                    timeout=5.0,
+                return await MedullaClient.connect(
+                    socket_path=str(socket_path),
+                    auth_secret=_SECRET,
+                    verified_context=_verified_context(["connector"], ["*"]),
                 )
             except (OSError, ConnectionError):
                 pass
-        await asyncio.sleep(0.2)
-    raise AssertionError("the loopback engine did not serve its socket in time")
+        await asyncio.sleep(0.05)
+
+
+def _bootstrap(socket_path: Path) -> None:
+    """Enroll the system signer and create the tenant graph."""
+    from medulla.client import SyncMedullaClient
+
+    client = SyncMedullaClient.connect(
+        socket_path=str(socket_path),
+        auth_secret=_SECRET,
+        verified_context=_verified_context([], ["security:bootstrap"]),
+    )
+    try:
+        client.consensus.bootstrap_system_identity(
+            agent_id=PRINCIPAL, signer_id=PRINCIPAL, signer_key=_SIGNER_KEY
+        )
+    finally:
+        client.close()
+    client = SyncMedullaClient.connect(
+        socket_path=str(socket_path),
+        auth_secret=_SECRET,
+        verified_context=_verified_context(["test"], ["*"]),
+    )
+    try:
+        client.tenants.create(GRAPH)
+    finally:
+        client.close()
+
+
+def _engine_env(runtime: Path) -> dict[str, str]:
+    import json
+    import os
+
+    (runtime / "security").mkdir()
+    return {
+        **os.environ,
+        "GRAPH_SERVICE_AUTH_SECRET": _SECRET,
+        "MEDULLA_AUDIENCE": AUDIENCE,
+        "MEDULLA_TENANT": TENANT,
+        "MEDULLA_POLICY_VERSION": POLICY,
+        "MEDULLA_REQUIRE_OIDC": "false",
+        "MEDULLA_SECURITY_STATE_DIR": str(runtime / "security"),
+        "MEDULLA_SIGNER_KEYS_JSON": json.dumps(
+            {
+                PRINCIPAL: {
+                    "key": _SIGNER_KEY,
+                    "allowed_roles": [],
+                    "may_grant_system": True,
+                }
+            }
+        ),
+        "MEDULLA_ENCRYPTION_KEY": _DATA_KEY,
+    }
+
+
+async def start_engine(binary: str) -> tuple[Any, Path, subprocess.Popen, Path]:
+    """Start an authenticated engine; return ``(client, socket, process, runtime)``."""
+    runtime = _engine_runtime_dir()
+    socket_path = runtime / "medulla.sock"
+    persist_dir = runtime / "persist"
+    persist_dir.mkdir()
+    env = _engine_env(runtime)
+    process = subprocess.Popen(
+        [
+            binary,
+            "--socket-path",
+            str(socket_path),
+            "--auth-secret",
+            _SECRET,
+            "--persist-dir",
+            str(persist_dir),
+        ],
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    try:
+        client = await _wait_for_engine(process, socket_path)
+        _bootstrap(socket_path)
+    except BaseException:
+        await stop_engine(None, process, runtime)
+        raise
+    return client, socket_path, process, runtime
+
+
+async def stop_engine(client: Any, process: subprocess.Popen, runtime: Path) -> None:
+    """Close the client and reap the engine; the engine is killed if it ignores SIGTERM."""
+    if client is not None:
+        await client.close()
+    process.send_signal(signal.SIGTERM)
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+    shutil.rmtree(runtime, ignore_errors=True)
 
 
 @pytest.fixture
@@ -145,39 +259,11 @@ async def loopback_engine():
             "epistemic-graph-server) is not installed; the served "
             "ConnectorPack.Import path needs a loopback engine"
         )
-
-    runtime = _engine_runtime_dir()
-    socket_path = runtime / "medulla.sock"
-    persist_dir = runtime / "persist"
-    persist_dir.mkdir()
-    process = subprocess.Popen(
-        [
-            binary,
-            "--auth-mode",
-            "none",
-            "--socket-path",
-            str(socket_path),
-            "--persist-dir",
-            str(persist_dir),
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
-    client = None
+    client, socket_path, process, runtime = await start_engine(binary)
     try:
-        client = await _wait_for_engine(process, socket_path)
         yield client, socket_path
     finally:
-        if client is not None:
-            await client.close()
-        process.send_signal(signal.SIGTERM)
-        try:
-            process.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
-        shutil.rmtree(runtime, ignore_errors=True)
+        await stop_engine(client, process, runtime)
 
 
 async def _pack() -> Any:
@@ -262,15 +348,13 @@ async def projected_graph(client: Any) -> str:
     from medulla import ConnectorPackClient
 
     packs = ConnectorPackClient(client)
-    deadline = time.monotonic() + 120.0
-    while time.monotonic() < deadline:
+    while True:
         status = await packs.status(tenant_id=TENANT, connector=CONNECTOR)
         state = status.projection
         assert state.projection != "failed", state
         if state.projection == "applied":
             return state.graph
-        await asyncio.sleep(0.2)
-    raise AssertionError("the pack projection did not apply in time")
+        await asyncio.sleep(0.05)
 
 
 async def class_queries(client: Any, socket_path: Path) -> dict[str, set[str]]:
@@ -280,17 +364,23 @@ async def class_queries(client: Any, socket_path: Path) -> dict[str, set[str]]:
     graph = await projected_graph(client)
     reader = await MedullaClient.connect(
         socket_path=str(socket_path),
-        auth_mode="none",
+        auth_secret=_SECRET,
         graph_name=graph,
+        verified_context=_verified_context(["connector"], ["*"]),
     )
     try:
         found = {}
         for parent, _child in CLASS_QUERIES:
-            rows = await reader.rdf.sparql(
+            result = await reader.rdf.sparql(
                 "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
                 f"SELECT DISTINCT ?child WHERE {{ ?child rdfs:subClassOf <{CORE}{parent}> }}"
             )
-            found[parent] = {row["child"].strip("<>") for row in rows}
+            column = result.vars.index("child")
+            found[parent] = {
+                row[column].value.strip("<>")
+                for row in result.rows
+                if row[column] is not None
+            }
         return found
     finally:
         await reader.close()

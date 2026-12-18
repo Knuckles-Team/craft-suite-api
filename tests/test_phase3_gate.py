@@ -41,10 +41,10 @@ from rdflib import OWL, RDF, RDFS
 from craft_suite_api.upstreams import APPS, NAMESPACES
 from tests.test_pack_import_served import (
     _engine_binary,
-    _engine_runtime_dir,
     _import_served,
-    _wait_for_engine,
     class_queries,
+    start_engine,
+    stop_engine,
 )
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R011")
@@ -153,28 +153,8 @@ async def _served_import(engine_path: str, pack: object) -> None:
     """
     from medulla.generated.connector_pack import PackImportResultImported
 
-    runtime = _engine_runtime_dir()
-    socket_path = runtime / "medulla.sock"
-    persist_dir = runtime / "persist"
-    persist_dir.mkdir()
-    process = subprocess.Popen(
-        [
-            engine_path,
-            "--auth-mode",
-            "none",
-            "--socket-path",
-            str(socket_path),
-            "--persist-dir",
-            str(persist_dir),
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
-    client = None
+    client, socket_path, process, runtime = await start_engine(engine_path)
     try:
-        client = await _wait_for_engine(process, socket_path)
-
         result = await _import_served(client, pack)
 
         # The import lands with a receipt binding this connector, and the
@@ -194,15 +174,7 @@ async def _served_import(engine_path: str, pack: object) -> None:
         for parent, child in (("Application", "App"), ("Task", "UseCase")):
             assert f"{KG}{child}" in found[parent]
     finally:
-        if client is not None:
-            await client.close()
-        process.send_signal(signal.SIGTERM)
-        try:
-            process.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
-        shutil.rmtree(runtime, ignore_errors=True)
+        await stop_engine(client, process, runtime)
 
 
 def test_all_apps_have_content_and_pack_imports_clean(
