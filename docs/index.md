@@ -1,15 +1,23 @@
-# craft-suite-api
+# Craft
 
-ArtCraft **API + MCP Server** using the connector SDK — a
-typed, action-routed connector.
+Connects to Craft so you can open and save CAD drawings, render documents, record findings, and export evidence files.
 
-!!! info "Official documentation"
-    This site is the canonical reference for `craft-suite-api`, maintained alongside
-    the source. Package and image releases remain unverified.
+**Ask your agent**
 
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Knuckles-Team/craft-suite-api/blob/main/LICENSE)
-[![GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/Knuckles-Team/craft-suite-api)
+- Which layers are in the open drawing?
+- Can you export this drawing as a PNG?
+- What findings are open for this target?
+
+**Use it through Arbora.** Connect your assistant once with `arbora plugin install --harness <your harness>`,
+then ask in plain words, or look for its tools with `find(intent="Craft tools")`. [How to use Arbora](/use/).
+
+**Install it on its own**
+
+```
+pip install craft-suite-api
+```
+
+**What needs your approval.** Anything that changes data asks first, for example `cadcraft_new_drawing`, `cadcraft_save`, `cadcraft_cmd_layer_new`, `cadcraft_cmd_text`.
 
 ## Overview
 

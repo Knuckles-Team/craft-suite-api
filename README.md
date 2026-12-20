@@ -1,4 +1,7 @@
 # Craft Suite API connector
+
+[![Pages](https://img.shields.io/badge/pages-craft--suite--api-blue)](https://knuckles-team.github.io/craft-suite-api/) [![Canopy](https://img.shields.io/badge/canopy-craft--suite--api-green)](https://knuckles-team.github.io/architecture/#repo=craft-suite-api) [![Org](https://img.shields.io/badge/org-knuckles--team-lightgrey)](https://knuckles-team.github.io/)
+
 ## CLI or API | MCP
 
 ![PyPI - Version](https://img.shields.io/pypi/v/craft-suite-api)

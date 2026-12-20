@@ -14,10 +14,13 @@ repos:
   - id: complexity
   - id: kiss-staged
   - id: dupehound-changed
-  - id: public-surface
+  # public-surface and supply-chain removed here: both are DEPRECATED in
+  # pipelines .pre-commit-hooks.yaml, and the lane rule for a failing
+  # DEPRECATED hook is to remove the reference in its own commit (PROMPT.md
+  # git rules; pipelines reference/precommit-standard.md: DEPRECATED ids are
+  # advisory or replaced by the shared groups).
   - id: security-sanitizer
   - id: secret-history
-  - id: supply-chain
   - id: import-cycles
   - id: env-sprawl
   - id: stdout-writes
