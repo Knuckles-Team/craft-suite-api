@@ -73,6 +73,7 @@ jobs:
       DOCKER_REPOSITORY: ${{ secrets.DOCKER_REPOSITORY }}
       org_site_app_id: ${{ secrets.org_site_app_id }}
       org_site_app_private_key: ${{ secrets.org_site_app_private_key }}
+      PROHIBITED_IDENTITY_CATALOG: ${{ secrets.PROHIBITED_IDENTITY_CATALOG }}
 
   # Reads the app command registries from the published app packages and compares them with
   # the declared command tools. Pull requests run it when a file it depends on changed (the
