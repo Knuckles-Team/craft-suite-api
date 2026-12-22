@@ -198,6 +198,9 @@ async def test_hot_path_read_reaches_the_exact_route_with_the_session(backend):
 
     server = backend(respond)
     async with Client(server) as client:
+        # The client reads every tool schema before its first call; the row is
+        # about the read call, so the listing is done first.
+        await client.list_tools()
         started = time.perf_counter()
         result = await client.call_tool("list_tags_handler", {})
         elapsed = time.perf_counter() - started

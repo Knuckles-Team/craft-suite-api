@@ -71,6 +71,7 @@ An operator runs an app tool through the gateway. The output appears in the file
 - **FR-010**: Start gracefully: each app warms on its own and calls to a warming app wait or refuse retryably, and each component's readiness is a lifecycle state of the connector's one machine. Rows: `CONN-CRAFT-SUITE-API-APPS-R018`, `CONN-CRAFT-SUITE-API-APPS-R018.1`, `CONN-CRAFT-SUITE-API-APPS-R018.2`, `CONN-CRAFT-SUITE-API-APPS-R018.3`, `CONN-CRAFT-SUITE-API-APPS-R018.4`, `CONN-CRAFT-SUITE-API-APPS-R018.5`.
 - **FR-011**: Type every command tool's parameters the apps document. Rows: `CONN-CRAFT-SUITE-API-APPS-R019`.
 - **FR-012**: Run command tools through the artifact exchange and await their background jobs. Rows: `CONN-CRAFT-SUITE-API-APPS-R020`.
+- **FR-013**: Refuse a dry run that the called command does not document. Rows: `CONN-CRAFT-SUITE-API-APPS-R025`.
 - **FR-007**: Pass four phased acceptance gates. Rows: `CONN-CRAFT-SUITE-API-APPS-R009`, `CONN-CRAFT-SUITE-API-APPS-R010`, `CONN-CRAFT-SUITE-API-APPS-R011`, `CONN-CRAFT-SUITE-API-APPS-R012`.
 
 ## Success Criteria
@@ -87,6 +88,35 @@ An operator runs an app tool through the gateway. The output appears in the file
 - The app command-line programs expose `mcp` as probed in the image: all nineteen do; the probe finds any new vendor app on update.
 - The SDK registry rows (`SCION-CONNECTOR-CONTROL-R914`) land before the rows here that depend on them.
 - The remote topology is supplied by the operator. This repository ships no host names.
+
+## Cross-connector use cases
+
+The files the apps publish and the people in their mailboxes also exist in the systems other fleet connectors serve. These questions state the joins this connector is designed for. The connector does not write the link keys yet.
+
+### CQ-1 Which files published to an exchange sink are still in the object store, and which workflow made them?
+
+- Join keys: object:{bucket}/{key} from the published location of the output; the objectstore-mcp object carries the same key
+- OWL: MarketingAsset subClassOf core:CreativeWork; ExchangeSink subClassOf core:StorageContainer; MarketingAsset hasLinkKey LinkKey; the object of objectstore-mcp hasLinkKey LinkKey
+- SHACL: every published output carries exactly one hasLinkKey whose key starts with object:
+- UQL: SELECT ?asset ?object WHERE { ?asset a :MarketingAsset ; core:hasLinkKey ?k . ?object core:hasLinkKey ?k . FILTER(?asset != ?object) }
+
+### CQ-2 Which correspondents of a mailbox are customers in twenty-mcp or users in keycloak-agent?
+
+- Join keys: email:{address} from the message or contact address, lower-case; the person record of twenty-mcp and the user of keycloak-agent carry the same key
+- OWL: Mailbox subClassOf core:Document; Mailbox mentions LinkKey; the person and the user hasLinkKey LinkKey
+- SHACL: every email key is lower-case and holds exactly one @
+- UQL: SELECT ?mailbox ?person WHERE { ?mailbox a mailcraft:Mailbox ; core:mentions ?k . ?person core:hasLinkKey ?k }
+
+### CQ-3 Which promotional videos and photos made here were posted through postiz-agent?
+
+- Join keys: object:{bucket}/{key} of the published output; the media reference of the postiz-agent post carries the same key
+- OWL: PromoVideo subClassOf core:Video; ProductPhoto subClassOf core:Photo; both hasLinkKey LinkKey; the post references LinkKey
+- SHACL: a post references at least one object key for each media file it carries
+- UQL: SELECT ?post ?video WHERE { ?video a :PromoVideo ; core:hasLinkKey ?k . ?post core:references ?k }
+
+## Overlap check
+
+The search `git grep -n -iE "dry.?run" -- specs` found no other row about a dry run. `CONN-CRAFT-SUITE-API-APPS-R017` owns the effects of the command tools and stays as it is; `CONN-CRAFT-SUITE-API-APPS-R025` owns the dry-run arguments.
 
 ## Scope and interfaces
 
@@ -107,4 +137,5 @@ In scope: the rows of [requirements.md](requirements.md). Out of scope: the regi
 | FR-010 | `CONN-CRAFT-SUITE-API-APPS-R018`, `CONN-CRAFT-SUITE-API-APPS-R018.1`, `CONN-CRAFT-SUITE-API-APPS-R018.2`, `CONN-CRAFT-SUITE-API-APPS-R018.3`, `CONN-CRAFT-SUITE-API-APPS-R018.4`, `CONN-CRAFT-SUITE-API-APPS-R018.5` | [plan.md](plan.md) | T-018 | [test-spec.md](test-spec.md) |
 | FR-011 | `CONN-CRAFT-SUITE-API-APPS-R019` | [plan.md](plan.md) | T-019 | [test-spec.md](test-spec.md) |
 | FR-012 | `CONN-CRAFT-SUITE-API-APPS-R020` | [plan.md](plan.md) | T-020 | [test-spec.md](test-spec.md) |
+| FR-013 | `CONN-CRAFT-SUITE-API-APPS-R025` | [plan.md](plan.md) | T029 | [test-spec.md](test-spec.md) |
 | FR-007 | `CONN-CRAFT-SUITE-API-APPS-R009` to `CONN-CRAFT-SUITE-API-APPS-R012` | [plan.md](plan.md) | T-009 to T-012 | [test-spec.md](test-spec.md) |

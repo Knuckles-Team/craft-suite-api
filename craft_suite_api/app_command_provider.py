@@ -24,6 +24,7 @@ from fastmcp.tools import Tool
 
 from . import app_warmup
 from .app_command_build import _read_registry, _refusal_tool
+from .app_command_tool import CommandTool
 from .app_dispatch import COMMAND_TOOL_INFIX, DISPATCH
 from .app_session_tracker import SessionTracker
 from .app_warmup import APP_REGISTRY_UNREADABLE, APP_WARMING, AppWarmup
@@ -117,6 +118,14 @@ class AppCommandProvider(Provider):
     async def _list_tools(self) -> Sequence[Tool]:
         self.start()
         return list(self._tools.values())
+
+    def command(self, app: str, command_id: Any) -> CommandTool | None:
+        """The loaded command tool of ``app`` with the app's own ``command_id``."""
+        for tool in self._tools.values():
+            if isinstance(tool, CommandTool) and tool.app == app:
+                if tool.command_id == command_id:
+                    return tool
+        return None
 
     def _app_of(self, name: str) -> str | None:
         for app in self._apps:

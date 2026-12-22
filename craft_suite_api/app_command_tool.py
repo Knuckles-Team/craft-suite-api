@@ -94,6 +94,8 @@ class CommandTool(Tool):
     params_arg: str
     context_args: tuple[str, ...] = ()
     app: str = ""
+    #: The dry-run parameters the app documents, from its uncut documentation.
+    dry_run_names: tuple[str, ...] = ()
 
     async def _forward(
         self, ctx: Any, context: dict[str, Any], params: dict[str, Any]
