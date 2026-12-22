@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from fastmcp import Client, FastMCP
+from scion_sdk.mcp.call_context import ToolContextMiddleware
 
 from craft_suite_api import app_command_tool
 from craft_suite_api.app_command_build import build_command_tools
@@ -53,6 +54,8 @@ def exchange(monkeypatch, tmp_path):
 
 def _server(entries, app, run):
     server = FastMCP("fixture")
+    # Served calls pass this middleware, which admits each request once.
+    server.add_middleware(ToolContextMiddleware("craft-suite-api"))
     server.tool(name=f"{app}_{DISPATCH[app].run_tool}")(run)
     for tool in build_command_tools(
         app, DISPATCH[app], entries=entries, run_schema=RUN

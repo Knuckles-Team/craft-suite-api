@@ -97,6 +97,16 @@ class CommandTool(Tool):
     #: The dry-run parameters the app documents, from its uncut documentation.
     dry_run_names: tuple[str, ...] = ()
 
+    async def _dispatch(self, ctx: Any, arguments: dict[str, Any]) -> Any:
+        """Run the app's dispatch tool as a part of this call.
+
+        The caller's request passed the middleware once, with this tool. The SDK
+        admits a request once, so an inner call through it again is refused.
+        """
+        return await ctx.fastmcp.call_tool(
+            self.dispatch_name, arguments, run_middleware=False
+        )
+
     async def _forward(
         self, ctx: Any, context: dict[str, Any], params: dict[str, Any]
     ) -> Any:
@@ -104,7 +114,7 @@ class CommandTool(Tool):
         if runtime is not None and self.app in ROOT_RELATIVE_APPS:
             params = root_relative(params, runtime)
         forwarded = {**context, self.id_arg: self.command_id, self.params_arg: params}
-        result = await ctx.fastmcp.call_tool(self.dispatch_name, forwarded)
+        result = await self._dispatch(ctx, forwarded)
         return await self._await_job(ctx, context, result)
 
     async def _await_job(self, ctx: Any, context: dict[str, Any], result: Any) -> Any:
@@ -120,10 +130,8 @@ class CommandTool(Tool):
         while time.monotonic() < deadline:
             await asyncio.sleep(delay)
             delay = min(delay * 1.5, 5.0)
-            listing = await ctx.fastmcp.call_tool(
-                self.dispatch_name,
-                {**context, self.id_arg: started["poll"], self.params_arg: {}},
-            )
+            poll = {**context, self.id_arg: started["poll"], self.params_arg: {}}
+            listing = await self._dispatch(ctx, poll)
             job = _find_job(_result_json(listing), started["job"])
             if job is None:
                 return result
