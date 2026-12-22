@@ -39,10 +39,13 @@ def _exchange_runtime() -> Any:
     if _EXCHANGE_RUNTIME is _UNSET:
         from scion_sdk.mcp.upstreams.exchange import load_exchange_runtime
 
+        from .lineage_contract import CONTRACT
         from .upstreams import UPSTREAMS
 
         try:
-            _EXCHANGE_RUNTIME = load_exchange_runtime(UPSTREAMS, "craft-suite-api")
+            _EXCHANGE_RUNTIME = load_exchange_runtime(
+                UPSTREAMS, "craft-suite-api", CONTRACT
+            )
         except Exception as exc:  # a bad exchange setting never breaks a call; the SDK refuses it at startup
             _logger.warning("command tools run without the exchange: %r", exc)
             _EXCHANGE_RUNTIME = None
@@ -97,16 +100,6 @@ class CommandTool(Tool):
     #: The dry-run parameters the app documents, from its uncut documentation.
     dry_run_names: tuple[str, ...] = ()
 
-    async def _dispatch(self, ctx: Any, arguments: dict[str, Any]) -> Any:
-        """Run the app's dispatch tool as a part of this call.
-
-        The caller's request passed the middleware once, with this tool. The SDK
-        admits a request once, so an inner call through it again is refused.
-        """
-        return await ctx.fastmcp.call_tool(
-            self.dispatch_name, arguments, run_middleware=False
-        )
-
     async def _forward(
         self, ctx: Any, context: dict[str, Any], params: dict[str, Any]
     ) -> Any:
@@ -114,7 +107,7 @@ class CommandTool(Tool):
         if runtime is not None and self.app in ROOT_RELATIVE_APPS:
             params = root_relative(params, runtime)
         forwarded = {**context, self.id_arg: self.command_id, self.params_arg: params}
-        result = await self._dispatch(ctx, forwarded)
+        result = await ctx.fastmcp.call_tool(self.dispatch_name, forwarded)
         return await self._await_job(ctx, context, result)
 
     async def _await_job(self, ctx: Any, context: dict[str, Any], result: Any) -> Any:
@@ -130,8 +123,10 @@ class CommandTool(Tool):
         while time.monotonic() < deadline:
             await asyncio.sleep(delay)
             delay = min(delay * 1.5, 5.0)
-            poll = {**context, self.id_arg: started["poll"], self.params_arg: {}}
-            listing = await self._dispatch(ctx, poll)
+            listing = await ctx.fastmcp.call_tool(
+                self.dispatch_name,
+                {**context, self.id_arg: started["poll"], self.params_arg: {}},
+            )
             job = _find_job(_result_json(listing), started["job"])
             if job is None:
                 return result
@@ -167,6 +162,7 @@ class CommandTool(Tool):
             namespace=self.app,
             tool=self.name,
             connector=runtime.connector,
+            contract=runtime.contract,
             path_args=output_path_args(args),
             caller=_caller(),
         )
