@@ -25,7 +25,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "designcraft",
@@ -41,14 +41,14 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "designcraft",
         "cmd_text_exitToFrame",
         "designcraft: Select Frame (command `text.exitToFrame`). Params: {}",
         {"additionalProperties": True, "properties": {}, "type": "object"},
-        True,
+        False,
     ),
     UpstreamTool(
         "designcraft",
@@ -59,7 +59,7 @@ UPSTREAM_TOOLS = (
             "properties": {"frame": {}, "point": {}},
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "designcraft",
@@ -70,6 +70,6 @@ UPSTREAM_TOOLS = (
             "properties": {"attrs": {"type": "object"}},
             "type": "object",
         },
-        True,
+        False,
     ),
 )

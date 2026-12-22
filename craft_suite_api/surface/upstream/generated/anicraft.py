@@ -12,7 +12,7 @@ UPSTREAM_TOOLS = (
             "properties": {"background": {}, "fps": {}, "height": {}, "width": {}},
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "anicraft",
@@ -37,7 +37,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "anicraft",
@@ -63,7 +63,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "anicraft",
@@ -74,6 +74,6 @@ UPSTREAM_TOOLS = (
             "properties": {"frame": {}, "path": {}, "scale": {}},
             "type": "object",
         },
-        False,
+        True,
     ),
 )

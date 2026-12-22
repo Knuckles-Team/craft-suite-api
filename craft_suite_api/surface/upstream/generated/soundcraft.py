@@ -12,7 +12,7 @@ UPSTREAM_TOOLS = (
             "properties": {"clips": {}, "db": {}},
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "soundcraft",
@@ -23,6 +23,6 @@ UPSTREAM_TOOLS = (
             "properties": {"end": {}, "shape": {}, "start": {}, "tracks": {}},
             "type": "object",
         },
-        True,
+        False,
     ),
 )

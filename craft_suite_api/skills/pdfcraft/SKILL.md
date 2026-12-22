@@ -48,9 +48,12 @@ An app is `warming` while its command registry loads, `Ready` when it serves, `D
 | `pdfcraft_attachment_add` | Attach the file at path to the document (document level, the Attachments panel; not a paper-clip comment on a page). |
 | `pdfcraft_attachment_delete` | Remove the document-level attachment with this name (as doc_info lists it). |
 | `pdfcraft_bookmark_add` | Add a bookmark that goes to a page, under a parent bookmark (or at the top level), at a position. |
+| `pdfcraft_bookmark_copy` | Copy the bookmarks of document from (or the subtree at path) into doc, by page number: under a parent bookmark (or at the top level) at a position, or with replace in place of doc's outline. |
 | `pdfcraft_bookmark_delete` | Delete a bookmark and the bookmarks under it. |
+| `pdfcraft_bookmark_export` | The bookmark tree, or the subtree at path, as a list of nodes bookmark_import takes back unchanged. |
 | `pdfcraft_bookmark_from_structure` | Make bookmarks from the document's tagged headings (H, H1-H6), nested by level under a new first bookmark titled "Untitled". |
 | `pdfcraft_bookmark_from_text_styles` | Make bookmarks from the lines set in chosen text styles, for documents whose headings are not tagged: levels lists one style per bookmark level ({font, size, bold, italic} as text_styles gives them; sizes within a quarter point match), the first level 1, the next nested under the bookmark before it, and so on. |
+| `pdfcraft_bookmark_import` | Add a tree of bookmarks, as bookmark_export gives it (bookmarks) or as a JSON file it wrote (file), under a parent bookmark (or at the top level) at a position, or with replace in place of the whole outline. |
 | `pdfcraft_bookmark_list` | The bookmarks in outline order, one page at a time: each with its path (1-based, as the other bookmark tools take it), title, target page and open state, its colour ([r, g, b], 0-1) and bold or italic style when it has them, and its children on the same page. |
 | `pdfcraft_bookmark_move` | Move a bookmark (with its children) under another parent, or within its level. |
 | `pdfcraft_bookmark_rename` | Change a bookmark's title. |
@@ -156,6 +159,8 @@ An app is `warming` while its command registry loads, `Ready` when it serves, `D
 | `pdfcraft_measure_perimeter` | Add an undoable connected-line length annotation. |
 | `pdfcraft_measure_scale` | Read the scale at a point, or add a rectangular viewport using a ratio (page_distance in page_unit on the page = distance in unit, e. |
 | `pdfcraft_measure_snap` | Snap a point to vector paths, endpoints, midpoints or intersections. |
+| `pdfcraft_model_add` | Add a 3D model (Acrobat: Rich Media ▸ Add 3D): the U3D or PRC file at path, recognised by its first bytes, as a 3D annotation in rect [x0, y0, x1, y1] (points from the top-left of the displayed page; each side 1–14400 pt; at most 256 MiB). |
+| `pdfcraft_model_render` | Draw a page's 3D model (a 3D annotation's PRC stream) to a PNG, framed to fill the image, with headlight shading on a white background. |
 | `pdfcraft_object_list` | List existing paragraphs, Image/Form artwork and added content once, with source kind/index references, displayed rectangles and document generation. |
 | `pdfcraft_object_move` | Atomically translate 1–1000 mixed references from object_list by [dx, dy] in displayed points (right/down). |
 | `pdfcraft_ocr_recognize` | Scan & OCR ▸ Recognize text: render pages, read the words in them and add them as invisible text over the page image, so scanned pages become searchable and selectable (a searchable image; the image is not changed). |

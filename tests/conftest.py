@@ -54,7 +54,27 @@ ORIGIN = "https://craft.example.invalid"
 
 
 @pytest.fixture
-def app_cli_factory(tmp_path, monkeypatch):
+def fixture_tools_classed(monkeypatch):
+    """Class the fixture apps' tools, as the package's table does for the real ones.
+
+    Without an entry they would be destructive (CONN-CRAFT-SUITE-API-APPS-R026).
+    """
+    import copy
+
+    from craft_suite_api import command_classes
+
+    table = copy.deepcopy(command_classes.class_table())
+    for sections in table.values():
+        sections[command_classes.TOOLS][command_classes.READ].append("read_demo")
+        sections[command_classes.TOOLS][command_classes.WRITE].append("write_demo")
+    monkeypatch.setattr(command_classes, "class_table", lambda: table)
+    command_classes._index.cache_clear()
+    yield
+    command_classes._index.cache_clear()
+
+
+@pytest.fixture
+def app_cli_factory(tmp_path, monkeypatch, fixture_tools_classed):
     """Place fixture app CLIs (tests/fixtures/fake_app_cli.py) on the PATH.
 
     Returns ``make(app, **knobs) -> wrapper_path``. The factory prepends its

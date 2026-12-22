@@ -1,6 +1,6 @@
 {
   "app": "figcraft",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "tools": [
     {
       "name": "batch",
@@ -396,6 +396,7 @@
                 "visible",
                 "width",
                 "widthProfile",
+                "wrapStyle",
                 "x",
                 "y"
               ],
@@ -560,6 +561,7 @@
                 "visible",
                 "width",
                 "widthProfile",
+                "wrapStyle",
                 "x",
                 "y"
               ],

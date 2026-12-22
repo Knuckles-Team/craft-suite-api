@@ -89,10 +89,30 @@ UPSTREAM_TOOLS = (
                     "description": "TIFF: keep the layers (Photoshop layer data). Off by default: a flat TIFF.",
                     "type": "boolean",
                 },
+                "pcraftFullComposite": {
+                    "default": None,
+                    "description": ".pcraft: request the flattened document at its canvas size as `composite/full.png`.\nThe save may omit it; check the manifest's `full_composite` member. Off by default.",
+                    "type": ["boolean", "null"],
+                },
+                "tiffCompression": {
+                    "default": None,
+                    "description": 'TIFF: image compression, "none" (the default), "lzw" or "zip".',
+                    "type": ["string", "null"],
+                },
+                "tiffPyramid": {
+                    "default": False,
+                    "description": "TIFF: Save Image Pyramid, half-size copies after the full image.",
+                    "type": "boolean",
+                },
+                "tiffTransparency": {
+                    "default": None,
+                    "description": "TIFF: Save Transparency. On keeps the transparency, ahead of any alpha or spot channels;\noff composites the image over white. Unset: kept unless the document has alpha or spot\nchannels.",
+                    "type": ["boolean", "null"],
+                },
             },
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "photocraft",
@@ -138,7 +158,7 @@ UPSTREAM_TOOLS = (
             "required": ["dir"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "photocraft",
@@ -171,7 +191,12 @@ UPSTREAM_TOOLS = (
                 "path": {
                     "description": "Path beneath the configured automation read root: relative (forward slashes) or absolute.",
                     "type": "string",
-                }
+                },
+                "approve_high_memory": {
+                    "default": False,
+                    "description": "Explicitly approve high-memory PSD/PSB imports that fit within the hard memory budget.",
+                    "type": "boolean",
+                },
             },
             "required": ["path"],
             "type": "object",

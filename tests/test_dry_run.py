@@ -30,6 +30,7 @@ OPEN = {"type": "object", "additionalProperties": True}
 ENTRIES = [
     {"id": "file.save", "label": "Save", "params": "{path?: str}"},
     {"id": "file.relink", "label": "Relink", "params": "{folder, dryRun?: bool}"},
+    {"id": "file.print", "label": "Print", "params": "{output?, dryRun?: bool}"},
     # Documented past the point where the served description is cut.
     {
         "id": "sketch.trim",
@@ -222,3 +223,32 @@ def test_the_served_connector_checks_before_the_approval(monkeypatch) -> None:
     _, server = build_server("craft_suite_api", command_args=[])
     order = [type(entry).__name__ for entry in server.middleware]
     assert order.index("DryRunGuard") < order.index("ToolContextMiddleware")
+
+
+# spec: CONN-CRAFT-SUITE-API-APPS-R027
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R027")
+@pytest.mark.parametrize("value", ["true", 1, None, "yes", [True]])
+async def test_a_dry_run_the_app_would_not_read_as_one_is_refused(value) -> None:
+    app = App()
+    for name, arguments in (
+        ("photocraft_cmd_file_relink", {"folder": "a", "dryRun": value}),
+        ("photocraft_command_run", {"id": "file.relink", "params": {"dryRun": value}}),
+    ):
+        with pytest.raises(ToolError, match="DRY_RUN_NOT_GUARANTEED.*value true"):
+            await app.call(name, **arguments)
+    assert app.calls == []
+    await app.call("photocraft_cmd_file_relink", folder="a", dryRun=False)
+    assert len(app.calls) == 1
+
+
+# spec: CONN-CRAFT-SUITE-API-APPS-R027
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R027")
+async def test_a_command_that_acts_during_its_dry_run_is_refused() -> None:
+    app = App()
+    for name, arguments in (
+        ("photocraft_cmd_file_print", {"dryRun": True}),
+        ("photocraft_command_run", {"id": "file.print", "params": {"dryRun": True}}),
+    ):
+        with pytest.raises(ToolError, match="DRY_RUN_NOT_GUARANTEED.*print event"):
+            await app.call(name, **arguments)
+    assert app.calls == []

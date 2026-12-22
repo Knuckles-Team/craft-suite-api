@@ -35,7 +35,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "photocraft",
@@ -76,7 +76,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "photocraft",
@@ -118,7 +118,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "photocraft",
@@ -136,7 +136,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "photocraft",
@@ -152,7 +152,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "photocraft",
@@ -181,6 +181,6 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
 )

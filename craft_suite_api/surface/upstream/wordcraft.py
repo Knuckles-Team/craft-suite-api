@@ -20,7 +20,7 @@ UPSTREAM_TOOLS = (
             "required": ["command"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "wordcraft",
@@ -124,7 +124,7 @@ UPSTREAM_TOOLS = (
             "required": [],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "wordcraft",

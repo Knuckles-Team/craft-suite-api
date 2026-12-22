@@ -1,6 +1,6 @@
 {
   "app": "deckcraft",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "tools": [
     {
       "name": "add_shape",

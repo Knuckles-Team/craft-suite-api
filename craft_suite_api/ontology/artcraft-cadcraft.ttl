@@ -11,7 +11,7 @@
 
 app:app a :App ;
     :appNamespace "cadcraft" ;
-    :appVersion "0.17.0" .
+    :appVersion "0.17.1" .
 
 app:CadDrawing a owl:Class ;
     rdfs:label "CadDrawing" ;

@@ -131,6 +131,23 @@ The connector PR lands first; then:
    R009 content (skill, agent prompt, ontology) — or record the attempt as
    a follow-up.
 
+## Class the commands, at every new app version too
+
+`craft_suite_api/command_classes.json` says for every command and every own
+tool of an app whether it is a read, a write or destructive. A destructive
+call needs an approval, and so does a command that the table does not name.
+
+Each release that takes a new version of an app compares the classes with the
+app's source at that version:
+
+- a new command gets a class from what its handler does, not from its name or
+  from the hint of the app;
+- a handler that changed is read again. The live registry test
+  (`tests/test_connector_surface.py`) names a new command, and until
+  it has a class each call to it needs an approval. The test cannot see that a known one now deletes a file;
+- a command that runs other commands, a script or a plugin is destructive,
+  unless its steps are known and each of them was judged.
+
 ## Gotchas
 
 - **Namespace grammar**: the SDK's first underscore splits the namespace

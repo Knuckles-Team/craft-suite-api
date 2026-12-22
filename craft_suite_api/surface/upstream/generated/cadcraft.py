@@ -12,7 +12,7 @@ UPSTREAM_TOOLS = (
             "properties": {"at": {}, "p1": {}, "p2": {}, "rotation": {}, "text": {}},
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "cadcraft",
@@ -29,7 +29,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "cadcraft",
@@ -40,7 +40,7 @@ UPSTREAM_TOOLS = (
             "properties": {"closed": {}, "vertices": {"type": "array"}, "width": {}},
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "cadcraft",
@@ -74,13 +74,13 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "cadcraft",
         "cmd_zoom_extents",
         "cadcraft: Zoom Extents (command `zoom.extents`). Menu: View > Zoom > Extents.",
         {"additionalProperties": True, "properties": {}, "type": "object"},
-        True,
+        False,
     ),
 )

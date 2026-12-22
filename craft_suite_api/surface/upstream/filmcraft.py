@@ -44,7 +44,7 @@ UPSTREAM_TOOLS = (
             "required": ["id"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "filmcraft",

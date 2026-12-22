@@ -17,20 +17,29 @@ from collections.abc import Sequence
 from typing import Any
 
 from fastmcp.tools import Tool, ToolResult
-from mcp.types import ToolAnnotations
 from scion_sdk.upstream_wire import UPSTREAM_META_KEY, UPSTREAM_META_NAMESPACE_KEY
 
+from .app_call_class import class_annotations
 from .app_command_tool import CommandTool
 from .app_dispatch import COMMAND_TOOL_INFIX, Dispatch
 from .app_param_fragments import typed_properties
 from .app_registry import parse_registry
 from .app_signature import documented_spellings
 from .app_warmup import APP_REGISTRY_UNREADABLE, APP_WARMING
+from .command_classes import declared, unclassified
 
-__all__ = ["LIST_TIMEOUT_S", "MAX_NAME", "build_command_tools", "command_tool_name"]
+__all__ = [
+    "COMMAND_UNCLASSIFIED",
+    "LIST_TIMEOUT_S",
+    "MAX_NAME",
+    "build_command_tools",
+    "command_tool_name",
+]
 
 _logger = logging.getLogger(__name__)
 
+#: Logged with the commands of an app that the class table does not name yet.
+COMMAND_UNCLASSIFIED = "COMMAND_UNCLASSIFIED"
 #: The longest tool name served; longer names keep a stable hash suffix.
 MAX_NAME = 64
 #: The longest description served; the app's own docs are cut past it.
@@ -112,15 +121,16 @@ def _schema(entry: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _annotations(entry: dict[str, Any]) -> ToolAnnotations | None:
-    """Read-only hints only where the app marks a command as not mutating.
-
-    Unset hints keep the MCP defaults; the listing stays small enough for a
-    gateway to read in one response.
-    """
-    if entry.get("mutates") is False:
-        return ToolAnnotations(readOnlyHint=True, destructiveHint=False)
-    return None
+def _name_unclassified(app: str, entries: Sequence[dict[str, Any]]) -> None:
+    """Log the commands the class table does not name; they are destructive."""
+    unknown = unclassified(app, (entry["id"] for entry in entries))
+    if unknown:
+        _logger.warning(
+            "%s: %s has commands without a class, each call needs an approval: %s",
+            COMMAND_UNCLASSIFIED,
+            app,
+            ", ".join(unknown),
+        )
 
 
 def build_command_tools(
@@ -137,6 +147,7 @@ def build_command_tools(
         for key, spec in run_props.items()
         if key not in (dispatch.id_arg, dispatch.params_arg)
     }
+    _name_unclassified(app, entries)
     taken: set[str] = set()
     tools: list[Tool] = []
     for entry in entries:
@@ -147,7 +158,7 @@ def build_command_tools(
                 name=command_tool_name(app, entry["id"], taken),
                 description=_description(app, entry),
                 parameters=schema,
-                annotations=_annotations(entry),
+                annotations=class_annotations(declared(app, entry["id"])),
                 title=str(entry.get("label") or entry["id"])[:80],
                 tags={f"ns:{app}"},
                 # The same group metadata the SDK stamps on the app's own tools,

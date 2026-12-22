@@ -116,7 +116,7 @@ UPSTREAM_TOOLS = (
             "required": [],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "effectcraft",
@@ -237,7 +237,7 @@ UPSTREAM_TOOLS = (
             "required": [],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "effectcraft",
@@ -258,6 +258,6 @@ UPSTREAM_TOOLS = (
             "required": ["code"],
             "type": "object",
         },
-        False,
+        True,
     ),
 )

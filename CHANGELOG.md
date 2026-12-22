@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - An app tool refuses a dry run (`dry_run`, `dryRun` or a similar key) that its command does not document (`DRY_RUN_UNDOCUMENTED`). A documented dry run and every other call are unchanged (CONN-CRAFT-SUITE-API-APPS-R025).
+- Every app command and every own tool of an app is served with the hints of one class table: read, write or destructive. Before, only what an app marked as not changing its document counted as a read and everything else as destructive. Most edits of the open document no longer need an approval. These need one although the app calls them harmless or they look like an edit: commands that delete or overwrite a file (wordcraft `font.remove`, filmcraft `clip.updateMetadata`, designcraft `book.syncStyles`, effectcraft `essential.importTemplate`), that run other commands, a script or a plugin (photocraft `actions.conditional`, `edit.repeat` of figcraft and wordcraft, effectcraft `window.scriptPanel`, figcraft `widget.click`), and exports to a file that exists or lies outside the run's output folder. A command that the table does not name needs an approval, and the server names it in its log (`COMMAND_UNCLASSIFIED`, CONN-CRAFT-SUITE-API-APPS-R026).
+- A documented dry run is refused unless its value is the JSON value `true` or `false`, because the apps do the real thing for `"true"` or `1`. A dry run of photocraft's `file.print` is always refused, because the app runs scripts and can write a PDF during it (`DRY_RUN_NOT_GUARANTEED`, CONN-CRAFT-SUITE-API-APPS-R027).
+
+### Fixed
+- The packaged tool lists, skills and declared schemas are those of the app versions that the release is tested with. They were one version behind for ten apps: pdfcraft's `bookmark_copy`, `bookmark_export`, `bookmark_import`, `model_add` and `model_render` and new arguments of photocraft's `doc_open` and `doc_export` were missing.
 
 ## [0.8.2] - 2026-11-06
 

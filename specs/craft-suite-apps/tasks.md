@@ -31,3 +31,5 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T027 [US1] CONN-CRAFT-SUITE-API-APPS-R021 Per-app consent flags join the mcp command.
 - [ ] T028 [US1] CONN-CRAFT-SUITE-API-APPS-R022 Split the app command assembly into focused modules; the served tool set, warm-up states and refusals stay unchanged and `WARMUP` is owned by the module that defines it.
 - [x] T029 [US1] CONN-CRAFT-SUITE-API-APPS-R025 Refuse a dry run that the called command does not document.
+- [ ] T030 [US1] CONN-CRAFT-SUITE-API-APPS-R026 Class every command and own tool in one table and judge each call by it.
+- [x] T031 [US1] CONN-CRAFT-SUITE-API-APPS-R027 Refuse a documented dry run that the app would not keep.

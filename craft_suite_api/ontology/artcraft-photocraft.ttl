@@ -11,7 +11,7 @@
 
 app:app a :App ;
     :appNamespace "photocraft" ;
-    :appVersion "0.20.1" .
+    :appVersion "0.20.2" .
 
 app:PhotoDocument a owl:Class ;
     rdfs:label "PhotoDocument" ;

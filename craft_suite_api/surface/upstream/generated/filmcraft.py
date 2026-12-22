@@ -103,7 +103,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "filmcraft",
@@ -125,7 +125,7 @@ UPSTREAM_TOOLS = (
             "properties": {"items": {"type": "array"}},
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "filmcraft",
@@ -136,7 +136,7 @@ UPSTREAM_TOOLS = (
             "properties": {"text": {"type": "string"}},
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "filmcraft",
@@ -153,6 +153,6 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
 )
