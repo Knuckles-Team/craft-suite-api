@@ -30,7 +30,7 @@ UPSTREAM_TOOLS = (
             "required": ["steps"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "lightcraft",
@@ -112,7 +112,7 @@ UPSTREAM_TOOLS = (
             "required": ["paths"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "lightcraft",

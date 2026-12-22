@@ -88,6 +88,8 @@ def _make_handler(elicited: list):
 async def _gate(elicited: list) -> dict:
     """All five phase 1 checks in one session of the production server."""
     from fastmcp import Client
+    from fastmcp.exceptions import ToolError
+    from mcp import MCPError
 
     from craft_suite_api.mcp_server import build_server
 
@@ -135,6 +137,12 @@ async def _gate(elicited: list) -> dict:
         observations["write"] = result.structured_content
         assert result.structured_content == {"written": "gate"}
         observations["elicited"] = list(elicited)
+        assert len(elicited) == 1
+
+        # A tool nobody classified is refused before it reaches the app
+        # (CONN-CRAFT-SUITE-API-APPS-R026); it would ask the client a question.
+        with pytest.raises((MCPError, ToolError), match="approval_required"):
+            await client.call_tool("photocraft_ask_once", {})
         assert len(elicited) == 1
 
         # The registry reports the activated app ready and the rest inactive.

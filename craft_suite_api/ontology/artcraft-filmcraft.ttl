@@ -11,7 +11,7 @@
 
 app:app a :App ;
     :appNamespace "filmcraft" ;
-    :appVersion "0.17.0" .
+    :appVersion "0.17.1" .
 
 app:FilmProject a owl:Class ;
     rdfs:label "FilmProject" ;

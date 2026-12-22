@@ -12,7 +12,7 @@ UPSTREAM_TOOLS = (
             "required": ["text"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "cadcraft",
@@ -23,7 +23,7 @@ UPSTREAM_TOOLS = (
             "required": ["command"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "cadcraft",
@@ -111,7 +111,7 @@ UPSTREAM_TOOLS = (
         "save",
         "Save the drawing (DXF or DWG by extension).",
         {"properties": {"path": {"type": "string"}}, "type": "object"},
-        False,
+        True,
     ),
     UpstreamTool(
         "cadcraft",
@@ -122,6 +122,6 @@ UPSTREAM_TOOLS = (
             "required": ["text"],
             "type": "object",
         },
-        False,
+        True,
     ),
 )

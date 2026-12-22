@@ -180,7 +180,7 @@ UPSTREAM_TOOLS = (
             "required": ["command"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "figcraft",

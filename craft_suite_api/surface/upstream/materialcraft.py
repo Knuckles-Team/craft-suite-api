@@ -34,7 +34,7 @@ UPSTREAM_TOOLS = (
             "required": ["steps"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "materialcraft",
@@ -70,7 +70,7 @@ UPSTREAM_TOOLS = (
             "required": ["id"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "materialcraft",
@@ -180,7 +180,7 @@ UPSTREAM_TOOLS = (
             "required": ["dir"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "materialcraft",
@@ -197,7 +197,7 @@ UPSTREAM_TOOLS = (
             "required": ["path"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "materialcraft",

@@ -22,7 +22,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "wordcraft",
@@ -39,7 +39,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "wordcraft",
@@ -57,7 +57,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
     UpstreamTool(
         "wordcraft",
@@ -74,6 +74,6 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
 )

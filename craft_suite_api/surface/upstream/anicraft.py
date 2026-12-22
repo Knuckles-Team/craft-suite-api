@@ -56,7 +56,7 @@ UPSTREAM_TOOLS = (
             "required": ["command"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "anicraft",
@@ -79,6 +79,6 @@ UPSTREAM_TOOLS = (
             "required": ["steps"],
             "type": "object",
         },
-        False,
+        True,
     ),
 )

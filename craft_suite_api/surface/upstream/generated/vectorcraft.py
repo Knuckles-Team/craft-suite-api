@@ -32,6 +32,6 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        True,
+        False,
     ),
 )

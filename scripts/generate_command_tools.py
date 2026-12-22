@@ -52,6 +52,7 @@ async def registry(app: str) -> dict[str, tuple[str, dict[str, Any], bool]]:
 
     from craft_suite_api import app_command_build
     from craft_suite_api.app_dispatch import DISPATCH
+    from craft_suite_api.command_classes import DESTRUCTIVE, TOOLS, declared
     from craft_suite_api.upstreams import UPSTREAMS
 
     decl = next(d for d in UPSTREAMS if d.name == app)
@@ -64,7 +65,7 @@ async def registry(app: str) -> dict[str, tuple[str, dict[str, Any], bool]]:
             t.name: (
                 t.description or "",
                 dict(t.parameters),
-                not (t.annotations and t.annotations.read_only_hint),
+                bool(t.annotations and t.annotations.destructive_hint),
             )
             for t in tools
         }
@@ -76,7 +77,7 @@ async def registry(app: str) -> dict[str, tuple[str, dict[str, Any], bool]]:
         f"{app}_{t.name}": (
             t.description or "",
             dict(t.input_schema),
-            bool(t.annotations and t.annotations.destructive_hint),
+            declared(app, t.name, TOOLS).effect == DESTRUCTIVE,
         )
         for t in listed
     }

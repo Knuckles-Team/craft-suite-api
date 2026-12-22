@@ -101,7 +101,7 @@ jobs:
           if [ "$EVENT" = pull_request ]; then
             changed=$(git diff --name-only "origin/$BASE...HEAD")
             echo "$changed"
-            if ! echo "$changed" | grep -Eq '^(craft_suite_api/(connector_contracts|app_commands|upstreams)\.py|craft_suite_api/prompts/|scripts/(generate_command_tools|fetch_apps)\.py|tests/(apps\.manifest\.json|test_connector_surface\.py)|pytest\.ini|pyproject\.toml|uv\.lock|\.github/workflows/connector\.yml)'; then
+            if ! echo "$changed" | grep -Eq '^(craft_suite_api/(connector_contracts|app_commands|app_command_build|app_dispatch|command_classes|upstreams)\.py|craft_suite_api/command_classes\.json|craft_suite_api/prompts/|scripts/(generate_command_tools|fetch_apps)\.py|tests/(apps\.manifest\.json|test_connector_surface\.py)|pytest\.ini|pyproject\.toml|uv\.lock|\.github/workflows/connector\.yml)'; then
               run=false
             fi
           fi

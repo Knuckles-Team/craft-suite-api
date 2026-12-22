@@ -11,7 +11,7 @@
 
 app:app a :App ;
     :appNamespace "wordcraft" ;
-    :appVersion "0.15.1" .
+    :appVersion "0.15.2" .
 
 app:WordDocument a owl:Class ;
     rdfs:label "WordDocument" ;

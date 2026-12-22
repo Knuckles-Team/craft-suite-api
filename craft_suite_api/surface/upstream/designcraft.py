@@ -34,7 +34,7 @@ UPSTREAM_TOOLS = (
             },
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "designcraft",
@@ -55,7 +55,7 @@ UPSTREAM_TOOLS = (
             "required": ["command"],
             "type": "object",
         },
-        False,
+        True,
     ),
     UpstreamTool(
         "designcraft",

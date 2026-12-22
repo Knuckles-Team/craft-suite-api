@@ -8,6 +8,6 @@ UPSTREAM_TOOLS = (
         "cmd_develop_wb",
         "White Balance (command `develop.wb`). Params: {mode: asShot|auto|daylight|cloudy|shade|tungsten|fluorescent|flash|custom, temp?, tint?}.",
         {"additionalProperties": True, "type": "object"},
-        True,
+        False,
     ),
 )

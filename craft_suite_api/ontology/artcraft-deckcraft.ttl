@@ -11,7 +11,7 @@
 
 app:app a :App ;
     :appNamespace "deckcraft" ;
-    :appVersion "0.15.0" .
+    :appVersion "0.15.1" .
 
 app:DeckPresentation a owl:Class ;
     rdfs:label "DeckPresentation" ;
