@@ -16,8 +16,9 @@ from pathlib import Path
 
 import pytest
 from fastmcp import Client, FastMCP
+from scion_sdk.mcp.call_context import ToolContextMiddleware
 
-from craft_suite_api import app_command_tool
+from craft_suite_api import app_command_tool, connector
 from craft_suite_api.app_command_build import build_command_tools
 from craft_suite_api.app_dispatch import DISPATCH
 
@@ -53,6 +54,8 @@ def exchange(monkeypatch, tmp_path):
 
 def _server(entries, app, run):
     server = FastMCP("fixture")
+    # Served calls pass this middleware, which admits each request once.
+    server.add_middleware(ToolContextMiddleware("craft-suite-api"))
     server.tool(name=f"{app}_{DISPATCH[app].run_tool}")(run)
     for tool in build_command_tools(
         app, DISPATCH[app], entries=entries, run_schema=RUN
@@ -108,7 +111,7 @@ def test_a_background_job_is_awaited_before_its_output_is_published(
             return {"job": 7, "poll": "jobs.list", "path": params["path"]}
         assert id == "jobs.list"
         state["polls"] += 1
-        if state["polls"] < 2:
+        if state["polls"] < 3:
             return [{"id": 7, "finished": False, "progress": 0.5}]
         Path(state["path"]).write_bytes(b"mp4")
         return [{"id": 7, "finished": True, "result": {"path": state["path"]}}]
@@ -125,11 +128,47 @@ def test_a_background_job_is_awaited_before_its_output_is_published(
             )
 
     result = asyncio.run(scenario())
-    assert state["polls"] == 2
+    assert state["polls"] == 3
     assert result.structured_content["finished"] is True
     assert [a["name"] for a in result.meta["scion/artifacts"]] == ["promo.mp4"]
     published = exchange / "o" / "artcraft" / "filmcraft" / "run-2" / "promo.mp4"
     assert published.read_bytes() == b"mp4"
+
+
+# spec: CONN-CRAFT-SUITE-API-APPS-R020
+def test_with_lineage_the_file_is_published_and_recorded(exchange, monkeypatch) -> None:
+    recorded: list = []
+
+    class Ingest:
+        async def submit(self, binding, changes):
+            recorded.append((binding, changes))
+
+    monkeypatch.setenv("SCION_EXCHANGE_LINEAGE", "true")
+    monkeypatch.setattr("scion_sdk.exchange.lineage.current_ingest", Ingest)
+
+    def run(id: str, params: dict | None = None) -> dict:
+        Path(params["path"]).write_bytes(b"png")
+        return {"path": params["path"]}
+
+    entries = [{"id": "file.saveACopy", "params": "{path: str}"}]
+    server = _server(entries, "photocraft", run)
+
+    async def scenario():
+        async with Client(server) as client:
+            return await client.call_tool(
+                "photocraft_cmd_file_saveACopy",
+                {"path": "copy.png"},
+                meta={"scion/run": "run-4"},
+            )
+
+    result = asyncio.run(scenario())
+    published = exchange / "o" / "artcraft" / "photocraft" / "run-4" / "copy.png"
+    assert published.read_bytes() == b"png"
+    assert "codes" not in result.meta["scion/exchange"]
+    [(binding, changes)] = recorded
+    assert connector.ingest_contract is not None
+    assert binding.contract_digest == connector.ingest_contract.digest
+    assert "copy.png" in {e.properties.get("fileName") for e in changes.entities}
 
 
 def test_a_failed_job_answers_an_error(exchange, monkeypatch) -> None:

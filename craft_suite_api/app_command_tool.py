@@ -39,10 +39,13 @@ def _exchange_runtime() -> Any:
     if _EXCHANGE_RUNTIME is _UNSET:
         from scion_sdk.mcp.upstreams.exchange import load_exchange_runtime
 
+        from .lineage_contract import CONTRACT
         from .upstreams import UPSTREAMS
 
         try:
-            _EXCHANGE_RUNTIME = load_exchange_runtime(UPSTREAMS, "craft-suite-api")
+            _EXCHANGE_RUNTIME = load_exchange_runtime(
+                UPSTREAMS, "craft-suite-api", CONTRACT
+            )
         except Exception as exc:  # a bad exchange setting never breaks a call; the SDK refuses it at startup
             _logger.warning("command tools run without the exchange: %r", exc)
             _EXCHANGE_RUNTIME = None
@@ -159,6 +162,7 @@ class CommandTool(Tool):
             namespace=self.app,
             tool=self.name,
             connector=runtime.connector,
+            contract=runtime.contract,
             path_args=output_path_args(args),
             caller=_caller(),
         )

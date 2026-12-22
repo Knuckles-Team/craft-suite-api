@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The connector declares its ingest contract, so command tools publish and record their files with `SCION_EXCHANGE_LINEAGE` on (CONN-CRAFT-SUITE-API-APPS-R020).
+
 ### Changed
 - An app tool refuses a dry run (`dry_run`, `dryRun` or a similar key) that its command does not document (`DRY_RUN_UNDOCUMENTED`). A documented dry run and every other call are unchanged (CONN-CRAFT-SUITE-API-APPS-R025).
 

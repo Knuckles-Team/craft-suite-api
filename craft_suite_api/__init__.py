@@ -10,6 +10,7 @@ from scion_sdk.config import ConfigurationError, load_config, setting
 from scion_sdk.connector import Connector
 from scion_sdk.connector_hooks import Readiness
 
+from .lineage_contract import CONTRACT
 from .upstreams import UPSTREAMS
 
 
@@ -52,6 +53,7 @@ connector = Connector(
     ),
     tools="craft_suite_api.mcp",
     upstreams=UPSTREAMS,
+    ingest_contract=CONTRACT,
     readiness=_tier1_readiness,
 )
 
