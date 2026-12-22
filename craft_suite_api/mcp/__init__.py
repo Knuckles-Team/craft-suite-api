@@ -18,6 +18,7 @@ from ..app_session_tracker import SessionTracker
 from ..app_tool_transforms import ExchangeOutputPaths, HideDispatchTools
 from ..auth import PLACEHOLDER_ORIGIN, backend_settings, build_client
 from ..backend import NAMESPACE, Gate, build_backend_server
+from ..dry_run import DryRunGuard
 from ..error_authority import BACKEND_CONFIG_INVALID
 from ..lifecycle import record_backend
 from ..upstreams import UPSTREAMS
@@ -85,13 +86,15 @@ def register_app_command_tools(mcp):
     # lands (CONN-CRAFT-SUITE-API-APPS-R018).
     tracker = SessionTracker(mcp)
     mcp.add_middleware(tracker)
-    mcp.add_provider(
-        AppCommandProvider(
-            apps,
-            tracker=tracker,
-            wait_s=setting("CRAFT_SUITE_WARMUP_WAIT_S", 20.0),
-            retry_s=setting("CRAFT_SUITE_REGISTRY_RETRY_S", 15.0),
-        )
+    commands = AppCommandProvider(
+        apps,
+        tracker=tracker,
+        wait_s=setting("CRAFT_SUITE_WARMUP_WAIT_S", 20.0),
+        retry_s=setting("CRAFT_SUITE_REGISTRY_RETRY_S", 15.0),
     )
+    # Before the SDK's approval check, which lets a dry run pass
+    # (CONN-CRAFT-SUITE-API-APPS-R025).
+    mcp.add_middleware(DryRunGuard(commands))
+    mcp.add_provider(commands)
     mcp.add_transform(HideDispatchTools(dispatch_tool_names(tuple(apps))))
     mcp.add_transform(ExchangeOutputPaths())

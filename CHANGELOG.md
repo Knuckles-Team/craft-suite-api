@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- An app tool refuses a dry run (`dry_run`, `dryRun` or a similar key) that its command does not document (`DRY_RUN_UNDOCUMENTED`). A documented dry run and every other call are unchanged (CONN-CRAFT-SUITE-API-APPS-R025).
+
 ## [0.8.2] - 2026-11-06
 
 ### Added

@@ -7,10 +7,14 @@ top-level segments; ``signature_properties`` names each documented parameter.
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
-__all__ = ["signature_properties", "top_level_segments"]
+__all__ = ["documented_spellings", "signature_properties", "top_level_segments"]
+
+#: The names a dry run takes in the apps' documentation.
+_DRY_RUN = re.compile(r"(?<![A-Za-z0-9_])(dryRun|dry_run)(?![A-Za-z0-9_])")
 
 _KEY = re.compile(r'^\s*"?(?P<key>[A-Za-z_][A-Za-z0-9_]*)"?\s*(?P<opt>\?)?')
 _PAIRS = {"{": "}", "[": "]", "(": ")"}
@@ -94,3 +98,8 @@ def signature_properties(signature: Any) -> dict[str, dict[str, Any]]:
         if key not in props:
             props[key] = {"description": segment.strip()[:300]}
     return props
+
+
+def documented_spellings(documentation: Any) -> tuple[str, ...]:
+    """The dry-run parameter names in an app's documentation of one command (R025)."""
+    return tuple(sorted(set(_DRY_RUN.findall(json.dumps(documentation, default=str)))))

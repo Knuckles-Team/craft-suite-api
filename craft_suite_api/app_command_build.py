@@ -24,6 +24,7 @@ from .app_command_tool import CommandTool
 from .app_dispatch import COMMAND_TOOL_INFIX, Dispatch
 from .app_param_fragments import typed_properties
 from .app_registry import parse_registry
+from .app_signature import documented_spellings
 from .app_warmup import APP_REGISTRY_UNREADABLE, APP_WARMING
 
 __all__ = ["LIST_TIMEOUT_S", "MAX_NAME", "build_command_tools", "command_tool_name"]
@@ -163,6 +164,7 @@ def build_command_tools(
                 params_arg=dispatch.params_arg,
                 context_args=tuple(k for k in context if k not in own),
                 app=app,
+                dry_run_names=documented_spellings(entry),
             )
         )
     return tools
@@ -199,10 +201,14 @@ async def _read_registry(
     )
 
 
+class UnavailableCommand(Tool):
+    """A command whose app cannot serve it yet; every call to it is refused."""
+
+
 def _refusal_tool(name: str, app: str, code: str, *, retry_after_s: float) -> Tool:
     """A stand-in for a command tool whose app cannot serve it yet."""
 
-    class _Refusal(Tool):
+    class _Refusal(UnavailableCommand):
         async def run(self, arguments: dict[str, Any]) -> ToolResult:
             payload = {
                 "refused": True,
