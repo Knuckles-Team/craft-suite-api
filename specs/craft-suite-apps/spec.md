@@ -137,5 +137,5 @@ In scope: the rows of [requirements.md](requirements.md). Out of scope: the regi
 | FR-010 | `CONN-CRAFT-SUITE-API-APPS-R018`, `CONN-CRAFT-SUITE-API-APPS-R018.1`, `CONN-CRAFT-SUITE-API-APPS-R018.2`, `CONN-CRAFT-SUITE-API-APPS-R018.3`, `CONN-CRAFT-SUITE-API-APPS-R018.4`, `CONN-CRAFT-SUITE-API-APPS-R018.5` | [plan.md](plan.md) | T-018 | [test-spec.md](test-spec.md) |
 | FR-011 | `CONN-CRAFT-SUITE-API-APPS-R019` | [plan.md](plan.md) | T-019 | [test-spec.md](test-spec.md) |
 | FR-012 | `CONN-CRAFT-SUITE-API-APPS-R020` | [plan.md](plan.md) | T-020 | [test-spec.md](test-spec.md) |
-| FR-013 | `CONN-CRAFT-SUITE-API-APPS-R025` | [plan.md](plan.md) | T-028 | [test-spec.md](test-spec.md) |
+| FR-013 | `CONN-CRAFT-SUITE-API-APPS-R025` | [plan.md](plan.md) | T029 | [test-spec.md](test-spec.md) |
 | FR-007 | `CONN-CRAFT-SUITE-API-APPS-R009` to `CONN-CRAFT-SUITE-API-APPS-R012` | [plan.md](plan.md) | T-009 to T-012 | [test-spec.md](test-spec.md) |

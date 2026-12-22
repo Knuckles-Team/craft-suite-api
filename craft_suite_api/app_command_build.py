@@ -164,7 +164,9 @@ def build_command_tools(
                 params_arg=dispatch.params_arg,
                 context_args=tuple(k for k in context if k not in own),
                 app=app,
-                dry_run_names=documented_spellings(entry),
+                dry_run_names=documented_spellings(
+                    entry.get("schema"), entry.get("params")
+                ),
             )
         )
     return tools
