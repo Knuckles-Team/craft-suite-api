@@ -243,7 +243,8 @@ def test_all_apps_have_content_and_pack_imports_clean(
     }
     assert workflow_skills
     # The core pack ontology, one per app, the workflow modules and the
-    # served surface-contract module the SDK renders from the declarations.
+    # module of the record types without a class of their own, which the SDK
+    # derives. The surface contracts ship in the seed (seed://<name>/catalog.ttl).
     assert kinds["ontology"] == 1 + len(APPS) + len(workflow_modules) + 1
     assert kinds["skill"] == 1 + len(APPS) + len(workflow_skills)
     assert kinds["prompt"] >= len(APPS)
@@ -251,7 +252,7 @@ def test_all_apps_have_content_and_pack_imports_clean(
     assert ontology_uris == {f"ontology://{CONNECTOR}/artcraft.ttl"} | {
         f"ontology://{CONNECTOR}/artcraft-{app}.ttl" for app in APPS
     } | {f"ontology://{CONNECTOR}/{name}" for name in workflow_modules} | {
-        f"ontology://{CONNECTOR}/contracts.ttl"
+        f"ontology://{CONNECTOR}/records.ttl"
     }
     skill_uris = {entry.uri for entry in entries if entry.kind.value == "skill"}
     assert skill_uris == {f"skill://{app}/SKILL.md" for app in APPS} | {

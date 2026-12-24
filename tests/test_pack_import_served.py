@@ -17,7 +17,6 @@ with a clear reason: the in-process native engine exposes no
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import importlib
 import importlib.metadata
 import shutil
@@ -40,12 +39,11 @@ KG = "https://knuckles-team.github.io/ontology/connector/craft-suite-api#"
 #: One loopback tenant/principal for the import authority.
 #: The engine runs in its isolated anonymous mode (``--auth-mode none``):
 #: every request is bound by the engine to the principal ``anonymous`` in
-#: the tenant ``local``. A connector pack is only importable by the
-#: principal its connector is bound to, and that binding names the
-#: principal's persistence id (``principal:sha256:<sha256 of the id>``).
+#: the tenant ``local``. A connector pack is only importable by the agent
+#: its connector is bound to, and the binding names that agent's verified id.
 TENANT = "local"
 PRINCIPAL = "anonymous"
-IMPORTER = "principal:sha256:" + hashlib.sha256(PRINCIPAL.encode()).hexdigest()
+IMPORTER = PRINCIPAL
 
 #: The prefix of one engine's runtime directory. The engine binds its
 #: loopback socket through a Linux ``sun_path`` address, so the socket path
@@ -286,11 +284,11 @@ async def class_queries(client: Any, socket_path: Path) -> dict[str, set[str]]:
     try:
         found = {}
         for parent, _child in CLASS_QUERIES:
-            rows = await reader.rdf.sparql(
+            answer = await reader.rdf.sparql(
                 "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
                 f"SELECT DISTINCT ?child WHERE {{ ?child rdfs:subClassOf <{CORE}{parent}> }}"
             )
-            found[parent] = {row["child"].strip("<>") for row in rows}
+            found[parent] = {child.value.strip("<>") for (child,) in answer.rows}
         return found
     finally:
         await reader.close()

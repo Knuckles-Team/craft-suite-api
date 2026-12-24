@@ -9,6 +9,7 @@ import json
 import pytest
 from fastmcp import Client
 from scion_sdk.mcp.upstreams.model import UPSTREAM_SPAWN_FAILED
+from scion_sdk.testing.approval import issue_approval
 
 import craft_suite_api
 from craft_suite_api.mcp_server import build_server
@@ -42,6 +43,11 @@ def _declare_apps(monkeypatch, apps: tuple[str, ...]) -> None:
         "connector",
         dataclasses.replace(craft_suite_api.connector, upstreams=build_upstreams()),
     )
+
+
+@pytest.fixture(autouse=True)
+def _approvals(approval_verifier):
+    """The verifier that redeems the approvals these tests issue."""
 
 
 def test_missing_cli_marks_one_upstream_unavailable(
@@ -78,7 +84,10 @@ def test_missing_cli_marks_one_upstream_unavailable(
             }
             tools = {tool.name for tool in await client.list_tools()}
             assert {f"alpha_{name}" for name in FIXTURE_TOOLS} <= tools
-            read = await client.call_tool("alpha_read_demo", {"value": "hi"})
+            # An app tool without a stated effect asks (scion-sdk 0.18).
+            hi = {"value": "hi"}
+            approval = {"arbora/approval_ref": issue_approval("alpha_read_demo", hi)}
+            read = await client.call_tool("alpha_read_demo", hi, meta=approval)
             assert read.is_error is False
             assert read.structured_content == {"value": "hi", "extra": ""}
 

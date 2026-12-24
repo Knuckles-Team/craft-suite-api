@@ -12,7 +12,6 @@ from __future__ import annotations
 import base64
 import json
 import os
-import shutil
 import socket
 import subprocess
 import sys
@@ -27,6 +26,8 @@ import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport, StreamableHttpTransport
 from fastmcp.server.auth.providers.jwt import RSAKeyPair
+from mcp.shared.exceptions import MCPError
+from scion_sdk.testing.approval import installed_approval_verifier, issue_approval
 
 ISSUER = "https://idp.example.invalid/realms/homelab"
 AUDIENCE = "agent-services"
@@ -35,6 +36,16 @@ TOOL = f"craft_suite_{ACTION}"
 ARGUMENTS = {"media_file_token": "fixture_token"}
 RESPONSE = {"success": True, "removed_count": 0}
 CALL_TIMEOUT = 60
+APPROVAL_KEY = os.urandom(32)
+#: The served command with the verifier that knows the approvals of this test.
+SERVER = (
+    "-m",
+    "scion_sdk.testing.approval_launch",
+    APPROVAL_KEY.hex(),
+    "craft_suite_api.mcp_server:mcp_server",
+)
+#: Whom the JWT transport serves; an approval holds for its caller alone.
+JWT_CALLER = {"caller": "arbora-service-account-id", "tenant": "t"}
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-R006")
 
@@ -124,7 +135,7 @@ def jwt_world():
 
     server = _serve(Handler)
     token = keys.create_token(
-        subject="arbora-service-account-id",
+        subject=JWT_CALLER["caller"],
         issuer=ISSUER,
         audience=AUDIENCE,
         additional_claims={"azp": "arbora", "client_id": "arbora", "tenant_id": "t"},
@@ -134,9 +145,10 @@ def jwt_world():
     server.shutdown()
 
 
-def _executable() -> str:
-    found = Path(sys.executable).parent / "craft-suite-mcp"
-    return str(found) if found.exists() else shutil.which("craft-suite-mcp") or ""
+@pytest.fixture(autouse=True)
+def _approvals():
+    with installed_approval_verifier(APPROVAL_KEY):
+        yield
 
 
 def _env(tmp_path: Path, upstream: _Upstream) -> dict[str, str]:
@@ -178,7 +190,7 @@ class _HttpServer:
             f"127.0.0.1:{port},localhost:{port}",
         ]
         self.proc = subprocess.Popen(
-            [_executable(), "--transport", "streamable-http", *full],
+            [sys.executable, *SERVER, "--transport", "streamable-http", *full],
             env=env,
             stdout=subprocess.DEVNULL,
             stderr=self.log,
@@ -212,25 +224,40 @@ async def _accept(message: str, response_type: Any, params: Any, context: Any) -
     return response_type(confirmed=True) if response_type else None
 
 
-async def _flow(open_client: Any, upstream: _Upstream, *, elicits: bool) -> None:
+async def _approved(
+    client: Any, arguments: dict[str, Any], caller: dict[str, str] | None
+) -> Any:
+    approval = issue_approval(TOOL, arguments, **(caller or {}))
+    meta = {"arbora/approval_ref": approval}
+    return await client.call_tool(TOOL, arguments, meta=meta, raise_on_error=False)
+
+
+async def _flow(
+    open_client: Any,
+    upstream: _Upstream,
+    *,
+    elicits: bool,
+    caller: dict[str, str] | None = None,
+) -> None:
     kwargs: dict[str, Any] = {"timeout": CALL_TIMEOUT}
     if elicits:
         kwargs["elicitation_handler"] = _accept
     async with open_client(**kwargs) as client:
+        with pytest.raises(MCPError, match="approval_required"):
+            await client.call_tool(TOOL, {**ARGUMENTS, "confirm": True})
+        assert upstream.requests == [], "a write without approval must not be sent"
         if elicits:
-            written = await client.call_tool(TOOL, ARGUMENTS, raise_on_error=False)
+            written = await _approved(client, ARGUMENTS, caller)
             assert not written.is_error, written.content
             assert written.structured_content == RESPONSE
             assert len(upstream.requests) == 1
             return
-        refused = await client.call_tool(TOOL, ARGUMENTS, raise_on_error=False)
+        refused = await _approved(client, ARGUMENTS, caller)
         assert not refused.is_error, refused.content
         assert refused.structured_content["cancelled"] is True
         assert "confirm=true" in refused.structured_content["reason"]
         assert upstream.requests == [], "an unconfirmed write must not be sent"
-        confirmed = await client.call_tool(
-            TOOL, {**ARGUMENTS, "confirm": True}, raise_on_error=False
-        )
+        confirmed = await _approved(client, {**ARGUMENTS, "confirm": True}, caller)
         assert not confirmed.is_error, confirmed.content
         assert confirmed.structured_content == RESPONSE
         assert upstream.requests == ["/v1/tags/media_file/clear/fixture_token"], (
@@ -243,8 +270,8 @@ async def _flow(open_client: Any, upstream: _Upstream, *, elicits: bool) -> None
 async def test_stdio_no_auth_destructive_call(tmp_path, upstream, elicits):
     def open_client(**kwargs: Any) -> Client[Any]:
         transport = StdioTransport(
-            command=_executable(),
-            args=["--transport", "stdio"],
+            command=sys.executable,
+            args=[*SERVER, "--transport", "stdio"],
             env=_env(tmp_path, upstream),
         )
         return Client(transport, **kwargs)
@@ -286,6 +313,6 @@ async def test_http_jwt_destructive_call(tmp_path, upstream, jwt_world, elicits)
         def open_client(**kwargs: Any) -> Client[Any]:
             return Client(StreamableHttpTransport(server.url, auth=token), **kwargs)
 
-        await _flow(open_client, upstream, elicits=elicits)
+        await _flow(open_client, upstream, elicits=elicits, caller=JWT_CALLER)
     finally:
         server.stop()

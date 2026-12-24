@@ -25,6 +25,7 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 from scion_sdk.mcp.upstreams.drift import fingerprint_tools
+from scion_sdk.testing.approval import issue_approval
 
 from craft_suite_api.backend import operation_count
 from craft_suite_api.upstreams import (
@@ -99,6 +100,11 @@ def _baseline_fingerprint() -> str:
     return asyncio.run(probe())
 
 
+@pytest.fixture(autouse=True)
+def _approvals(approval_verifier):
+    """The verifier that redeems the approvals these tests issue."""
+
+
 async def _expect_tools(client, expected: int) -> int:
     count = len(await client.list_tools())
     assert count == expected
@@ -144,8 +150,12 @@ async def _full_gate() -> dict:
         for app in APPS:
             if app == DIE_APP:
                 continue
+            # An app tool without a stated effect asks (scion-sdk 0.18).
+            tool, arguments = f"{NAMESPACES.get(app) or app}_read_demo", {"value": app}
             result = await client.call_tool(
-                f"{NAMESPACES.get(app) or app}_read_demo", {"value": app}
+                tool,
+                arguments,
+                meta={"arbora/approval_ref": issue_approval(tool, arguments)},
             )
             assert result.is_error is False, app
             assert result.structured_content["value"] == app

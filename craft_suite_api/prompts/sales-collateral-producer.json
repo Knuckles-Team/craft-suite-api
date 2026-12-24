@@ -105,7 +105,12 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call wordcraft_cmd_insert_picture",
+        "call wordcraft_cmd_para_heading1",
+        "call wordcraft_cmd_para_style",
+        "call wordcraft_cmd_text_newParagraph"
+      ],
       "never": [
         "Delete, overwrite or move an existing business asset.",
         "Send or publish anything outside the exchange sinks without approval."

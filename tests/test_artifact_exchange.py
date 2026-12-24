@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 from scion_sdk.exchange.config import read_exchange_settings, render_key
+from scion_sdk.testing.approval import issue_approval
 
 import craft_suite_api
 from craft_suite_api.mcp_server import build_server
@@ -17,6 +18,11 @@ from craft_suite_api.upstreams import APPS, UPSTREAMS, build_upstreams
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "docs" / "exchange.example.json"
+
+
+@pytest.fixture(autouse=True)
+def _approvals(approval_verifier):
+    """The verifier that redeems the approvals these tests issue."""
 
 
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R013")
@@ -99,10 +105,12 @@ def test_fixture_app_reads_exchange_input_and_publishes_output(
     async def scenario():
         async with Client(server) as client:
             await client.call_tool("registry_activate", {"namespace": "alpha"})
+            arguments = {"src": "exchange://files/in/a.png", "path": "out.png"}
+            approval = issue_approval("alpha_copy", arguments)
             return await client.call_tool(
                 "alpha_copy",
-                {"src": "exchange://files/in/a.png", "path": "out.png"},
-                meta={"scion/run": "run-1"},
+                arguments,
+                meta={"scion/run": "run-1", "arbora/approval_ref": approval},
             )
 
     result = asyncio.run(scenario())

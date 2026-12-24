@@ -17,6 +17,7 @@ import json
 from dataclasses import replace
 
 import pytest
+from scion_sdk.testing.approval import issue_approval
 
 from craft_suite_api.backend import NAMESPACE, tool_names
 from craft_suite_api.upstreams import (
@@ -85,6 +86,17 @@ def _make_handler(elicited: list):
     return handler
 
 
+@pytest.fixture(autouse=True)
+def _approvals(approval_verifier):
+    """The verifier that redeems the approvals these tests issue."""
+
+
+def _approved(tool: str, arguments: dict) -> dict:
+    """The call with its approval: an app tool without a stated effect asks."""
+    meta = {"arbora/approval_ref": issue_approval(tool, arguments)}
+    return {"name": tool, "arguments": arguments, "meta": meta}
+
+
 async def _gate(elicited: list) -> dict:
     """All five phase 1 checks in one session of the production server."""
     from fastmcp import Client
@@ -124,13 +136,17 @@ async def _gate(elicited: list) -> dict:
         }
 
         # (c) a read call through the activated namespace.
-        result = await client.call_tool("photocraft_read_demo", {"value": "gate"})
+        result = await client.call_tool(
+            **_approved("photocraft_read_demo", {"value": "gate"})
+        )
         assert result.is_error is False
         observations["read"] = result.structured_content
         assert result.structured_content == {"value": "gate", "extra": ""}
 
         # (d) a write call whose elicitation reaches the client exactly once.
-        result = await client.call_tool("photocraft_write_demo", {"value": "gate"})
+        result = await client.call_tool(
+            **_approved("photocraft_write_demo", {"value": "gate"})
+        )
         assert result.is_error is False
         observations["write"] = result.structured_content
         assert result.structured_content == {"written": "gate"}

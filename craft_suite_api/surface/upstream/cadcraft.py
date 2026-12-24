@@ -122,6 +122,6 @@ UPSTREAM_TOOLS = (
             "required": ["text"],
             "type": "object",
         },
-        False,
+        True,
     ),
 )
