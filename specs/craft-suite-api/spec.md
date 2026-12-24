@@ -84,6 +84,35 @@ The connector must expose every backend API operation as one typed tool through 
 - **SC-008**: `tests/test_backend_tools.py::test_writes_disabled_refuse_typed_and_audit` and `::test_unconfirmed_write_is_refused_then_confirm_sends` must show typed refusals, audit records and no request before confirmation. Rows: `CONN-CRAFT-SUITE-API-R008`.
 - **SC-009**: `tests/test_backend_tools.py::test_hot_path_read_reaches_the_exact_route_with_the_session` must finish one read in under one second. Rows: `CONN-CRAFT-SUITE-API-R009`.
 
+## Cross-connector use cases
+
+The classes of the projects and files that this connector serves roll up to core classes that the queries of the fleet read.
+
+### CQ-1 Which film projects do the fleet's creative work queries cover?
+
+- Join keys: the identity of the film project to the creative works that other connectors serve.
+- OWL: app:FilmProject rdfs:subClassOf core:CreativeWork.
+- SHACL: every film project resolves to its declared core:CreativeWork parent.
+- UQL: SELECT ?x WHERE { ?x a app:FilmProject }.
+
+### CQ-2 Which developed photos do the fleet's creative work queries cover?
+
+- Join keys: the identity of the developed photo to the creative works that other connectors serve.
+- OWL: app:DevelopedPhoto rdfs:subClassOf core:CreativeWork.
+- SHACL: every developed photo resolves to its declared core:CreativeWork parent.
+- UQL: SELECT ?x WHERE { ?x a app:DevelopedPhoto }.
+
+### CQ-3 Which form documents do the fleet's document queries cover?
+
+- Join keys: the identity of the form to the documents that other connectors serve.
+- OWL: app:PdfForm rdfs:subClassOf core:Document.
+- SHACL: every form resolves to its declared core:Document parent.
+- UQL: SELECT ?x WHERE { ?x a app:PdfForm }.
+
+## Overlap check
+
+`immich-api` serves a library of photos that people took, `media-downloader` fetches existing media and `postiz-agent` publishes finished posts. None of them creates or edits a project of the applications of this suite, so those operations belong here.
+
 ## Assumptions
 
 - The external system is reachable with operator-supplied credentials.
