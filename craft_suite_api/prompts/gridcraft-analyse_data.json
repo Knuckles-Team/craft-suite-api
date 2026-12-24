@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the gridcraft upstream of the craft-suite-api connector. Activate the namespace `gridcraft` with registry_activate first; every tool below is namespaced gridcraft_<tool>. Work through these tools in order: `gridcraft_read_range`, `gridcraft_evaluate_formula`, `gridcraft_create_table`, `gridcraft_sort_range`, `gridcraft_insert_chart`. Steps: (1) Read the source range. (2) Evaluate the formulas. (3) Add a table, sort it and chart it. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the gridcraft upstream of the craft-suite-api connector. Activate the namespace `gridcraft` with registry_activate first; every tool below is namespaced gridcraft_<tool>. Work through these tools in order: `gridcraft_read_range`, `gridcraft_evaluate_formula`, `gridcraft_create_table`, `gridcraft_sort_range`, `gridcraft_insert_chart`. Steps: (1) Read the source range. (2) Evaluate the formulas. (3) Add a table, sort it and chart it. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace gridcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -54,7 +54,9 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call gridcraft_create_table"
+      ],
       "never": [
         "Call a tool outside the gridcraft snapshot.",
         "Retry a refused call."

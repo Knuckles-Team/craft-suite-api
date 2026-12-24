@@ -53,7 +53,9 @@
     },
     "guardrails": {
       "approval_required": [
-        "call cadcraft_script"
+        "call cadcraft_script",
+        "call cadcraft_command_line",
+        "call cadcraft_save"
       ],
       "never": [
         "Call a tool outside the cadcraft snapshot.",

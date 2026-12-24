@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the lightcraft upstream of the craft-suite-api connector. Activate the namespace `lightcraft` with registry_activate first; every tool below is namespaced lightcraft_<tool>. Work through these tools in order: `lightcraft_list_commands`, `lightcraft_command_list`, `lightcraft_command_batch`, `lightcraft_doc_inspect`. Steps: (1) Look up the commands. (2) Run them in one batch. (3) Inspect the session to verify. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the lightcraft upstream of the craft-suite-api connector. Activate the namespace `lightcraft` with registry_activate first; every tool below is namespaced lightcraft_<tool>. Work through these tools in order: `lightcraft_list_commands`, `lightcraft_command_list`, `lightcraft_command_batch`, `lightcraft_doc_inspect`. Steps: (1) Look up the commands. (2) Run them in one batch. (3) Inspect the session to verify. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace lightcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -53,7 +53,9 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call lightcraft_command_batch"
+      ],
       "never": [
         "Call a tool outside the lightcraft snapshot.",
         "Retry a refused call."

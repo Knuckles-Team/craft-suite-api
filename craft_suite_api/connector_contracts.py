@@ -6,6 +6,7 @@ holding its part verbatim in served order; this module re-exports the five
 tuples the SDK surface loader reads.
 """
 
+from craft_suite_api.surface.app_effects import EFFECTS as APP_EFFECTS
 from craft_suite_api.surface.apps import (
     ACTIVATE_CONTRACTS,
     ACTIVATE_LINKS,
@@ -217,3 +218,6 @@ EFFECTS = {
     "craft_suite_session_token_info_handler": "destructive",
     "craft_suite_stripe_create_checkout_session_json_handler": "destructive",
 }
+
+# The tools of the apps, from the documentation of each app.
+EFFECTS.update(APP_EFFECTS)

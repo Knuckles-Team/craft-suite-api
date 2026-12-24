@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the materialcraft upstream of the craft-suite-api connector. Activate the namespace `materialcraft` with registry_activate first; every tool below is namespaced materialcraft_<tool>. Work through these tools in order: `materialcraft_graph_new`, `materialcraft_library_list`, `materialcraft_node_add`, `materialcraft_node_connect`, `materialcraft_node_param`. Steps: (1) Start a graph from a template. (2) Look up the node library. (3) Add and connect the nodes. (4) Set the node parameters. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the materialcraft upstream of the craft-suite-api connector. Activate the namespace `materialcraft` with registry_activate first; every tool below is namespaced materialcraft_<tool>. Work through these tools in order: `materialcraft_graph_new`, `materialcraft_library_list`, `materialcraft_node_add`, `materialcraft_node_connect`, `materialcraft_node_param`. Steps: (1) Start a graph from a template. (2) Look up the node library. (3) Add and connect the nodes. (4) Set the node parameters. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace materialcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -54,7 +54,10 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call materialcraft_graph_new",
+        "call materialcraft_node_add"
+      ],
       "never": [
         "Call a tool outside the materialcraft snapshot.",
         "Retry a refused call."

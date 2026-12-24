@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the cadcraft upstream of the craft-suite-api connector. Activate the namespace `cadcraft` with registry_activate first; every tool below is namespaced cadcraft_<tool>. Work through these tools in order: `cadcraft_inspect_drawing`, `cadcraft_query_entities`, `cadcraft_find_text`. Steps: (1) Inspect the drawing summary. (2) Query the entities by type or layer. (3) Read the drawing texts. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the cadcraft upstream of the craft-suite-api connector. Activate the namespace `cadcraft` with registry_activate first; every tool below is namespaced cadcraft_<tool>. Work through these tools in order: `cadcraft_inspect_drawing`, `cadcraft_query_entities`, `cadcraft_find_text`. Steps: (1) Inspect the drawing summary. (2) Query the entities by type or layer. (3) Read the drawing texts. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace cadcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -52,7 +52,9 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call cadcraft_query_entities"
+      ],
       "never": [
         "Call a tool outside the cadcraft snapshot.",
         "Retry a refused call."

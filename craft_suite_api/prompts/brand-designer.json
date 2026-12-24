@@ -93,7 +93,12 @@
         "call designcraft_cmd_type_char",
         "call figcraft_cmd_file_new",
         "call figcraft_cmd_image_place",
-        "call vectorcraft_cmd_file_new"
+        "call vectorcraft_cmd_file_new",
+        "call designcraft_new_document",
+        "call designcraft_place_image",
+        "call figcraft_create_node",
+        "call vectorcraft_draw_shape",
+        "call vectorcraft_export"
       ],
       "never": [
         "Delete, overwrite or move an existing business asset.",

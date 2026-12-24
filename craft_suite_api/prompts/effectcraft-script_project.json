@@ -54,6 +54,7 @@
     },
     "guardrails": {
       "approval_required": [
+        "call effectcraft_execute_command",
         "call effectcraft_run_script"
       ],
       "never": [

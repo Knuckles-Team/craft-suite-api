@@ -106,7 +106,11 @@
         "call filmcraft_cmd_graphics_newText",
         "call filmcraft_cmd_timeline_trim",
         "call soundcraft_cmd_clip_gain",
-        "call soundcraft_cmd_edit_fades_create"
+        "call soundcraft_cmd_edit_fades_create",
+        "call effectcraft_add_keyframe",
+        "call soundcraft_bounce_mix",
+        "call soundcraft_import_audio",
+        "call soundcraft_new_session"
       ],
       "never": [
         "Delete, overwrite or move an existing business asset.",

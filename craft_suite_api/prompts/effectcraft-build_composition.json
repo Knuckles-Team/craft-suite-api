@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the effectcraft upstream of the craft-suite-api connector. Activate the namespace `effectcraft` with registry_activate first; every tool below is namespaced effectcraft_<tool>. Work through these tools in order: `effectcraft_open_project`, `effectcraft_get_comp`, `effectcraft_add_effect`, `effectcraft_render_frame`. Steps: (1) Open the project. (2) Read the composition. (3) Apply the effects. (4) Render a frame to check. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the effectcraft upstream of the craft-suite-api connector. Activate the namespace `effectcraft` with registry_activate first; every tool below is namespaced effectcraft_<tool>. Work through these tools in order: `effectcraft_open_project`, `effectcraft_get_comp`, `effectcraft_add_effect`, `effectcraft_render_frame`. Steps: (1) Open the project. (2) Read the composition. (3) Apply the effects. (4) Render a frame to check. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace effectcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -53,7 +53,10 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call effectcraft_open_project",
+        "call effectcraft_add_effect"
+      ],
       "never": [
         "Call a tool outside the effectcraft snapshot.",
         "Retry a refused call."

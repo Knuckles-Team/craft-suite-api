@@ -109,7 +109,16 @@
         "call wordcraft_cmd_insert_picture",
         "call wordcraft_cmd_para_heading1",
         "call wordcraft_cmd_para_style",
-        "call wordcraft_cmd_text_newParagraph"
+        "call wordcraft_cmd_text_newParagraph",
+        "call deckcraft_add_slide",
+        "call deckcraft_add_text_box",
+        "call deckcraft_export",
+        "call deckcraft_new_presentation",
+        "call gridcraft_new_workbook",
+        "call gridcraft_write_range",
+        "call wordcraft_new_document",
+        "call wordcraft_save_document",
+        "call wordcraft_type_text"
       ],
       "never": [
         "Delete, overwrite or move an existing business asset.",

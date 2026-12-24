@@ -16,10 +16,15 @@ from craft_suite_api.content_gen.errors import (
     ContentError,
 )
 from craft_suite_api.content_gen.sources import AppSource, ToolSnapshot
+from craft_suite_api.surface.app_effects import REVIEWS
 from craft_suite_api.surface.upstream import UPSTREAM_TOOLS
 
-#: The app tools that run a script or send something.
-DESTRUCTIVE = frozenset(tool.name for tool in UPSTREAM_TOOLS if tool.destructive)
+#: The app tools that ask: marked by their app, or not documented as a read.
+DESTRUCTIVE = frozenset(
+    tool.name
+    for tool in UPSTREAM_TOOLS
+    if tool.destructive or REVIEWS[tool.name].effect == "destructive"
+)
 
 
 def _approvals(tools: list[str]) -> list[str]:
