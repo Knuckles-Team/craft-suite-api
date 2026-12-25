@@ -1,22 +1,20 @@
-"""The listing transforms of the apps' own tools (CONN-CRAFT-SUITE-API-APPS-R020).
+"""The transform of the apps' own tools (CONN-CRAFT-SUITE-API-APPS-R020).
 
 ``ExchangeOutputPaths`` wraps an app's own exchange tool so only real output
-paths move into the run; ``HideDispatchTools`` drops the apps' single-command
-dispatch tools from listings only.
+paths move into the run.
 """
 
 from __future__ import annotations
 
 import functools
-from collections.abc import Sequence
 from typing import Any
 
 from fastmcp.server.transforms import Transform
-from fastmcp.tools import Tool, ToolResult
+from fastmcp.tools import ToolResult
 
 from .app_output_paths import ROOT_RELATIVE_APPS, output_path_args, root_relative
 
-__all__ = ["ExchangeOutputPaths", "HideDispatchTools"]
+__all__ = ["ExchangeOutputPaths"]
 
 
 @functools.cache
@@ -80,17 +78,3 @@ class ExchangeOutputPaths(Transform):
             wrapped._backend_name = tool._backend_name or tool.name
             return wrapped
         return tool
-
-
-class HideDispatchTools(Transform):
-    """Drops the apps' single-command dispatch tools from listings only.
-
-    The generated command tools route through them, so a call by name still
-    resolves; a client lists one tool per command, never the router.
-    """
-
-    def __init__(self, names: Sequence[str]) -> None:
-        self._names = frozenset(names)
-
-    async def list_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
-        return [tool for tool in tools if tool.name not in self._names]

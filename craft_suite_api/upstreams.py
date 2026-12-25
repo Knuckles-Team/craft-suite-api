@@ -5,7 +5,9 @@ connector's server; the SDK owns the registry, the pool and the health.
 This module adds data only. Filesystem grants come from two operator
 settings of absolute paths split by the platform path separator. An
 unset setting holds no root, which denies access: the SDK passes no
-flag. Write roots never default to the read roots.
+flag. Write roots never default to the read roots. Each declaration states the
+tools of the pinned release (CONN-CRAFT-SUITE-API-APPS-R027), so the SDK lists
+them at once and starts the app by itself.
 
 Every app the vendor ships with an ``mcp`` subcommand is declared; the
 ``craft-suite-probe`` (CONN-CRAFT-SUITE-API-APPS-R003) re-checks the set.
@@ -17,6 +19,8 @@ import os
 
 from scion_sdk.config import setting
 from scion_sdk.mcp.upstreams import ExchangeBinding, SandboxRoots, UpstreamDecl
+
+from .app_catalog import app_catalog
 
 __all__ = [
     "APPS",
@@ -158,6 +162,7 @@ def _declare(app: str, read: tuple[str, ...], write: tuple[str, ...]) -> Upstrea
         args=("mcp", *EXTRA_ARGS.get(app, ())),
         sandbox=sandbox,
         exchange=EXCHANGE,
+        declared_tools=app_catalog(app).tools,
     )
 
 

@@ -23,9 +23,6 @@ def test_mcp_instance_registration(monkeypatch):
     tools = asyncio.run(mcp.list_tools())
     names = {tool.name for tool in tools}
     registry = {
-        "registry_list_namespaces",
-        "registry_activate",
-        "registry_deactivate",
         "registry_status",
     }
     assert registry <= names

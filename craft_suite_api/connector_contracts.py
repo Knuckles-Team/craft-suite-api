@@ -7,12 +7,7 @@ tuples the SDK surface loader reads.
 """
 
 from craft_suite_api.surface.app_effects import EFFECTS as APP_EFFECTS
-from craft_suite_api.surface.apps import (
-    ACTIVATE_CONTRACTS,
-    ACTIVATE_LINKS,
-    APP_CONTRACTS,
-    APP_LINKS,
-)
+from craft_suite_api.surface.apps import APP_CONTRACTS, APP_LINKS
 from craft_suite_api.surface.backend import BACKEND_CONTRACTS, BACKEND_LINKS
 from craft_suite_api.surface.commands import CONTRACTS as COMMAND_CONTRACTS
 from craft_suite_api.surface.commands import LINKS as COMMAND_LINKS
@@ -27,8 +22,8 @@ __all__ = [
     "UPSTREAM_TOOLS",
 ]
 
-CONTRACTS = ACTIVATE_CONTRACTS + BACKEND_CONTRACTS + APP_CONTRACTS + COMMAND_CONTRACTS
-LINKS = ACTIVATE_LINKS + BACKEND_LINKS + APP_LINKS + COMMAND_LINKS
+CONTRACTS = BACKEND_CONTRACTS + APP_CONTRACTS + COMMAND_CONTRACTS
+LINKS = BACKEND_LINKS + APP_LINKS + COMMAND_LINKS
 
 EFFECTS = {
     "craft_suite_add_media_file_tags_handler": "destructive",

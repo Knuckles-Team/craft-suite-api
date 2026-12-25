@@ -19,12 +19,10 @@ from __future__ import annotations
 
 import asyncio
 import tomllib
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from fastmcp import Client
-from scion_sdk.mcp.upstreams.drift import fingerprint_tools
 from scion_sdk.testing.approval import issue_approval
 
 from craft_suite_api.backend import operation_count
@@ -33,17 +31,11 @@ from craft_suite_api.upstreams import (
     NAMESPACES,
     READ_ROOTS_SETTING,
     WRITE_ROOTS_SETTING,
-    SandboxRoots,
-    UpstreamDecl,
 )
-
-#: The initial list: every backend operation plus the four registry tools.
-INITIAL = operation_count() + 4
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R010")
 
 REPO = Path(__file__).resolve().parents[1]
-FIXTURE_CLI = REPO / "tests" / "fixtures" / "fake_app_cli.py"
 REMOTE_EXAMPLE = REPO / "docs" / "remote-upstreams.example.toml"
 BRIDGE_EXAMPLE = REPO / "docs" / "bridge-upstreams.example.toml"
 
@@ -52,114 +44,49 @@ DIE_APP = "filmcraft"
 DRIFT_APP = "effectcraft"
 
 
-def _fixture_upstreams(baseline_fingerprint: str) -> tuple[UpstreamDecl, ...]:
-    """All nineteen declarations against the fixture CLIs: lazy, rootless.
-
-    The drifted app pins the non-drift baseline fingerprint, so the extra
-    parameter of its ``read_demo`` is the drift the registry must report.
-    """
-    return tuple(
-        UpstreamDecl(
-            name=app,
-            namespace=NAMESPACES.get(app),
-            kind="stdio",
-            command=f"{app}-cli",
-            args=("mcp",),
-            sandbox=SandboxRoots(
-                read=(),
-                write=(),
-                read_flag="--automation-read-root",
-                write_flag="--automation-write-root",
-            ),
-            expected_fingerprint=baseline_fingerprint if app == DRIFT_APP else None,
-        )
-        for app in APPS
-    )
-
-
-def _baseline_fingerprint() -> str:
-    """The fingerprint of the non-drift fixture tool surface.
-
-    Probed once through a direct fixture client so the pin is computed by
-    the same code the registry fingerprints with.
-    """
-    import os
-    import sys
-
-    from fastmcp.client.transports import StdioTransport
-
-    async def probe() -> str:
-        transport = StdioTransport(
-            command=sys.executable,
-            args=[str(FIXTURE_CLI), "mcp"],
-            env={**os.environ, "FAKE_APP_CLI_APP": "baseline"},
-        )
-        async with Client(transport) as client:
-            return fingerprint_tools(await client.list_tools())
-
-    return asyncio.run(probe())
-
-
 @pytest.fixture(autouse=True)
 def _approvals(approval_verifier):
     """The verifier that redeems the approvals these tests issue."""
 
 
-async def _expect_tools(client, expected: int) -> int:
-    count = len(await client.list_tools())
-    assert count == expected
-    return count
+async def _settled(client) -> dict:
+    """The status of every app once each has started or failed."""
+    async with asyncio.timeout(50):
+        while True:
+            result = await client.call_tool("registry_status", {})
+            entries = {e["name"]: e for e in result.structured_content["result"]}
+            if "Unconfigured" not in {e["state"] for e in entries.values()}:
+                return entries
+            await asyncio.sleep(0.1)
 
 
-async def _full_gate() -> dict:
-    """One dying app, eighteen callable, and the drifted app reported drifted."""
-    from craft_suite_api.mcp_server import build_server
+async def _read(client, app: str):
+    # An app tool without a stated effect asks (scion-sdk 0.18).
+    tool, arguments = f"{NAMESPACES.get(app) or app}_read_demo", {"value": app}
+    meta = {"arbora/approval_ref": issue_approval(tool, arguments)}
+    return await client.call_tool(tool, arguments, meta=meta, raise_on_error=False)
 
-    observations: dict = {}
-    async with Client(build_server(command_args=[]), mode="legacy") as client:
-        # The initial list (backend plus registry); every app is lazy, nothing spawns.
-        await _expect_tools(client, INITIAL)
 
-        for app in APPS:
-            result = await client.call_tool(
-                "registry_activate", {"namespace": NAMESPACES.get(app) or app}
-            )
-            assert result.is_error is False, app
-
-        # The initial tools plus three per live app; the dead one holds none.
-        observations["tool_count"] = await _expect_tools(
-            client, INITIAL + 3 * (len(APPS) - 1)
-        )
-
-        result = await client.call_tool("registry_status", {})
-        entries = {
-            entry["name"]: entry for entry in result.structured_content["result"]
-        }
-        observations["states"] = {
-            name: entry["state"] for name, entry in entries.items()
-        }
-        assert entries[DIE_APP]["state"] == "Backoff"
+async def _full_gate(server) -> dict:
+    """One dying app and one with another surface; the other seventeen are called."""
+    async with Client(server, mode="legacy") as client:
+        listed = len(await client.list_tools())
+        assert listed == operation_count() + 1 + 3 * len(APPS)
+        entries = await _settled(client)
         assert entries[DIE_APP]["last_error_code"] == "UPSTREAM_SPAWN_FAILED"
-        assert entries[DRIFT_APP]["state"] == "Degraded"
-        assert {
-            name for name, entry in entries.items() if entry["state"] == "Ready"
-        } == (set(APPS) - {DIE_APP, DRIFT_APP})
-
-        # The eighteen live apps (including the drifted one) stay callable
-        # under the default warn strategy.
+        assert entries[DRIFT_APP]["reason"] == "drifted"
         for app in APPS:
+            result = await _read(client, app)
             if app == DIE_APP:
-                continue
-            # An app tool without a stated effect asks (scion-sdk 0.18).
-            tool, arguments = f"{NAMESPACES.get(app) or app}_read_demo", {"value": app}
-            result = await client.call_tool(
-                tool,
-                arguments,
-                meta={"arbora/approval_ref": issue_approval(tool, arguments)},
-            )
-            assert result.is_error is False, app
-            assert result.structured_content["value"] == app
-    return observations
+                assert "UPSTREAM_SPAWN_FAILED" in result.content[0].text
+            elif app == DRIFT_APP:
+                # Its effect was stated for the recorded tool, so it is not called.
+                assert "UPSTREAM_DRIFT_REFUSED" in result.content[0].text
+            else:
+                assert result.is_error is False, app
+                assert result.structured_content["value"] == app
+        assert len(await client.list_tools()) == listed
+    return {name: entry["state"] for name, entry in entries.items()}
 
 
 def _served_kinds() -> dict[str, str]:
@@ -182,7 +109,7 @@ def _served_kinds() -> dict[str, str]:
 
 
 def test_all_upstreams_isolated_failure_and_overlays(
-    app_cli_factory, monkeypatch
+    app_cli_factory, serve_apps, monkeypatch
 ) -> None:
     # Hygiene: no root grants, no disabled list, no pre-activation, no
     # overlay of an ambient environment.
@@ -229,25 +156,9 @@ def test_all_upstreams_isolated_failure_and_overlays(
         if app not in (DIE_APP, DRIFT_APP):
             app_cli_factory(app)
 
-    # Activate all nineteen: the default cap of four namespaces and the pool's
-    # default of sixteen processes (the sixteen-app era) are both raised.
-    monkeypatch.setenv("SCION_UPSTREAMS_MAX_ACTIVE_NAMESPACES", str(len(APPS)))
-    monkeypatch.setenv("SCION_UPSTREAMS_MAX_PROCESSES", str(len(APPS)))
     monkeypatch.setenv("SCION_UPSTREAMS_CONNECT_TIMEOUT_S", "5")
-
-    import craft_suite_api
-
-    monkeypatch.setattr(
-        craft_suite_api,
-        "connector",
-        replace(
-            craft_suite_api.connector,
-            upstreams=_fixture_upstreams(_baseline_fingerprint()),
-        ),
-    )
-
-    observations = asyncio.run(_full_gate())
-    assert observations["states"] == {
+    states = asyncio.run(_full_gate(serve_apps(*APPS)))
+    assert states == {
         **{app: "Ready" for app in APPS if app not in (DIE_APP, DRIFT_APP)},
         DIE_APP: "Backoff",
         DRIFT_APP: "Degraded",

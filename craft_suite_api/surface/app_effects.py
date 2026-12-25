@@ -9,6 +9,8 @@ names the release that was read; another release needs a new reading.
 
 from __future__ import annotations
 
+from craft_suite_api.app_catalog import app_catalog
+from craft_suite_api.app_command_build import catalog_command_tools
 from craft_suite_api.surface.app_reviews.anicraft import REVIEWS as _ANICRAFT
 from craft_suite_api.surface.app_reviews.cadcraft import REVIEWS as _CADCRAFT
 from craft_suite_api.surface.app_reviews.craftanything import REVIEWS as _CRAFTANYTHING
@@ -28,6 +30,7 @@ from craft_suite_api.surface.app_reviews.soundcraft import REVIEWS as _SOUNDCRAF
 from craft_suite_api.surface.app_reviews.texturecraft import REVIEWS as _TEXTURECRAFT
 from craft_suite_api.surface.app_reviews.vectorcraft import REVIEWS as _VECTORCRAFT
 from craft_suite_api.surface.app_reviews.wordcraft import REVIEWS as _WORDCRAFT
+from craft_suite_api.upstreams import APPS, NAMESPACES
 
 __all__ = ["EFFECTS", "REVIEWS", "SOURCES"]
 
@@ -76,5 +79,18 @@ REVIEWS = {
     **_WORDCRAFT,
 }
 
-#: The effect of each reviewed tool, part of the effect table of the connector.
-EFFECTS = {name: review.effect for name, review in REVIEWS.items()}
+
+def _effects() -> dict[str, str]:
+    """The effect of every tool of every app; what no line of evidence covers asks."""
+    effects = {}
+    for app in APPS:
+        namespace = NAMESPACES.get(app, app)
+        names = [f"{namespace}_{tool.name}" for tool in app_catalog(app).tools]
+        for name in (*names, *catalog_command_tools(app)):
+            review = REVIEWS.get(name)
+            effects[name] = review.effect if review else "destructive"
+    return effects
+
+
+#: The effect of each app tool, part of the effect table of the connector.
+EFFECTS = _effects()

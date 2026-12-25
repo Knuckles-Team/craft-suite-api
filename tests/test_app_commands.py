@@ -7,6 +7,7 @@ import json
 
 import pytest
 from fastmcp import Client, FastMCP
+from fastmcp.server.middleware import Middleware
 
 from craft_suite_api.app_command_build import (
     MAX_NAME,
@@ -14,10 +15,9 @@ from craft_suite_api.app_command_build import (
     command_tool_name,
 )
 from craft_suite_api.app_command_provider import AppCommandProvider
-from craft_suite_api.app_dispatch import DISPATCH, dispatch_tool_names
+from craft_suite_api.app_dispatch import DISPATCH
 from craft_suite_api.app_registry import parse_registry
 from craft_suite_api.app_signature import signature_properties
-from craft_suite_api.app_tool_transforms import HideDispatchTools
 from craft_suite_api.upstreams import APPS
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R017")
@@ -31,18 +31,12 @@ PHOTO_RUN_SCHEMA = {
 
 def test_every_declared_app_has_a_dispatch_entry() -> None:
     assert set(DISPATCH) == set(APPS)
-    hidden = dispatch_tool_names(APPS)
-    assert "photocraft_command_run" in hidden
-    assert "wordcraft_execute" in hidden
-    assert "lightcraft_run_command" in hidden
-    assert "anicraft_anicraft_run" in hidden
     # lightcraft's own MCP already serves one tool per command.
     assert DISPATCH["lightcraft"].generate is False
     # craft-anything serves typed tools with no dispatch pair: nothing
-    # generated, nothing hidden.
+    # is generated.
     assert DISPATCH["craft-anything"].generate is False
     assert DISPATCH["craft-anything"].dispatch_tools == ()
-    assert "craft-anything_" not in " ".join(hidden)
 
 
 def test_registry_forms_parse() -> None:
@@ -175,19 +169,17 @@ async def _serve_and_call():
         calls.append({"id": id, "params": params, "wait": wait})
         return {"ok": True, "id": id}
 
-    provider = AppCommandProvider({})
+    provider = AppCommandProvider(())
     entries = [{"id": "file.new", "params": "{width?: px}"}]
-    for tool in build_command_tools(
-        "photocraft",
-        DISPATCH["photocraft"],
-        entries=entries,
-        run_schema=PHOTO_RUN_SCHEMA,
-    ):
-        provider._tools[tool.name] = tool
-    provider._apps = {"photocraft": ("photocraft-cli", "mcp")}
-    provider._loading = asyncio.ensure_future(asyncio.sleep(0))
+    provider.serve(
+        build_command_tools(
+            "photocraft",
+            DISPATCH["photocraft"],
+            entries=entries,
+            run_schema=PHOTO_RUN_SCHEMA,
+        )
+    )
     server.add_provider(provider)
-    server.add_transform(HideDispatchTools(["photocraft_command_run"]))
     async with Client(server) as client:
         names = {t.name for t in await client.list_tools()}
         result = await client.call_tool(
@@ -196,17 +188,43 @@ async def _serve_and_call():
     return names, result, calls
 
 
-def test_command_tool_forwards_to_the_hidden_dispatch_tool() -> None:
+def test_command_tool_forwards_to_the_dispatch_tool() -> None:
     names, result, calls = asyncio.run(_serve_and_call())
     assert "photocraft_cmd_file_new" in names
-    assert "photocraft_command_run" not in names
+    assert "photocraft_command_run" in names
     assert calls == [{"id": "file.new", "params": {"width": 64}, "wait": True}]
     assert result.structured_content == {"ok": True, "id": "file.new"}
 
 
-def test_an_app_without_a_binary_serves_no_command_tools(monkeypatch) -> None:
-    monkeypatch.setenv("PATH", "/nonexistent")
-    provider = AppCommandProvider({"photocraft": ("photocraft-cli", "mcp")})
-    tools = asyncio.run(provider._list_tools())
-    assert tools == []
-    assert provider.counts == {"photocraft": 0}
+async def test_a_command_is_judged_by_its_own_effect() -> None:
+    """A command that only reads does not ask, although its dispatch tool would."""
+    asked: list[str] = []
+
+    class Gate(Middleware):
+        async def on_call_tool(self, context, call_next):
+            asked.append(context.message.name)
+            return await call_next(context)
+
+    server = FastMCP("fixture")
+    server.add_middleware(Gate())
+    server.tool(name="photocraft_command_run")(lambda id, params=None: {"id": id})
+    provider = AppCommandProvider(())
+    provider.serve(
+        build_command_tools(
+            "photocraft",
+            DISPATCH["photocraft"],
+            entries=[{"id": "doc.info"}],
+            run_schema=PHOTO_RUN_SCHEMA,
+        )
+    )
+    server.add_provider(provider)
+    async with Client(server) as client:
+        await client.call_tool("photocraft_cmd_doc_info", {})
+    assert asked == ["photocraft_cmd_doc_info"]
+
+
+def test_the_stated_tools_are_the_served_ones() -> None:
+    provider = AppCommandProvider(("photocraft", "lightcraft"))
+    stated = provider.stated_tools()
+    assert set(stated) == {t.name for t in asyncio.run(provider._list_tools())}
+    assert all(name.startswith("photocraft_cmd_") for name in stated)

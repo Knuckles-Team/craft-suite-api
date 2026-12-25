@@ -40,7 +40,7 @@ def test_example_overlay_validates_and_switches_one_app_to_http(
             assert decl.kind == "stdio"
             assert decl.command == f"{name}-cli"
 
-    # The served registry carries the switch, and lazy activation starts no app.
+    # The served registry carries the switch.
     for var in (
         "CRAFT_SUITE_API_BASE_URL",
         "CRAFT_SUITE_READ_ROOTS",
@@ -65,7 +65,8 @@ def test_example_overlay_validates_and_switches_one_app_to_http(
     assert {
         entry["kind"] for entry in served.values() if entry["namespace"] != "photocraft"
     } == {"stdio"}
-    assert {entry["state"] for entry in served.values()} == {"Unconfigured"}
+    # An HTTP upstream waits for the principal of a call.
+    assert served["photocraft"]["state"] == "Unconfigured"
 
     # An overlay holding a literal credential refuses with UPSTREAM_SECRET_LITERAL.
     literal = tmp_path / "literal-credential.toml"

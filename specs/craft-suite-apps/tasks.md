@@ -8,7 +8,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T004 [US1] CONN-CRAFT-SUITE-API-APPS-R004 Behavior: local deployment runs each app as a stdio child.
 - [ ] T005 [US1] CONN-CRAFT-SUITE-API-APPS-R005 Behavior: remote deployment reaches an app over streamable HTTP.
 - [ ] T006 [US1] CONN-CRAFT-SUITE-API-APPS-R006 Behavior: bridge mode attaches an app to a running desktop session.
-- [ ] T007 [US1] CONN-CRAFT-SUITE-API-APPS-R007 Behavior: the initial tool list stays small.
+- [ ] T007 [US1] CONN-CRAFT-SUITE-API-APPS-R007 Behavior: the first list holds every tool.
 - [ ] T008 [US1] CONN-CRAFT-SUITE-API-APPS-R008 Wiring: the facade registers once and arbora loads one app at a time.
 - [ ] T009 [US1] CONN-CRAFT-SUITE-API-APPS-R009 Acceptance: phase 1 proves the facade with three apps over stdio.
 - [ ] T010 [US1] CONN-CRAFT-SUITE-API-APPS-R010 Acceptance: phase 2 proves the full registry, remote mode and bridge mode.
@@ -19,7 +19,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T015 [US4] CONN-CRAFT-SUITE-API-APPS-R015 Hot-path proof: an app call takes an exchange input and publishes its output.
 - [ ] T016 [P] [US4] CONN-CRAFT-SUITE-API-APPS-R016 Skills tell the agent how to pass inputs and find outputs.
 - [ ] T017 [US1] CONN-CRAFT-SUITE-API-APPS-R017 Every app engine command is its own tool.
-- [ ] T018 [US1] CONN-CRAFT-SUITE-API-APPS-R018 Each app warms on its own; startup never blocks.
+- [ ] T018 [US1] CONN-CRAFT-SUITE-API-APPS-R018 Each app starts on its own; the list never waits.
 - [ ] T019 [US1] CONN-CRAFT-SUITE-API-APPS-R019 Command tool schemas are typed from the apps' parameter documentation.
 - [ ] T020 [US4] CONN-CRAFT-SUITE-API-APPS-R020 Command tools run their arguments through the exchange and await background jobs.
 - [ ] T021 [US1] CONN-CRAFT-SUITE-API-APPS-R018.1 The lifecycle machine owns the readiness state.
@@ -32,3 +32,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T028 [US1] CONN-CRAFT-SUITE-API-APPS-R022 Split the app command assembly into focused modules; the served tool set, warm-up states and refusals stay unchanged and `WARMUP` is owned by the module that defines it.
 - [x] T029 [US1] CONN-CRAFT-SUITE-API-APPS-R025 Refuse a dry run that the called command does not document.
 - [x] T030 [US1] CONN-CRAFT-SUITE-API-APPS-R026 State the effect of each app tool from the documentation of its app.
+- [ ] T031 [US1] CONN-CRAFT-SUITE-API-APPS-R027 One recorded catalog states every tool of every app.

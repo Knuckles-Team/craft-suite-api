@@ -18,13 +18,17 @@ pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R026")
 MANIFEST = Path(__file__).parent / "apps.manifest.json"
 
 
-def test_every_unmarked_app_tool_has_one_line_of_evidence() -> None:
-    unmarked = {tool.name: tool for tool in UPSTREAM_TOOLS if not tool.destructive}
-    assert set(REVIEWS) == set(unmarked)
-    for name, review in REVIEWS.items():
+def test_a_tool_without_a_line_of_evidence_asks() -> None:
+    declared = {tool.name: tool for tool in UPSTREAM_TOOLS}
+    assert set(REVIEWS) <= set(declared)
+    for name, tool in declared.items():
+        review = REVIEWS.get(name)
+        if review is None:
+            assert EFFECTS[name] == "destructive", name
+            continue
         assert isinstance(review, AppReview)
         assert review.effect == EFFECTS[name]
-        assert review.method == unmarked[name].tool
+        assert review.method == tool.tool
         assert review.reaches and review.changes, name
         nothing = review.changes.startswith("nothing; ")
         assert nothing is (review.effect == "read"), name

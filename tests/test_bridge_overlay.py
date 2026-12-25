@@ -52,7 +52,7 @@ def test_example_bridge_overlay_validates_and_remote_address_refuses(
     assert by_name["figcraft"].bridge.token_ref == "env://CRAFT_SUITE_BRIDGE_TOKEN"
     assert {decl.kind for decl in merged if decl.name != "figcraft"} == {"stdio"}
 
-    # The served registry carries the switch, and lazy activation starts no app.
+    # The served registry carries the switch.
     for var in (
         "CRAFT_SUITE_API_BASE_URL",
         "CRAFT_SUITE_READ_ROOTS",
@@ -74,7 +74,6 @@ def test_example_bridge_overlay_validates_and_remote_address_refuses(
     served = asyncio.run(statuses())
     assert len(served) == len(UPSTREAMS) == 19
     assert served["figcraft"]["kind"] == "bridge"
-    assert {entry["state"] for entry in served.values()} == {"Unconfigured"}
 
     # A non-loopback bridge address refuses before any token is read.
     base = next(decl for decl in UPSTREAMS if decl.name == "figcraft")

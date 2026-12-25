@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import dataclasses
 import json
 from pathlib import Path
 
@@ -12,9 +11,7 @@ from fastmcp import Client
 from scion_sdk.exchange.config import read_exchange_settings, render_key
 from scion_sdk.testing.approval import issue_approval
 
-import craft_suite_api
-from craft_suite_api.mcp_server import build_server
-from craft_suite_api.upstreams import APPS, UPSTREAMS, build_upstreams
+from craft_suite_api.upstreams import APPS, UPSTREAMS
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "docs" / "exchange.example.json"
@@ -61,7 +58,7 @@ def test_example_exchange_file_validates_and_renders_app_folders(monkeypatch) ->
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R015")
 @pytest.mark.timeout(300)
 def test_fixture_app_reads_exchange_input_and_publishes_output(
-    app_cli_factory, monkeypatch, tmp_path
+    app_cli_factory, serve_apps, monkeypatch, tmp_path
 ) -> None:
     for var in (
         "CRAFT_SUITE_API_BASE_URL",
@@ -94,17 +91,10 @@ def test_fixture_app_reads_exchange_input_and_publishes_output(
     monkeypatch.setenv("SCION_EXCHANGE_FILE", str(settings_file))
     monkeypatch.setenv("SCION_EXCHANGE_STAGING_ROOT", str(tmp_path / "staging"))
     app_cli_factory("alpha", files=True)
-    monkeypatch.setattr(craft_suite_api.upstreams, "APPS", ("alpha",))
-    monkeypatch.setattr(
-        craft_suite_api,
-        "connector",
-        dataclasses.replace(craft_suite_api.connector, upstreams=build_upstreams()),
-    )
-    server = build_server(command_args=[])
+    server = serve_apps("alpha", files=True)
 
     async def scenario():
         async with Client(server) as client:
-            await client.call_tool("registry_activate", {"namespace": "alpha"})
             arguments = {"src": "exchange://files/in/a.png", "path": "out.png"}
             approval = issue_approval("alpha_copy", arguments)
             return await client.call_tool(

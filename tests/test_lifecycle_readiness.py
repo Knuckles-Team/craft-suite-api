@@ -5,9 +5,8 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from fastmcp import Client
 
-from craft_suite_api import _tier1_readiness, app_warmup
+from craft_suite_api import _tier1_readiness
 from craft_suite_api.lifecycle import (
     BACKEND,
     BACKOFF,
@@ -21,8 +20,6 @@ from craft_suite_api.lifecycle import (
     LifecycleTransitionRefused,
     transition,
 )
-from craft_suite_api.probes import ProbeResult, app_probe, backend_probe
-from tests.test_app_warmup import FakeRegistries, _server
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018")
 
@@ -39,46 +36,15 @@ OUTCOMES = {
 
 
 @pytest.fixture(autouse=True)
-def _reset(monkeypatch):
-    monkeypatch.setattr(app_warmup, "WARMUP", None)
+def _reset():
     BACKEND.state, BACKEND.code, BACKEND.failures = UNCONFIGURED, "", 0
     yield
     BACKEND.state, BACKEND.code, BACKEND.failures = UNCONFIGURED, "", 0
 
 
-@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.2")
-def test_probes_return_results_not_states(monkeypatch) -> None:
-    monkeypatch.delenv("CRAFT_SUITE_API_BASE_URL", raising=False)
-    result = backend_probe()
-    assert isinstance(result, ProbeResult) and not result.ok
-    assert result.code == "BACKEND_NOT_CONFIGURED"
-    monkeypatch.setenv("CRAFT_SUITE_API_BASE_URL", "https://service.example.invalid")
-    assert backend_probe() == ProbeResult(True)
-    assert not hasattr(result, "state")
-    assert app_probe("photocraft").code == "APP_WARMING"
-
-
-def test_failed_app_registry_reports_a_typed_failure(monkeypatch) -> None:
-    async def scenario():
-        fake = FakeRegistries({}, {"pdfcraft": 9})
-        _server_, provider, _ = _server(fake, monkeypatch, retry_s=0.01)
-        async with Client(_server_) as client:
-            await client.list_tools()
-            for _ in range(200):
-                if provider.warmup.states["pdfcraft"] == BACKOFF:
-                    break
-                await asyncio.sleep(0.01)
-            assert app_probe("pdfcraft") == ProbeResult(
-                False, "APP_REGISTRY_UNREADABLE"
-            )
-            assert app_probe("photocraft") == ProbeResult(True)
-
-    asyncio.run(scenario())
-
-
 @pytest.mark.parametrize("outcome", list(OUTCOMES))
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.3")
-def test_every_warmup_and_backend_outcome_maps_to_one_lifecycle_state(outcome) -> None:
+def test_every_backend_outcome_maps_to_one_lifecycle_state(outcome) -> None:
     src, event, failures, dst = OUTCOMES[outcome]
     assert dst in STATES
     assert transition("x", src, event, failures=failures) == dst
@@ -112,89 +78,12 @@ def test_an_illegal_probe_event_is_refused_with_the_sdk_error_and_the_state_is_k
 
 
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.5")
-def test_ready_is_true_once_no_component_is_warming(monkeypatch) -> None:
-    monkeypatch.delenv("CRAFT_SUITE_API_BASE_URL", raising=False)
-
-    async def scenario():
-        gate = asyncio.Event()
-        fake = FakeRegistries({"filmcraft": gate}, {})
-        server, provider, _ = _server(fake, monkeypatch)
-        async with Client(server) as client:
-            await client.list_tools()
-            for _ in range(100):
-                if provider.warmup.states["photocraft"] == READY:
-                    break
-                await asyncio.sleep(0.01)
-            held = await _tier1_readiness()
-            assert held.ready is False
-            assert held.detail["state_filmcraft"] == WARMING
-            gate.set()
-            for _ in range(100):
-                if provider.warmup.settled:
-                    break
-                await asyncio.sleep(0.01)
-            assert (await _tier1_readiness()).ready is True
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.5")
-def test_broken_components_do_not_hold_ready_and_show_their_state_in_the_detail(
-    monkeypatch,
-) -> None:
-    monkeypatch.setenv("CRAFT_SUITE_API_BASE_URL", "https://craft.example.invalid/x")
-    monkeypatch.setenv("CRAFT_SUITE_API_ALLOW_PLAINTEXT", "false")
-
-    async def scenario():
-        fake = FakeRegistries({}, {"pdfcraft": 9})
-        server, provider, _ = _server(fake, monkeypatch, retry_s=0.01)
-        async with Client(server) as client:
-            await client.list_tools()
-            for _ in range(200):
-                if provider.warmup.states["pdfcraft"] == BACKOFF:
-                    break
-                await asyncio.sleep(0.01)
-            probe = await _tier1_readiness()
-            assert probe.ready is True
-            assert probe.detail["state_pdfcraft"] == BACKOFF
-            assert probe.detail["state_photocraft"] == READY
-            assert probe.detail["apps_failed"] == "pdfcraft"
-            assert probe.detail["state_backend"] in {READY, DEGRADED}
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R018.4")
-def test_ready_shows_broken_backend_and_app_as_not_ready_and_recovers(
-    monkeypatch,
-) -> None:
+def test_a_broken_backend_does_not_hold_ready_and_shows_its_state(monkeypatch) -> None:
     from craft_suite_api.lifecycle import record_backend
 
     monkeypatch.setenv("CRAFT_SUITE_API_BASE_URL", "http://craft.example.invalid")
-    # The backend gate records an unusable setting once, as a lifecycle event.
     record_backend(configured=False, invalid_code="BACKEND_CONFIG_INVALID")
-
-    async def scenario():
-        fake = FakeRegistries({}, {"pdfcraft": 1})
-        server, provider, _ = _server(fake, monkeypatch, retry_s=0.3)
-        async with Client(server) as client:
-            await client.list_tools()
-            for _ in range(100):
-                if provider.warmup.states["pdfcraft"] == DEGRADED:
-                    break
-                await asyncio.sleep(0.01)
-            broken = await _tier1_readiness()
-            assert broken.detail["state_pdfcraft"] == DEGRADED
-            assert broken.detail["state_photocraft"] == READY
-            assert broken.detail["backend"] == "invalid"
-            assert broken.detail["state_backend"] == DEGRADED
-            assert broken.ready is True
-            for _ in range(200):
-                if provider.warmup.states["pdfcraft"] == READY:
-                    break
-                await asyncio.sleep(0.01)
-            fixed = await _tier1_readiness()
-            assert fixed.detail["state_pdfcraft"] == READY
-            assert fixed.detail["apps_failed"] == ""
-
-    asyncio.run(scenario())
+    answer = asyncio.run(_tier1_readiness())
+    assert answer.ready is True
+    assert answer.detail["backend"] == "invalid"
+    assert answer.detail["state_backend"] == DEGRADED

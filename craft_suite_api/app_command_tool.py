@@ -76,6 +76,15 @@ def _result_json(result: Any) -> Any:
         return None
 
 
+async def _dispatch(ctx: Any, name: str, arguments: dict[str, Any]) -> Any:
+    """Run the app's dispatch tool as a part of this call.
+
+    The gate has judged this call by the effect of the command. The dispatch tool can
+    run any command, so by its own effect a reading command would be refused.
+    """
+    return await ctx.fastmcp.call_tool(name, arguments, run_middleware=False)
+
+
 def _find_job(listing: Any, job: Any) -> dict[str, Any] | None:
     entries = listing.get("jobs") if isinstance(listing, dict) else listing
     if not isinstance(entries, list):
@@ -104,7 +113,7 @@ class CommandTool(Tool):
         if runtime is not None and self.app in ROOT_RELATIVE_APPS:
             params = root_relative(params, runtime)
         forwarded = {**context, self.id_arg: self.command_id, self.params_arg: params}
-        result = await ctx.fastmcp.call_tool(self.dispatch_name, forwarded)
+        result = await _dispatch(ctx, self.dispatch_name, forwarded)
         return await self._await_job(ctx, context, result)
 
     async def _await_job(self, ctx: Any, context: dict[str, Any], result: Any) -> Any:
@@ -120,7 +129,8 @@ class CommandTool(Tool):
         while time.monotonic() < deadline:
             await asyncio.sleep(delay)
             delay = min(delay * 1.5, 5.0)
-            listing = await ctx.fastmcp.call_tool(
+            listing = await _dispatch(
+                ctx,
                 self.dispatch_name,
                 {**context, self.id_arg: started["poll"], self.params_arg: {}},
             )

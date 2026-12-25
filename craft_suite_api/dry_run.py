@@ -3,8 +3,9 @@
 An app ignores an argument it does not know, so a dry run its command does not
 document would change the document or the file. The call carrying it is refused
 before it reaches the app. A documented dry run passes in the spelling the app
-documents as a parameter; a mention in prose is not one. While an app loads, the
-call is refused and may be repeated. Nothing else about a call is checked here.
+documents as a parameter; a mention in prose is not one. The documentation is the one
+that the package ships, so the answer does not depend on a running app. Nothing else
+about a call is checked here.
 """
 
 from __future__ import annotations
@@ -17,11 +18,10 @@ from typing import Any
 from fastmcp.exceptions import NotFoundError, ToolError
 from fastmcp.server.middleware import Middleware, MiddlewareContext
 
-from .app_command_build import UnavailableCommand, command_tool_name
 from .app_command_provider import AppCommandProvider
 from .app_command_tool import CommandTool
 from .app_dispatch import DISPATCH
-from .app_signature import documented_spellings, is_dry_run
+from .app_dry_run_names import documented_spellings, is_dry_run
 
 __all__ = ["DRY_RUN_UNDOCUMENTED", "DryRunGuard"]
 
@@ -64,20 +64,12 @@ class DryRunGuard(Middleware):
     def __init__(self, commands: AppCommandProvider) -> None:
         self._commands = commands
 
-    async def _named(self, server: Any, app: str, command_id: str) -> Any:
-        """The command a dispatch call names; ``None`` when the app has no such one."""
-        # Asking by name waits for a loading app and answers its stand-in.
-        tool = await server.get_tool(command_tool_name(app, command_id, set()))
-        if tool is None or isinstance(tool, CommandTool):
-            return self._commands.command(app, command_id)
-        return tool
-
     async def _judged(self, server: Any, name: str, arguments: dict[str, Any]) -> Any:
         """The tool whose documentation decides: the command a dispatch call names."""
         for app, dispatch in DISPATCH.items():
             if name in {f"{app}_{own}" for own in dispatch.dispatch_tools}:
                 named = (arguments[k] for k in ("id", "command") if arguments.get(k))
-                return await self._named(server, app, str(next(named, "")))
+                return self._commands.command(app, str(next(named, "")))
         tool = await server.get_tool(name)
         if tool is None:
             raise NotFoundError(f"Unknown tool: {name!r}")
@@ -93,9 +85,6 @@ class DryRunGuard(Middleware):
         if not requested or served is None:
             return await call_next(context)
         tool = await self._judged(served.fastmcp, name, arguments)
-        if isinstance(tool, UnavailableCommand):
-            # Its documentation is not known yet: the retryable refusal is the answer.
-            return await tool.run(arguments)
         documented = _documented(tool)
         if requested <= set(documented):
             return await call_next(context)
