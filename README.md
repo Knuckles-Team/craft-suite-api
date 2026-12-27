@@ -49,7 +49,7 @@ from the description. Reads (GET) are annotated read-only.
 | Class | Operations | Policy |
 | --- | --- | --- |
 | read | 92 | Runs directly |
-| generation | 62 | Write: operator switch plus confirmation |
+| generation | 62 | Write: operator switch plus approval |
 | upload | 24 | Write; the file part is base64 text, sent as a binary multipart part |
 | account | 21 | Write (sessions, keys, credentials, profile) |
 | moderation | 10 | Write |
@@ -57,7 +57,7 @@ from the description. Reads (GET) are annotated read-only.
 
 Every refusal is a typed result `{cancelled, operation, reason, write_class}`:
 `BACKEND_NOT_CONFIGURED` with no base URL, `WRITES_DISABLED` without the operator
-switch, or the SDK confirmation refusal. Every write decision is logged to the
+switch, or the SDK approval refusal. Every write decision is logged to the
 `craft_suite_api.audit` logger.
 
 ---
@@ -75,7 +75,7 @@ The connector is `craft-suite-api`, imported as `craft_suite_api`, with the
 | --- | --- |
 | `CRAFT_SUITE_API_BASE_URL` | The backend HTTPS origin, without a path. Unset: every backend call refuses. |
 | `CRAFT_SUITE_API_TOKEN_REF` | An SDK credential reference (for example `env://CRAFT_SUITE_SESSION`) sent as the `session` header. |
-| `CRAFT_SUITE_API_ALLOW_WRITES` | Default false. Enables writes; each one still needs confirmation (elicited, or `confirm=true`). |
+| `CRAFT_SUITE_API_ALLOW_WRITES` | Default false. Enables writes; each one still needs the approval of a person. |
 | `CRAFT_SUITE_API_ALLOW_PLAINTEXT` | Default false. Allows a credential over plain HTTP. |
 
 TLS verification stays on. Redirects are not followed, each request is tried

@@ -121,7 +121,7 @@ The repository pre-commit hooks apply: `spec-standard`, `spec-status`, `ruff-for
 3. `CONN-CRAFT-SUITE-API-R003`: the `scion_sdk.connector` entry point calls `get_mcp_instance`, the SDK `build_server` and `register_backend_tools`, which mounts `build_backend_server`.
 4. `CONN-CRAFT-SUITE-API-R004`: the SDK `build_server` serves the packaged `skills/`, `ontology/` and `prompts/` directories with no content argument.
 5. `CONN-CRAFT-SUITE-API-R005`: no tool or entry point reaches an ingestion path, because `craft_suite_api.kg_ingest` and `craft_suite_api.api` are absent from the package.
-6. `CONN-CRAFT-SUITE-API-R006`: a write call reaches `BackendGovernance._write`, which calls the SDK `ctx_confirm_destructive` before the request is sent.
+6. `CONN-CRAFT-SUITE-API-R006`: a write call reaches `BackendGovernance._write`, which calls the SDK `guard_destructive` before the request is sent.
 7. `CONN-CRAFT-SUITE-API-R007`: `build_backend_server` passes the description `served_document` repairs from the pinned source and `tool_names` to the OpenAPI provider.
 8. `CONN-CRAFT-SUITE-API-R008`: `BackendGovernance.on_call_tool` refuses, confirms, decodes upload parts and audits.
 9. `CONN-CRAFT-SUITE-API-R009`: a read passes `on_call_tool` untouched and the provider sends it once.

@@ -31,7 +31,6 @@ from .backend_catalog import (
     tool_names,
 )
 from .backend_governance import (
-    CONFIRM_PARAMETER,
     WRITES_DISABLED,
     BackendGovernance,
     Gate,
@@ -42,7 +41,6 @@ from .error_authority import BACKEND_CONFIG_INVALID
 __all__ = [
     "BACKEND_CONFIG_INVALID",
     "CLASS_KEY",
-    "CONFIRM_PARAMETER",
     "NAMESPACE",
     "WRITES_DISABLED",
     "BackendGovernance",

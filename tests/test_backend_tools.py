@@ -15,6 +15,8 @@ from pathlib import Path
 import httpx
 import pytest
 from fastmcp import Client
+from mcp.shared.exceptions import MCPError
+from scion_sdk.testing.approval import issue_approval
 
 from craft_suite_api.backend import (
     NAMESPACE,
@@ -62,7 +64,7 @@ async def test_every_operation_is_one_typed_tool(backend):
         assert tool.output_schema is not None, tool.name
         read_only = operation_classes()[operation_id(tool.name)] == "read"
         assert tool.annotations.readOnlyHint is read_only, tool.name
-        assert ("confirm" in tool.input_schema["properties"]) is not read_only
+        assert "confirm" not in tool.input_schema["properties"], tool.name
 
 
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-R007")
@@ -116,9 +118,7 @@ async def test_writes_disabled_refuse_typed_and_audit(
     server = backend(_never, allow_writes=False)
     caplog.set_level(logging.INFO, logger="craft_suite_api.audit")
     async with Client(server) as client:
-        result = await client.call_tool(
-            tool, {**arguments, "confirm": True}, raise_on_error=False
-        )
+        result = await client.call_tool(tool, arguments, raise_on_error=False)
     assert result.structured_content == {
         "cancelled": True,
         "operation": f"{NAMESPACE}_{tool}",
@@ -133,54 +133,53 @@ async def test_writes_disabled_refuse_typed_and_audit(
     )
 
 
+async def _approved(client: Client, tool: str, arguments: dict):
+    """The call of a write that a person has approved."""
+    meta = {"arbora/approval_ref": issue_approval(tool, arguments)}
+    return await client.call_tool(tool, arguments, meta=meta, raise_on_error=False)
+
+
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-R006")
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-R008")
-async def test_unconfirmed_write_is_refused_then_confirm_sends(backend, caplog):
+async def test_a_write_is_sent_only_after_an_approval(connector, caplog, monkeypatch):
     sent: list[httpx.Request] = []
 
     def respond(request: httpx.Request) -> httpx.Response:
         sent.append(request)
         return httpx.Response(200, json={"success": True, "removed_count": 0})
 
-    server = backend(respond, allow_writes=True)
-    caplog.set_level(logging.INFO, logger="craft_suite_api.audit")
-    tool = "clear_media_file_tags_handler"
+    server = connector(respond, allow_writes=True)
+    # The build sets the log up anew, with its own handler and level.
+    monkeypatch.setattr(logging.getLogger(), "handlers", [caplog.handler])
+    tool = f"{NAMESPACE}_clear_media_file_tags_handler"
     async with Client(server) as client:
-        refused = await client.call_tool(
-            tool, {"media_file_token": "m1"}, raise_on_error=False
-        )
-        assert refused.structured_content["cancelled"] is True
-        assert refused.structured_content["write_class"] == "write"
+        with pytest.raises(MCPError, match="approval_required"):
+            await client.call_tool(tool, {"media_file_token": "m1"})
         assert sent == []
-        await client.call_tool(
-            tool, {"media_file_token": "m1", "confirm": True}, raise_on_error=False
-        )
+        await _approved(client, tool, {"media_file_token": "m1"})
     assert [(r.method, r.url.path) for r in sent] == [
         ("POST", "/v1/tags/media_file/clear/m1")
     ]
-    assert "confirm" not in sent[0].url.params
     audit = [r for r in caplog.records if r.name == "craft_suite_api.audit"]
-    assert [r.getMessage() for r in audit] == ["unconfirmed", "sent"]
+    assert [r.getMessage() for r in audit] == ["sent"]
 
 
 @pytest.mark.spec("CONN-CRAFT-SUITE-API-R008")
-async def test_upload_sends_the_decoded_file_as_a_binary_part(backend):
+async def test_upload_sends_the_decoded_file_as_a_binary_part(connector):
     sent: list[httpx.Request] = []
 
     def respond(request: httpx.Request) -> httpx.Response:
         sent.append(request)
         return httpx.Response(200, json={"success": True, "media_file_token": "f1"})
 
-    server = backend(respond, allow_writes=True)
+    server = connector(respond, allow_writes=True)
     payload = bytes(range(256))
+    encoded = base64.b64encode(payload).decode()
     async with Client(server) as client:
-        await client.call_tool(
-            "omni_upload_image_media_file_handler",
-            {
-                "uuid_idempotency_token": "u1",
-                "file": base64.b64encode(payload).decode(),
-                "confirm": True,
-            },
-            raise_on_error=False,
+        await _approved(
+            client,
+            f"{NAMESPACE}_omni_upload_image_media_file_handler",
+            {"uuid_idempotency_token": "u1", "file": encoded},
         )
     (request,) = sent
     assert request.url.path == "/v1/omni_api/upload/image"

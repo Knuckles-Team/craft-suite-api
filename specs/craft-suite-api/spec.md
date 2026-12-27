@@ -67,7 +67,7 @@ The connector must expose every backend API operation as one typed tool through 
 - **FR-003**: MCP registration. Rows: `CONN-CRAFT-SUITE-API-R003`.
 - **FR-004**: Native content contracts. Rows: `CONN-CRAFT-SUITE-API-R004`.
 - **FR-005**: Withhold unscoped ingestion. Rows: `CONN-CRAFT-SUITE-API-R005`.
-- **FR-006**: Destructive-write confirmation. Rows: `CONN-CRAFT-SUITE-API-R006`.
+- **FR-006**: A write needs the approval of a person. Rows: `CONN-CRAFT-SUITE-API-R006`.
 - **FR-007**: Every backend operation as one typed tool. Rows: `CONN-CRAFT-SUITE-API-R007`.
 - **FR-008**: Governed writes with typed refusals and audit. Rows: `CONN-CRAFT-SUITE-API-R008`.
 - **FR-009**: Hot-path proof. Rows: `CONN-CRAFT-SUITE-API-R009`.
@@ -80,9 +80,9 @@ The connector must expose every backend API operation as one typed tool through 
 - **SC-003**: `tests/test_artcraft_mcp_validation.py::test_mcp_instance_registration` must construct the production server without vendor requests and list one `craft_suite_` tool per backend operation plus the registry tools. Rows: `CONN-CRAFT-SUITE-API-R003`.
 - **SC-004**: `tests/test_default_content_surfaces.py::test_default_content_surfaces` and `tests/test_source_contract.py::test_served_prompts_match_admitted_capabilities` must list the packaged skills, ontology and prompts through the production server. Rows: `CONN-CRAFT-SUITE-API-R004`.
 - **SC-005**: `tests/test_source_contract.py::test_unscoped_ingestion_is_unavailable` must reject import of the removed ingestion starter. Rows: `CONN-CRAFT-SUITE-API-R005`.
-- **SC-006**: `tests/test_destructive_confirmation_transports.py::test_stdio_no_auth_destructive_call`, `::test_http_no_auth_localhost_destructive_call` and `::test_http_jwt_destructive_call` must show that a client without elicitation is refused with no upstream write until `confirm=true`, and that an eliciting client is asked and then writes. Rows: `CONN-CRAFT-SUITE-API-R006`.
+- **SC-006**: `tests/test_destructive_confirmation_transports.py::test_stdio_no_auth_destructive_call`, `::test_http_no_auth_localhost_destructive_call` and `::test_http_jwt_destructive_call` must show over each transport that the tool offers no `confirm`, that a call without an approval sends nothing, and that an approved call is sent once, with and without elicitation. Rows: `CONN-CRAFT-SUITE-API-R006`.
 - **SC-007**: `tests/test_backend_tools.py::test_every_operation_is_one_typed_tool` must list at least 268 typed tools, one per operation. Rows: `CONN-CRAFT-SUITE-API-R007`.
-- **SC-008**: `tests/test_backend_tools.py::test_writes_disabled_refuse_typed_and_audit` and `::test_unconfirmed_write_is_refused_then_confirm_sends` must show typed refusals, audit records and no request before confirmation. Rows: `CONN-CRAFT-SUITE-API-R008`.
+- **SC-008**: `tests/test_backend_tools.py::test_writes_disabled_refuse_typed_and_audit` and `::test_a_write_is_sent_only_after_an_approval` must show typed refusals, audit records and no request before the approval. Rows: `CONN-CRAFT-SUITE-API-R008`.
 - **SC-009**: `tests/test_backend_tools.py::test_hot_path_read_reaches_the_exact_route_with_the_session` must finish one read in under one second. Rows: `CONN-CRAFT-SUITE-API-R009`.
 - **SC-014**: `tests/test_backend_requests.py::test_an_operation_sends_every_argument` must send every argument of every operation. Rows: `CONN-CRAFT-SUITE-API-R014`.
 

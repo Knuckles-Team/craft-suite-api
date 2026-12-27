@@ -7,9 +7,8 @@ for the classes, settings and refusal shapes.
 
 - Reads run directly. Pass returned cursors unchanged to page.
 - Writes (generation, upload, account, moderation and other changes) need
-  `CRAFT_SUITE_API_ALLOW_WRITES=true` and a confirmation. A client that can elicit
-  is asked once; a client that cannot is refused with a typed result and may repeat
-  the call with `confirm=true`. `confirm` is never sent to the backend.
+  `CRAFT_SUITE_API_ALLOW_WRITES=true` and the approval of a person. A call without
+  one is refused with `approval_required`; no argument of the call gives it.
 - Upload tools take the file as base64 text in the `file` argument.
 - With no `CRAFT_SUITE_API_BASE_URL`, every backend call returns
   `BACKEND_NOT_CONFIGURED`.

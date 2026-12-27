@@ -53,7 +53,6 @@ async def test_an_operation_sends_every_argument(backend, operation: str) -> Non
     arguments = {
         name: sample(field, schema.get("$defs", {}), f"a-{name}")
         for name, field in schema["properties"].items()
-        if name != "confirm"
     }
     await tool.run(arguments)
     method, address = _ADDRESSES[operation]

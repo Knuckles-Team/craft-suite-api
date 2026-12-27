@@ -1,8 +1,8 @@
 """The governance of every backend call (CONN-CRAFT-SUITE-API-R006, R008).
 
 Every call is refused with a typed result while the backend is not
-configured; every write needs the operator's write switch and a
-confirmation (elicited, or ``confirm=true``), and every write decision is
+configured; every write needs the operator's write switch and the approval of
+a person, which no argument of the call can give, and every write decision is
 written to the audit log. The tool tagging and the widened output schema
 live here too: one module owns what governance does to a backend tool
 (CONN-CRAFT-SUITE-API-R011).
@@ -23,7 +23,7 @@ from fastmcp.server.middleware import Middleware, MiddlewareContext
 from fastmcp.server.providers.openapi.routing import HTTPRoute
 from fastmcp.tools import InputRequiredToolResult, Tool, ToolResult
 from mcp.types import InputRequiredResult, ToolAnnotations
-from scion_sdk.mcp.confirmation import confirmation_refusal, ctx_confirm_destructive
+from scion_sdk.mcp.destructive import guard_destructive
 
 from .backend_catalog import (
     CLASS_KEY,
@@ -37,24 +37,13 @@ from .backend_schema_refs import strip_enums
 from .error_authority import BACKEND_NOT_CONFIGURED
 
 __all__ = [
-    "CONFIRM_PARAMETER",
     "WRITES_DISABLED",
     "BackendGovernance",
     "Gate",
 ]
 
-CONFIRM_PARAMETER = "confirm"
 WRITES_DISABLED = "WRITES_DISABLED"
 INVALID_UPLOAD = "INVALID_UPLOAD"
-
-CONFIRM_SCHEMA = {
-    "type": "boolean",
-    "default": False,
-    "description": (
-        "Explicitly confirm this write. Needed only when the client cannot "
-        "answer a confirmation prompt."
-    ),
-}
 
 REFUSAL_SCHEMA = {
     "type": "object",
@@ -68,6 +57,8 @@ REFUSAL_SCHEMA = {
 }
 
 _audit = logging.getLogger("craft_suite_api.audit")
+# The server logs warnings only; the decisions about writes are logged all the same.
+_audit.setLevel(logging.INFO)
 
 
 def _write_class(route: HTTPRoute) -> str:
@@ -87,10 +78,6 @@ def _component(route: HTTPRoute, component: Any) -> None:
         idempotentHint=route.method.upper() in ("GET", "PUT", "DELETE"),
         openWorldHint=True,
     )
-    if not read_only:
-        parameters = copy.deepcopy(component.parameters)
-        parameters.setdefault("properties", {})[CONFIRM_PARAMETER] = CONFIRM_SCHEMA
-        component.parameters = parameters
     if component.output_schema is not None:
         # The live backend answers enum values its description lacks (a model's
         # quality option "auto"); a closed enum would fail a good answer's
@@ -158,18 +145,15 @@ class BackendGovernance(Middleware):
         if klass is None:
             return await call_next(context)
         arguments = dict(context.message.arguments or {})
-        confirm = arguments.pop(CONFIRM_PARAMETER, False) is True
         if self.refusal is not None:
             return _refusal(name, self.refusal, klass)
         if not self.configured:
             return _refusal(name, BACKEND_NOT_CONFIGURED, klass)
         if klass == "read":
             return await call_next(context)
-        return await self._write(
-            context, call_next, operation, klass, arguments, confirm
-        )
+        return await self._write(context, call_next, operation, klass, arguments)
 
-    async def _write(self, context, call_next, operation, klass, arguments, confirm):
+    async def _write(self, context, call_next, operation, klass, arguments):
         name = f"{NAMESPACE}_{tool_names()[operation]}"
         ctx = context.fastmcp_context
         if not self.allow_writes:
@@ -178,16 +162,12 @@ class BackendGovernance(Middleware):
                 extra={"tool": name, "write_class": klass, "reason": WRITES_DISABLED},
             )
             return _refusal(name, WRITES_DISABLED, klass)
-        decision = await ctx_confirm_destructive(
-            ctx, name, confirmation_arguments=arguments, explicit_confirm=confirm
-        )
-        if isinstance(decision, InputRequiredResult):
-            return InputRequiredToolResult(decision)
-        if decision is not True:
+        refused = await guard_destructive(ctx, name, arguments)
+        if isinstance(refused, InputRequiredResult):
+            return InputRequiredToolResult(refused)
+        if refused is not None:
             _audit.info("unconfirmed", extra={"tool": name, "write_class": klass})
-            payload = confirmation_refusal(ctx, name)
-            payload["write_class"] = klass
-            return ToolResult(structured_content=payload)
+            return ToolResult(structured_content={**refused, "write_class": klass})
         context.message.arguments = _decode_files(operation, arguments)
         _audit.info("sent", extra={"tool": name, "write_class": klass})
         return await call_next(context)

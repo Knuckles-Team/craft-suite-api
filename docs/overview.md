@@ -15,7 +15,7 @@ ontology and per-functionality prompts).
 - **Backend tools**: one typed tool per backend operation
   (`craft_suite_<operationId>`), generated from the backend's published API
   description; reads are annotated read-only, writes pass the operator switch
-  and a confirmation.
+  and need the approval of a person.
 - **App upstreams**: the nineteen app CLIs as pooled stdio children behind the
   SDK's upstream registry; a namespace activates on demand and its tools are
   served as `<namespace>_<tool>` (one app, `craft-anything`, is served under

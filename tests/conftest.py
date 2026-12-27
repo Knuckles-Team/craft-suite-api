@@ -50,6 +50,39 @@ def backend(monkeypatch):
     auth.close_client()
 
 
+@pytest.fixture
+def connector(backend, monkeypatch):
+    """Build the whole connector over a fake transport, with the gate of the SDK.
+
+    ``make(respond, allow_writes=...)`` returns the server without the suite apps, whose
+    programs a test does not start.
+    """
+    from scion_sdk.testing.approval import installed_approval_verifier
+
+    import craft_suite_api.mcp as registrars
+    from craft_suite_api import auth
+    from craft_suite_api.mcp_server import build_server
+    from craft_suite_api.upstreams import UPSTREAMS
+
+    build_client = auth.build_client
+
+    def make(respond, *, allow_writes=False):
+        monkeypatch.setenv("CRAFT_SUITE_API_BASE_URL", ORIGIN)
+        monkeypatch.setenv("CRAFT_SUITE_API_ALLOW_WRITES", str(allow_writes).lower())
+        off = ",".join(each.name for each in UPSTREAMS)
+        monkeypatch.setenv("SCION_UPSTREAMS_DISABLED", off)
+        transport = httpx.MockTransport(respond)
+        monkeypatch.setattr(
+            registrars,
+            "build_client",
+            lambda settings: build_client(settings, transport=transport),
+        )
+        return build_server(command_args=[])
+
+    with installed_approval_verifier():
+        yield make
+
+
 ORIGIN = "https://craft.example.invalid"
 
 
