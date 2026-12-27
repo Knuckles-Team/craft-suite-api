@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the figcraft upstream of the craft-suite-api connector. Activate the namespace `figcraft` with registry_activate first; every tool below is namespaced figcraft_<tool>. Work through these tools in order: `figcraft_get_node`, `figcraft_select`, `figcraft_set_properties`, `figcraft_screenshot`. Steps: (1) Read the target layer. (2) Select the layers to change. (3) Apply the new properties. (4) Screenshot the canvas to verify. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the figcraft upstream of the craft-suite-api connector. Activate the namespace `figcraft` with registry_activate first; every tool below is namespaced figcraft_<tool>. Work through these tools in order: `figcraft_get_node`, `figcraft_select`, `figcraft_set_properties`, `figcraft_screenshot`. Steps: (1) Read the target layer. (2) Select the layers to change. (3) Apply the new properties. (4) Screenshot the canvas to verify. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace figcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -53,7 +53,10 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call figcraft_select",
+        "call figcraft_set_properties"
+      ],
       "never": [
         "Call a tool outside the figcraft snapshot.",
         "Retry a refused call."

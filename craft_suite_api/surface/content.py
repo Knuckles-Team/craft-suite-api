@@ -29,27 +29,27 @@ LOCATIONS = (
 ROLES = (
     BusinessRole(
         "brand-designer",
-        tasks=("activate-app-namespace",),
+        tasks=("app-commands",),
         description="brand designer of the craft suite",
     ),
     BusinessRole(
         "marketing-asset-producer",
-        tasks=("activate-app-namespace",),
+        tasks=("app-commands",),
         description="marketing asset producer of the craft suite",
     ),
     BusinessRole(
         "product-visualizer",
-        tasks=("activate-app-namespace",),
+        tasks=("app-commands",),
         description="product visualizer of the craft suite",
     ),
     BusinessRole(
         "promo-video-editor",
-        tasks=("activate-app-namespace",),
+        tasks=("app-commands",),
         description="promo video editor of the craft suite",
     ),
     BusinessRole(
         "sales-collateral-producer",
-        tasks=("activate-app-namespace",),
+        tasks=("app-commands",),
         description="sales collateral producer of the craft suite",
     ),
 )

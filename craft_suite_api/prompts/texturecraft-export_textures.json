@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the texturecraft upstream of the craft-suite-api connector. Activate the namespace `texturecraft` with registry_activate first; every tool below is namespaced texturecraft_<tool>. Work through these tools in order: `texturecraft_project_open`, `texturecraft_viewport_render`, `texturecraft_textures_export`, `texturecraft_mesh_export`. Steps: (1) Open the project. (2) Render the viewport to verify. (3) Export the textures. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the texturecraft upstream of the craft-suite-api connector. Activate the namespace `texturecraft` with registry_activate first; every tool below is namespaced texturecraft_<tool>. Work through these tools in order: `texturecraft_project_open`, `texturecraft_viewport_render`, `texturecraft_textures_export`, `texturecraft_mesh_export`. Steps: (1) Open the project. (2) Render the viewport to verify. (3) Export the textures. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace texturecraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -53,7 +53,11 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call texturecraft_project_open",
+        "call texturecraft_viewport_render",
+        "call texturecraft_textures_export"
+      ],
       "never": [
         "Call a tool outside the texturecraft snapshot.",
         "Retry a refused call."

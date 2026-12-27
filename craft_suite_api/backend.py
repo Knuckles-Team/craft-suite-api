@@ -66,7 +66,8 @@ def build_backend_server(client: Any, gate: Gate) -> FastMCP:
             mcp_component_fn=_component,
             mcp_names=tool_names(),
         )
-    server = FastMCP("craft-suite-backend")
+    # The connector server writes the references out; twice would cost every listing.
+    server = FastMCP("craft-suite-backend", dereference_schemas=False)
     server.add_provider(provider)
     server.add_middleware(BackendGovernance(gate))
     return server

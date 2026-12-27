@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the materialcraft upstream of the craft-suite-api connector. Activate the namespace `materialcraft` with registry_activate first; every tool below is namespaced materialcraft_<tool>. Work through these tools in order: `materialcraft_package_open`, `materialcraft_view_render`, `materialcraft_outputs_export`, `materialcraft_package_save`. Steps: (1) Open the package. (2) Render the material to verify. (3) Export the outputs. (4) Save the package. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the materialcraft upstream of the craft-suite-api connector. Activate the namespace `materialcraft` with registry_activate first; every tool below is namespaced materialcraft_<tool>. Work through these tools in order: `materialcraft_package_open`, `materialcraft_view_render`, `materialcraft_outputs_export`, `materialcraft_package_save`. Steps: (1) Open the package. (2) Render the material to verify. (3) Export the outputs. (4) Save the package. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace materialcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -53,7 +53,11 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call materialcraft_package_open",
+        "call materialcraft_view_render",
+        "call materialcraft_outputs_export"
+      ],
       "never": [
         "Call a tool outside the materialcraft snapshot.",
         "Retry a refused call."

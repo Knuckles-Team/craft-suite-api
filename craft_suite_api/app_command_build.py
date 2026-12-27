@@ -1,35 +1,31 @@
-"""Building the command tools and reading one app's registry (R017).
+"""Building the command tools of an app from its catalog (R017).
 
-``build_command_tools`` turns one app's registry entries into ``CommandTool``
-objects; ``_read_registry`` lists one app's registry over a short-lived stdio
-child (no file roots) and builds its tools. ``_refusal_tool`` is the stand-in
-a warming or unreadable app serves until its registry lands (R018).
+``build_command_tools`` turns registry entries into ``CommandTool`` objects;
+``catalog_command_tools`` does it for the entries that the package ships.
 """
 
 from __future__ import annotations
 
+import functools
 import hashlib
-import logging
-import os
 import re
-import shutil
 from collections.abc import Sequence
 from typing import Any
 
-from fastmcp.tools import Tool, ToolResult
-from mcp.types import ToolAnnotations
 from scion_sdk.upstream_wire import UPSTREAM_META_KEY, UPSTREAM_META_NAMESPACE_KEY
 
+from .app_catalog import app_catalog
 from .app_command_tool import CommandTool
-from .app_dispatch import COMMAND_TOOL_INFIX, Dispatch
+from .app_dispatch import COMMAND_TOOL_INFIX, DISPATCH, Dispatch
+from .app_dry_run_names import documented_spellings
 from .app_param_fragments import typed_properties
-from .app_registry import parse_registry
-from .app_signature import documented_spellings
-from .app_warmup import APP_REGISTRY_UNREADABLE, APP_WARMING
 
-__all__ = ["LIST_TIMEOUT_S", "MAX_NAME", "build_command_tools", "command_tool_name"]
-
-_logger = logging.getLogger(__name__)
+__all__ = [
+    "MAX_NAME",
+    "build_command_tools",
+    "catalog_command_tools",
+    "command_tool_name",
+]
 
 #: The longest tool name served; longer names keep a stable hash suffix.
 MAX_NAME = 64
@@ -37,7 +33,6 @@ MAX_NAME = 64
 MAX_DESCRIPTION = 1000
 #: A context argument's own description is cut past this many characters.
 MAX_CONTEXT_DESCRIPTION = 120
-LIST_TIMEOUT_S = 90.0
 
 
 def command_tool_name(app: str, command_id: str, taken: set[str]) -> str:
@@ -112,24 +107,13 @@ def _schema(entry: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _annotations(entry: dict[str, Any]) -> ToolAnnotations | None:
-    """Read-only hints only where the app marks a command as not mutating.
-
-    Unset hints keep the MCP defaults; the listing stays small enough for a
-    gateway to read in one response.
-    """
-    if entry.get("mutates") is False:
-        return ToolAnnotations(readOnlyHint=True, destructiveHint=False)
-    return None
-
-
 def build_command_tools(
     app: str,
     dispatch: Dispatch,
     *,
     entries: Sequence[dict[str, Any]],
     run_schema: Any,
-) -> list[Tool]:
+) -> list[CommandTool]:
     """One tool per registry entry of ``app``."""
     run_props = dict((run_schema or {}).get("properties") or {})
     context = {
@@ -138,7 +122,7 @@ def build_command_tools(
         if key not in (dispatch.id_arg, dispatch.params_arg)
     }
     taken: set[str] = set()
-    tools: list[Tool] = []
+    tools: list[CommandTool] = []
     for entry in entries:
         schema = _schema(entry, context)
         own = set(schema["properties"]) - set(context)
@@ -147,7 +131,6 @@ def build_command_tools(
                 name=command_tool_name(app, entry["id"], taken),
                 description=_description(app, entry),
                 parameters=schema,
-                annotations=_annotations(entry),
                 title=str(entry.get("label") or entry["id"])[:80],
                 tags={f"ns:{app}"},
                 # The same group metadata the SDK stamps on the app's own tools,
@@ -172,66 +155,17 @@ def build_command_tools(
     return tools
 
 
-async def _read_registry(
-    app: str, command: Sequence[str], dispatch: Dispatch
-) -> list[Tool]:
-    """List one app's registry over a short-lived stdio child (no file roots)."""
-    from fastmcp import Client
-    from fastmcp.client.transports import StdioTransport
-
-    binary = shutil.which(command[0])
-    if binary is None:
-        _logger.warning("%s: %s (binary not found)", APP_REGISTRY_UNREADABLE, app)
-        return []
-    transport = StdioTransport(binary, list(command[1:]), env=os.environ.copy())
-    async with Client(transport, timeout=LIST_TIMEOUT_S) as client:
-        listed = {tool.name: tool for tool in await client.list_tools()}
-        run = listed.get(dispatch.run_tool)
-        if dispatch.list_tool not in listed or run is None:
-            _logger.warning("%s: %s (no registry tools)", APP_REGISTRY_UNREADABLE, app)
-            return []
-        result = await client.call_tool(
-            dispatch.list_tool, dict(dispatch.list_args), raise_on_error=False
-        )
-    text = "".join(getattr(block, "text", "") for block in result.content)
-    entries = parse_registry(text, result.structured_content)
-    if not entries:
-        _logger.warning("%s: %s (empty listing)", APP_REGISTRY_UNREADABLE, app)
-        return []
-    return build_command_tools(
-        app, dispatch, entries=entries, run_schema=run.input_schema
+@functools.cache
+def catalog_command_tools(app: str) -> dict[str, CommandTool]:
+    """Every command of ``app`` that the package ships, by its served name."""
+    dispatch = DISPATCH[app]
+    if not dispatch.generate or dispatch.run_tool is None:
+        return {}
+    catalog = app_catalog(app)
+    tools = build_command_tools(
+        app,
+        dispatch,
+        entries=catalog.commands,
+        run_schema=catalog.tool(dispatch.run_tool).input_schema,
     )
-
-
-class UnavailableCommand(Tool):
-    """A command whose app cannot serve it yet; every call to it is refused."""
-
-
-def _refusal_tool(name: str, app: str, code: str, *, retry_after_s: float) -> Tool:
-    """A stand-in for a command tool whose app cannot serve it yet."""
-
-    class _Refusal(UnavailableCommand):
-        async def run(self, arguments: dict[str, Any]) -> ToolResult:
-            payload = {
-                "refused": True,
-                "code": code,
-                "app": app,
-                "tool": name,
-                "retryable": True,
-                "retry_after_s": retry_after_s,
-            }
-            text = (
-                f"{code}: {app} is still loading its command registry; "
-                f"retry after {retry_after_s:g} s"
-                if code == APP_WARMING
-                else f"{code}: {app}'s command registry could not be read; "
-                f"it is retried in the background, retry after {retry_after_s:g} s"
-            )
-            return ToolResult(content=text, structured_content=payload, is_error=True)
-
-    return _Refusal(
-        name=name,
-        description=f"{app} command (refused: {code})",
-        parameters={"type": "object", "additionalProperties": True},
-        tags={f"ns:{app}"},
-    )
+    return {tool.name: tool for tool in tools}

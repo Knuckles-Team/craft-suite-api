@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the photocraft upstream of the craft-suite-api connector. Activate the namespace `photocraft` with registry_activate first; every tool below is namespaced photocraft_<tool>. Work through these tools in order: `photocraft_doc_open`, `photocraft_doc_inspect`, `photocraft_command_list`, `photocraft_command_run`, `photocraft_doc_save`. Steps: (1) Open the file and read the layer tree. (2) Run the engine commands in one batch where possible. (3) Save in the native format unless another format is requested. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the photocraft upstream of the craft-suite-api connector. Activate the namespace `photocraft` with registry_activate first; every tool below is namespaced photocraft_<tool>. Work through these tools in order: `photocraft_doc_open`, `photocraft_doc_inspect`, `photocraft_command_list`, `photocraft_command_run`, `photocraft_doc_save`. Steps: (1) Open the file and read the layer tree. (2) Run the engine commands in one batch where possible. (3) Save in the native format unless another format is requested. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace photocraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -54,7 +54,9 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call photocraft_doc_open"
+      ],
       "never": [
         "Call a tool outside the photocraft snapshot.",
         "Retry a refused call."

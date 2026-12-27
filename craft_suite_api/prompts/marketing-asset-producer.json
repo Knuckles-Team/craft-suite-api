@@ -103,7 +103,30 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call designcraft_cmd_frame_create",
+        "call designcraft_cmd_object_color",
+        "call designcraft_cmd_text_exitToFrame",
+        "call designcraft_cmd_text_selectStory",
+        "call designcraft_cmd_type_char",
+        "call figcraft_cmd_file_new",
+        "call figcraft_cmd_image_place",
+        "call lightcraft_cmd_develop_wb",
+        "call photocraft_cmd_image_adjustments_exposure",
+        "call photocraft_cmd_image_adjustments_hueSaturation",
+        "call photocraft_cmd_image_crop",
+        "call photocraft_cmd_image_imageSize",
+        "call photocraft_cmd_layer_flattenImage",
+        "call photocraft_cmd_type_create",
+        "call designcraft_new_document",
+        "call designcraft_place_image",
+        "call figcraft_create_node",
+        "call lightcraft_import",
+        "call lightcraft_select_photos",
+        "call lightcraft_set_develop",
+        "call photocraft_doc_export",
+        "call photocraft_doc_open"
+      ],
       "never": [
         "Delete, overwrite or move an existing business asset.",
         "Send or publish anything outside the exchange sinks without approval."

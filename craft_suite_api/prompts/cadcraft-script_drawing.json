@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the cadcraft upstream of the craft-suite-api connector. Activate the namespace `cadcraft` with registry_activate first; every tool below is namespaced cadcraft_<tool>. Work through these tools in order: `cadcraft_script`, `cadcraft_command_line`, `cadcraft_save`. Steps: (1) Run the script inputs. (2) Type single command lines as needed. (3) Save the drawing. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the cadcraft upstream of the craft-suite-api connector. Activate the namespace `cadcraft` with registry_activate first; every tool below is namespaced cadcraft_<tool>. Work through these tools in order: `cadcraft_script`, `cadcraft_command_line`, `cadcraft_save`. Steps: (1) Run the script inputs. (2) Type single command lines as needed. (3) Save the drawing. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace cadcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -52,7 +52,11 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call cadcraft_script",
+        "call cadcraft_command_line",
+        "call cadcraft_save"
+      ],
       "never": [
         "Call a tool outside the cadcraft snapshot.",
         "Retry a refused call."

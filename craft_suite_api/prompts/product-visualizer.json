@@ -104,7 +104,25 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call cadcraft_cmd_dimlinear",
+        "call cadcraft_cmd_layer_new",
+        "call cadcraft_cmd_pline",
+        "call cadcraft_cmd_text",
+        "call cadcraft_cmd_zoom_extents",
+        "call cadcraft_new_drawing",
+        "call cadcraft_save",
+        "call materialcraft_command_batch",
+        "call materialcraft_graph_new",
+        "call materialcraft_node_add",
+        "call materialcraft_outputs_export",
+        "call materialcraft_view_render",
+        "call solidcraft_export",
+        "call solidcraft_new_design",
+        "call texturecraft_mesh_import",
+        "call texturecraft_textures_export",
+        "call texturecraft_viewport_render"
+      ],
       "never": [
         "Delete, overwrite or move an existing business asset.",
         "Send or publish anything outside the exchange sinks without approval."

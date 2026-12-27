@@ -14,20 +14,15 @@ from .upstreams import UPSTREAMS
 
 
 async def _tier1_readiness() -> Readiness:
-    """The component lifecycle as ``/ready`` serves it.
+    """The state of the backend as ``/ready`` serves it; the SDK adds each app's.
 
-    Ready once no component is ``warming`` (CONN-CRAFT-SUITE-API-APPS-R018.5):
-    a Degraded, Backoff or Unconfigured component never unseats the server, and
-    the detail names the backend's and every app's lifecycle state. No request
-    is made and no exception escapes: a bad or missing configuration reads
-    ``not_configured`` or ``invalid`` (R001.1).
+    The server is ready as soon as it serves: every tool is listed, and a call waits
+    for its app (CONN-CRAFT-SUITE-API-APPS-R018.5). No request is made and no
+    exception escapes: a bad or missing configuration reads ``not_configured`` or
+    ``invalid`` (R001.1).
     """
-    from . import app_warmup
     from .lifecycle import BACKEND, DEGRADED, backend_view, record_backend
 
-    warmup = app_warmup.WARMUP
-    apps = warmup.readiness_detail() if warmup is not None else {}
-    warm = warmup is None or warmup.settled
     if BACKEND.state != DEGRADED:
         # The backend probe: the configuration outcome as a lifecycle event.
         try:
@@ -41,7 +36,7 @@ async def _tier1_readiness() -> Readiness:
     }
     if BACKEND.code:
         detail["code"] = BACKEND.code
-    return Readiness(ready=warm, detail={**detail, **apps})
+    return Readiness(ready=True, detail=detail)
 
 
 connector = Connector(

@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the pdfcraft upstream of the craft-suite-api connector. Activate the namespace `pdfcraft` with registry_activate first; every tool below is namespaced pdfcraft_<tool>. Work through these tools in order: `pdfcraft_text_extract`, `pdfcraft_page_extract`, `pdfcraft_doc_export_text`. Steps: (1) Extract the text. (2) Pull out the requested pages. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the pdfcraft upstream of the craft-suite-api connector. Activate the namespace `pdfcraft` with registry_activate first; every tool below is namespaced pdfcraft_<tool>. Work through these tools in order: `pdfcraft_text_extract`, `pdfcraft_page_extract`, `pdfcraft_doc_export_text`. Steps: (1) Extract the text. (2) Pull out the requested pages. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace pdfcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -52,7 +52,10 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call pdfcraft_page_extract",
+        "call pdfcraft_doc_export_text"
+      ],
       "never": [
         "Call a tool outside the pdfcraft snapshot.",
         "Retry a refused call."

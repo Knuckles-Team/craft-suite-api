@@ -1,18 +1,15 @@
 """How each suite app lists and runs its registry commands (R017).
 
 One ``Dispatch`` per app names the app's own (unnamespaced) listing and run
-tools and the run tool's argument names. ``dispatch_tool_names`` renders the
-namespaced dispatch names the server hides from listings (R018): the command
-tools route through them, so a call by name still resolves.
+tools and the run tool's argument names; the command tools route through them.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-__all__ = ["COMMAND_TOOL_INFIX", "DISPATCH", "Dispatch", "dispatch_tool_names"]
+__all__ = ["COMMAND_TOOL_INFIX", "DISPATCH", "Dispatch"]
 
 COMMAND_TOOL_INFIX = "cmd"
 
@@ -80,13 +77,3 @@ DISPATCH: dict[str, Dispatch] = {
     "craft-anything": Dispatch("list_toolsets", generate=False),
     "mailcraft": Dispatch("list_commands", "execute", id_arg="command"),
 }
-
-
-def dispatch_tool_names(apps: Sequence[str]) -> list[str]:
-    """The namespaced dispatch tool names of ``apps``."""
-    return [
-        f"{app}_{name}"
-        for app in apps
-        if app in DISPATCH
-        for name in DISPATCH[app].dispatch_tools
-    ]

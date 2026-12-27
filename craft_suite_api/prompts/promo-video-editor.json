@@ -90,7 +90,28 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call effectcraft_cmd_comp_new",
+        "call effectcraft_cmd_comp_saveFrameAs",
+        "call effectcraft_cmd_file_exportLottie",
+        "call effectcraft_cmd_file_newProject",
+        "call effectcraft_cmd_layer_newSolid",
+        "call effectcraft_cmd_layer_newText",
+        "call effectcraft_cmd_renderQueue_add",
+        "call effectcraft_cmd_renderQueue_render",
+        "call filmcraft_cmd_file_exportMedia",
+        "call filmcraft_cmd_file_import",
+        "call filmcraft_cmd_file_newProject",
+        "call filmcraft_cmd_file_newSequenceFromClip",
+        "call filmcraft_cmd_graphics_newText",
+        "call filmcraft_cmd_timeline_trim",
+        "call soundcraft_cmd_clip_gain",
+        "call soundcraft_cmd_edit_fades_create",
+        "call effectcraft_add_keyframe",
+        "call soundcraft_bounce_mix",
+        "call soundcraft_import_audio",
+        "call soundcraft_new_session"
+      ],
       "never": [
         "Delete, overwrite or move an existing business asset.",
         "Send or publish anything outside the exchange sinks without approval."

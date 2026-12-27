@@ -4,8 +4,8 @@ The backend API is one tool per operation (CONN-CRAFT-SUITE-API-R007); a
 backend setting that cannot be used never stops the server: every backend
 tool answers the typed refusal ``BACKEND_CONFIG_INVALID`` instead
 (CONN-CRAFT-SUITE-API-APPS-R001). Every suite app's engine command is one tool
-(CONN-CRAFT-SUITE-API-APPS-R017). Each app's command tools warm independently
-(CONN-CRAFT-SUITE-API-APPS-R018).
+(CONN-CRAFT-SUITE-API-APPS-R017). All of them are listed from the first moment, also
+while an app starts or does not run (CONN-CRAFT-SUITE-API-APPS-R018).
 """
 
 import logging
@@ -13,9 +13,7 @@ import logging
 from scion_sdk.config import ConfigurationError, csv_values, setting
 
 from ..app_command_provider import AppCommandProvider
-from ..app_dispatch import dispatch_tool_names
-from ..app_session_tracker import SessionTracker
-from ..app_tool_transforms import ExchangeOutputPaths, HideDispatchTools
+from ..app_tool_transforms import ExchangeOutputPaths
 from ..auth import PLACEHOLDER_ORIGIN, backend_settings, build_client
 from ..backend import NAMESPACE, Gate, build_backend_server
 from ..dry_run import DryRunGuard
@@ -75,26 +73,14 @@ def register_suite_tools(mcp):
 def register_app_command_tools(mcp):
     """Serve each declared app's engine commands as ``<app>_cmd_<id>`` tools."""
     disabled = set(csv_values(setting("SCION_UPSTREAMS_DISABLED", "")))
-    apps = {
-        decl.name: (decl.command, *decl.args)
+    apps = [
+        decl.name
         for decl in UPSTREAMS
         if decl.enabled and decl.name not in disabled and decl.command
-    }
-    if not apps:
-        return
-    # Each app warms on its own; sessions hear tools/list_changed as each one
-    # lands (CONN-CRAFT-SUITE-API-APPS-R018).
-    tracker = SessionTracker(mcp)
-    mcp.add_middleware(tracker)
-    commands = AppCommandProvider(
-        apps,
-        tracker=tracker,
-        wait_s=setting("CRAFT_SUITE_WARMUP_WAIT_S", 20.0),
-        retry_s=setting("CRAFT_SUITE_REGISTRY_RETRY_S", 15.0),
-    )
+    ]
+    commands = AppCommandProvider(apps)
     # Before the SDK's approval check, which lets a dry run pass
     # (CONN-CRAFT-SUITE-API-APPS-R025).
     mcp.add_middleware(DryRunGuard(commands))
     mcp.add_provider(commands)
-    mcp.add_transform(HideDispatchTools(dispatch_tool_names(tuple(apps))))
     mcp.add_transform(ExchangeOutputPaths())

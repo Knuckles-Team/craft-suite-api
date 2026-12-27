@@ -16,6 +16,28 @@ from craft_suite_api.content_gen.errors import (
     ContentError,
 )
 from craft_suite_api.content_gen.sources import AppSource, ToolSnapshot
+from craft_suite_api.surface.app_effects import REVIEWS
+from craft_suite_api.surface.upstream import UPSTREAM_TOOLS
+
+#: The app tools that ask: marked by their app, or not documented as a read.
+DESTRUCTIVE = frozenset(
+    tool.name
+    for tool in UPSTREAM_TOOLS
+    if tool.destructive or REVIEWS[tool.name].effect == "destructive"
+)
+
+
+def _approvals(tools: list[str]) -> list[str]:
+    """The guardrail lines of the tools that need an approval, in served order."""
+    return [f"call {tool}" for tool in tools if tool in DESTRUCTIVE]
+
+
+def _approval_note(tools: list[str]) -> str:
+    """The sentence for a prompt that names such a tool."""
+    note = (
+        "\n\nEvery destructive tool needs an approval before it runs; ask for it first."
+    )
+    return note if _approvals(tools) else ""
 
 
 def _check_tools(app: str, tools, snapshot: ToolSnapshot) -> None:
@@ -56,6 +78,7 @@ def _prompt(
     directive += (
         "Report a refusal payload when a tool refuses; never retry past a refusal."
     )
+    directive += _approval_note(namespaced)
     return {
         "task": f"{app}-{functionality.name}".replace("_", "-"),
         "type": "prompt",
@@ -100,7 +123,7 @@ AGENT_TOOLS = 3
 
 def _agent(app: str, name: str, tools: list[str]) -> dict[str, object]:
     """The agent definition of the connector-surface standard for one prompt."""
-    tools = tools[:AGENT_TOOLS]
+    all_tools, tools = tools, tools[:AGENT_TOOLS]
     use_case = name.replace("_", " ")
     return {
         "kind": "operator",
@@ -108,7 +131,7 @@ def _agent(app: str, name: str, tools: list[str]) -> dict[str, object]:
         "skills": [app],
         "data": {"reads": ["app-documents"], "writes": ["app-documents"]},
         "guardrails": {
-            "approval_required": [],
+            "approval_required": _approvals(all_tools),
             "never": [
                 f"Call a tool outside the {app} snapshot.",
                 "Retry a refused call.",

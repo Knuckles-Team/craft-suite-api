@@ -72,6 +72,7 @@ An operator runs an app tool through the gateway. The output appears in the file
 - **FR-011**: Type every command tool's parameters the apps document. Rows: `CONN-CRAFT-SUITE-API-APPS-R019`.
 - **FR-012**: Run command tools through the artifact exchange and await their background jobs. Rows: `CONN-CRAFT-SUITE-API-APPS-R020`.
 - **FR-013**: Refuse a dry run that the called command does not document. Rows: `CONN-CRAFT-SUITE-API-APPS-R025`.
+- **FR-014**: State the effect of each app tool from the documentation of its app. Rows: `CONN-CRAFT-SUITE-API-APPS-R026`.
 - **FR-007**: Pass four phased acceptance gates. Rows: `CONN-CRAFT-SUITE-API-APPS-R009`, `CONN-CRAFT-SUITE-API-APPS-R010`, `CONN-CRAFT-SUITE-API-APPS-R011`, `CONN-CRAFT-SUITE-API-APPS-R012`.
 
 ## Success Criteria
@@ -138,4 +139,5 @@ In scope: the rows of [requirements.md](requirements.md). Out of scope: the regi
 | FR-011 | `CONN-CRAFT-SUITE-API-APPS-R019` | [plan.md](plan.md) | T-019 | [test-spec.md](test-spec.md) |
 | FR-012 | `CONN-CRAFT-SUITE-API-APPS-R020` | [plan.md](plan.md) | T-020 | [test-spec.md](test-spec.md) |
 | FR-013 | `CONN-CRAFT-SUITE-API-APPS-R025` | [plan.md](plan.md) | T029 | [test-spec.md](test-spec.md) |
+| FR-014 | `CONN-CRAFT-SUITE-API-APPS-R026` | [plan.md](plan.md) | T030 | [test-spec.md](test-spec.md) |
 | FR-007 | `CONN-CRAFT-SUITE-API-APPS-R009` to `CONN-CRAFT-SUITE-API-APPS-R012` | [plan.md](plan.md) | T-009 to T-012 | [test-spec.md](test-spec.md) |

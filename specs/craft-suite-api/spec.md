@@ -119,6 +119,35 @@ The classes of the projects and files that this connector serves roll up to core
 
 `immich-api` serves a library of photos that people took, `media-downloader` fetches existing media and `postiz-agent` publishes finished posts. None of them creates or edits a project of the applications of this suite, so those operations belong here.
 
+## Cross-connector use cases
+
+The classes of the projects and files that this connector serves roll up to core classes that the queries of the fleet read.
+
+### CQ-1 Which film projects do the fleet's creative work queries cover?
+
+- Join keys: the identity of the film project to the creative works that other connectors serve.
+- OWL: app:FilmProject rdfs:subClassOf core:CreativeWork.
+- SHACL: every film project resolves to its declared core:CreativeWork parent.
+- UQL: SELECT ?x WHERE { ?x a app:FilmProject }.
+
+### CQ-2 Which developed photos do the fleet's creative work queries cover?
+
+- Join keys: the identity of the developed photo to the creative works that other connectors serve.
+- OWL: app:DevelopedPhoto rdfs:subClassOf core:CreativeWork.
+- SHACL: every developed photo resolves to its declared core:CreativeWork parent.
+- UQL: SELECT ?x WHERE { ?x a app:DevelopedPhoto }.
+
+### CQ-3 Which form documents do the fleet's document queries cover?
+
+- Join keys: the identity of the form to the documents that other connectors serve.
+- OWL: app:PdfForm rdfs:subClassOf core:Document.
+- SHACL: every form resolves to its declared core:Document parent.
+- UQL: SELECT ?x WHERE { ?x a app:PdfForm }.
+
+## Overlap check
+
+`immich-api` serves a library of photos that people took, `media-downloader` fetches existing media and `postiz-agent` publishes finished posts. None of them creates or edits a project of the applications of this suite, so those operations belong here.
+
 ## Assumptions
 
 - The external system is reachable with operator-supplied credentials.

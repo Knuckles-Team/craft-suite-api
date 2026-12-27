@@ -19,7 +19,7 @@
     ]
   },
   "instructions": {
-    "core_directive": "Use only the designcraft upstream of the craft-suite-api connector. Activate the namespace `designcraft` with registry_activate first; every tool below is namespaced designcraft_<tool>. Work through these tools in order: `designcraft_open_document`, `designcraft_inspect_document`, `designcraft_get_story`, `designcraft_render_page`. Steps: (1) Open the document. (2) Read the page and frame tree. (3) Read the story text. (4) Render a page to verify. Report a refusal payload when a tool refuses; never retry past a refusal.",
+    "core_directive": "Use only the designcraft upstream of the craft-suite-api connector. Activate the namespace `designcraft` with registry_activate first; every tool below is namespaced designcraft_<tool>. Work through these tools in order: `designcraft_open_document`, `designcraft_inspect_document`, `designcraft_get_story`, `designcraft_render_page`. Steps: (1) Open the document. (2) Read the page and frame tree. (3) Read the story text. (4) Render a page to verify. Report a refusal payload when a tool refuses; never retry past a refusal.\n\nEvery destructive tool needs an approval before it runs; ask for it first.",
     "quality_checklist": [
       "the namespace designcraft was activated before the first tool call",
       "every tool named in this prompt exists in the app snapshot",
@@ -53,7 +53,9 @@
       ]
     },
     "guardrails": {
-      "approval_required": [],
+      "approval_required": [
+        "call designcraft_open_document"
+      ],
       "never": [
         "Call a tool outside the designcraft snapshot.",
         "Retry a refused call."

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -11,20 +10,16 @@ from fastmcp import Client, FastMCP
 from fastmcp.exceptions import ToolError
 from scion_sdk.connector import build_server
 
-from craft_suite_api.app_command_build import _refusal_tool, build_command_tools
+from craft_suite_api.app_catalog import app_catalog
+from craft_suite_api.app_command_build import build_command_tools
 from craft_suite_api.app_command_provider import AppCommandProvider
 from craft_suite_api.app_dispatch import DISPATCH
-from craft_suite_api.app_signature import documented_spellings
-from craft_suite_api.app_warmup import (
-    APP_REGISTRY_UNREADABLE,
-    APP_WARMING,
-    AppWarmup,
-)
+from craft_suite_api.app_dry_run_names import documented_spellings
 from craft_suite_api.dry_run import DryRunGuard
+from craft_suite_api.upstreams import APPS, NAMESPACES
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R025")
 
-SNAPSHOTS = Path(__file__).parent.parent / "content" / "snapshots"
 RUN_SCHEMA = {"type": "object", "properties": {"id": {"type": "string"}}}
 OPEN = {"type": "object", "additionalProperties": True}
 ENTRIES = [
@@ -39,20 +34,21 @@ ENTRIES = [
 ]
 
 
-class Loaded(AppCommandProvider):
-    """photocraft's commands, set by the test and never read from an app."""
-
-    def start(self) -> None:
-        return None
-
-
 class App:
     """A server with photocraft's commands and one lightcraft tool of its own."""
 
     def __init__(self) -> None:
         self.calls: list[dict[str, Any]] = []
         self.server = FastMCP("fixture")
-        self.commands = Loaded({"photocraft": ("photocraft-cli", "mcp")}, wait_s=0)
+        self.commands = AppCommandProvider(())
+        self.commands.serve(
+            build_command_tools(
+                "photocraft",
+                DISPATCH["photocraft"],
+                entries=ENTRIES,
+                run_schema=RUN_SCHEMA,
+            )
+        )
         self.server.add_middleware(DryRunGuard(self.commands))
         self.server.add_provider(self.commands)
 
@@ -61,15 +57,6 @@ class App:
             """Run a command. Params: {id, params?, dryRun?: bool}"""
             self.calls.append({"id": id, "params": params})
             return {"ok": True}
-
-        for tool in build_command_tools(
-            "photocraft",
-            DISPATCH["photocraft"],
-            entries=ENTRIES,
-            run_schema=RUN_SCHEMA,
-        ):
-            self.commands._tools[tool.name] = tool
-        self.commands.warmup.settle_ok("photocraft", len(ENTRIES))
 
     async def call(self, name: str, **arguments: Any) -> Any:
         async with Client(self.server) as client:
@@ -112,26 +99,6 @@ async def test_a_documented_dry_run_passes_in_the_documented_spelling() -> None:
 
 
 # spec: CONN-CRAFT-SUITE-API-APPS-R025
-async def test_a_loading_app_answers_a_dry_run_with_a_retryable_refusal() -> None:
-    app = App()
-    app.commands._tools.clear()
-    app.commands.warmup = AppWarmup(["photocraft"])
-    calls = (
-        ("photocraft_command_run", {"id": "file.relink", "params": {"dryRun": True}}),
-        ("photocraft_cmd_file_relink", {"folder": "a", "dryRun": True}),
-    )
-    async with Client(app.server) as client:
-        for code in (APP_WARMING, APP_REGISTRY_UNREADABLE):
-            for name, arguments in calls:
-                result = await client.call_tool(name, arguments, raise_on_error=False)
-                assert result.is_error
-                assert result.structured_content["code"] == code
-                assert result.structured_content["retryable"] is True
-            app.commands.warmup.settle_failed("photocraft", exhausted=False)
-    assert app.calls == []
-
-
-# spec: CONN-CRAFT-SUITE-API-APPS-R025
 @pytest.mark.parametrize(
     ("signature", "declared"),
     [
@@ -157,12 +124,6 @@ async def test_every_other_call_is_unchanged() -> None:
     app = App()
     await app.call("photocraft_cmd_file_save", path="a", note="a dry run", extra=1)
     assert app.calls[0]["params"] == {"path": "a", "note": "a dry run", "extra": 1}
-    warming = "photocraft_cmd_file_open"
-    app.commands._tools[warming] = _refusal_tool(
-        warming, "photocraft", APP_WARMING, retry_after_s=1.0
-    )
-    with pytest.raises(ToolError, match=APP_WARMING):
-        await app.call(warming, dryRun=True)
 
 
 # spec: CONN-CRAFT-SUITE-API-APPS-R025
@@ -170,14 +131,11 @@ async def test_the_apps_own_tools_are_judged_by_their_documentation() -> None:
     documented = set()
     app = App()
     sent: list[str] = []
-    for path in sorted(SNAPSHOTS.glob("*.tools.json")):
-        listing = json.loads(path.read_text(encoding="utf-8"))
-        for tool in listing["tools"]:
-            name = f"{listing['app']}_{tool['name']}"
-            signature = tool["description"].partition("Params:")[2]
-            if documented_spellings(tool["input_schema"], signature):
-                documented.add(name)
-            app.server.add_tool(_proxied(name, tool["description"], sent))
+    for name, tool in _own_tools():
+        signature = (tool.description or "").partition("Params:")[2]
+        if documented_spellings(tool.input_schema, signature):
+            documented.add(name)
+        app.server.add_tool(_proxied(name, tool.description, sent))
     assert documented == {
         "lightcraft_cmd_library_forgetLocal",
         "lightcraft_cmd_mask_importEffects",
@@ -199,6 +157,14 @@ async def test_the_apps_own_tools_are_judged_by_their_documentation() -> None:
             {"id": "preset.import", "params": {"dryRun": True}},
         )
     assert sent == ["lightcraft_cmd_preset_import", "lightcraft_command_run"]
+
+
+def _own_tools() -> list[tuple[str, Any]]:
+    return [
+        (f"{NAMESPACES.get(app, app)}_{tool.name}", tool)
+        for app in APPS
+        for tool in app_catalog(app).tools
+    ]
 
 
 def _text(key: str, value: Any) -> str:
