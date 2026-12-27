@@ -9,6 +9,10 @@ tuples the SDK surface loader reads.
 from craft_suite_api.surface.app_effects import EFFECTS as APP_EFFECTS
 from craft_suite_api.surface.apps import APP_CONTRACTS, APP_LINKS
 from craft_suite_api.surface.backend import BACKEND_CONTRACTS, BACKEND_LINKS
+from craft_suite_api.surface.backend.generations import (
+    GENERATION_WRITES,
+    GENERATIONS,
+)
 from craft_suite_api.surface.backend.identifiers import PLAIN_FIELDS, PLAIN_TYPES
 from craft_suite_api.surface.commands import CONTRACTS as COMMAND_CONTRACTS
 from craft_suite_api.surface.commands import LINKS as COMMAND_LINKS
@@ -16,12 +20,16 @@ from craft_suite_api.surface.content import LOCATIONS, ROLES
 from craft_suite_api.surface.upstream import UPSTREAM_TOOLS
 
 __all__ = [
+    "CONSEQUENCES",
     "CONTRACTS",
+    "EFFECTS",
     "LINKS",
     "LOCATIONS",
     "PLAIN_FIELDS",
     "PLAIN_TYPES",
+    "PLAIN_WRITES",
     "ROLES",
+    "SENSITIVE",
     "UPSTREAM_TOOLS",
 ]
 
@@ -30,7 +38,6 @@ LINKS = BACKEND_LINKS + APP_LINKS + COMMAND_LINKS
 
 EFFECTS = {
     "craft_suite_add_media_file_tags_handler": "destructive",
-    "craft_suite_beeble_switchx_edit_video_gen_handler": "destructive",
     "craft_suite_bulk_add_folder_media_files_handler": "destructive",
     "craft_suite_bulk_add_subfolders_handler": "destructive",
     "craft_suite_bulk_add_tags_handler": "destructive",
@@ -39,9 +46,6 @@ EFFECTS = {
     "craft_suite_bulk_remove_folder_media_files_handler": "destructive",
     "craft_suite_bulk_remove_subfolders_handler": "destructive",
     "craft_suite_bulk_set_tags_handler": "destructive",
-    "craft_suite_bytedance_seedream_5_lite_multi_function_imag_7c3fad": "destructive",
-    "craft_suite_bytedance_seedream_v4_multi_function_image_ge_71c88b": "destructive",
-    "craft_suite_bytedance_seedream_v4p5_multi_function_image_50f852": "destructive",
     "craft_suite_change_media_file_animation_type_handler": "destructive",
     "craft_suite_change_media_file_engine_category_handler": "destructive",
     "craft_suite_change_media_file_visibility_handler": "destructive",
@@ -78,36 +82,7 @@ EFFECTS = {
     "craft_suite_enqueue_video_style_transfer_workflow_handler": "destructive",
     "craft_suite_estimate_image_cost_handler": "destructive",
     "craft_suite_estimate_video_cost_handler": "destructive",
-    "craft_suite_flux_2_lora_edit_image_angle_handler": "destructive",
-    "craft_suite_flux_dev_juggernaut_inpaint_image_handler": "destructive",
-    "craft_suite_flux_pro_1_inpaint_image_handler": "destructive",
-    "craft_suite_flux_pro_kontext_max_edit_image_handler": "destructive",
-    "craft_suite_gemini_25_flash_edit_image_handler": "destructive",
-    "craft_suite_generate_flux_1_dev_text_to_image_handler": "destructive",
-    "craft_suite_generate_flux_1_schnell_text_to_image_handler": "destructive",
-    "craft_suite_generate_flux_pro_11_text_to_image_handler": "destructive",
-    "craft_suite_generate_flux_pro_11_ultra_text_to_image_handler": "destructive",
-    "craft_suite_generate_gpt_image_1_text_to_image_handler": "destructive",
-    "craft_suite_generate_hunyuan3d_v3_multi_function_object_handler": "destructive",
-    "craft_suite_generate_hunyuan_2_0_image_to_3d_handler": "destructive",
-    "craft_suite_generate_hunyuan_2_1_image_to_3d_handler": "destructive",
-    "craft_suite_generate_kling_1_6_pro_video_handler": "destructive",
-    "craft_suite_generate_kling_2_1_master_video_handler": "destructive",
-    "craft_suite_generate_kling_2_1_pro_video_handler": "destructive",
-    "craft_suite_generate_seedance_1_0_lite_image_to_video_handler": "destructive",
-    "craft_suite_generate_seedance_1_0_pro_image_to_video_handler": "destructive",
-    "craft_suite_generate_veo_2_image_to_video_handler": "destructive",
-    "craft_suite_generate_veo_3_fast_image_to_video_handler": "destructive",
-    "craft_suite_generate_veo_3_image_to_video_handler": "destructive",
-    "craft_suite_generate_worldlabs_marble_0p1_mini_splat_handler": "destructive",
-    "craft_suite_generate_worldlabs_marble_0p1_plus_splat_handler": "destructive",
     "craft_suite_google_sso_handler": "destructive",
-    "craft_suite_gpt_image_1_edit_image_handler": "destructive",
-    "craft_suite_gpt_image_1p5_multi_function_image_gen_handler": "destructive",
-    "craft_suite_kling_2p5_turbo_pro_multi_function_video_gen_handler": "destructive",
-    "craft_suite_kling_2p6_pro_multi_function_video_gen_handler": "destructive",
-    "craft_suite_kling_3p0_pro_multi_function_video_gen_handler": "destructive",
-    "craft_suite_kling_3p0_standard_multi_function_video_gen_handler": "destructive",
     "craft_suite_log_app_active_user_handler": "destructive",
     "craft_suite_log_app_active_user_json_handler": "destructive",
     "craft_suite_log_browser_session_handler": "destructive",
@@ -127,27 +102,15 @@ EFFECTS = {
     "craft_suite_moderator_user_lookup_by_stripe_customer_id_handler": "destructive",
     "craft_suite_moderator_user_lookup_handler": "destructive",
     "craft_suite_moderator_user_session_impersonation_request_handler": "destructive",
-    "craft_suite_nano_banana_2_multi_function_image_gen_handler": "destructive",
-    "craft_suite_nano_banana_multi_function_image_gen_handler": "destructive",
-    "craft_suite_nano_banana_pro_multi_function_image_gen_handler": "destructive",
     "craft_suite_obtain_minimax_job_handler": "destructive",
-    "craft_suite_omni_api_image_generate_handler": "destructive",
-    "craft_suite_omni_api_video_generate_handler": "destructive",
     "craft_suite_omni_gen_audio_cost_handler": "destructive",
-    "craft_suite_omni_gen_audio_generate_handler": "destructive",
     "craft_suite_omni_gen_image_cost_handler": "destructive",
-    "craft_suite_omni_gen_image_generate_handler": "destructive",
     "craft_suite_omni_gen_mesh_cost_handler": "destructive",
-    "craft_suite_omni_gen_mesh_generate_handler": "destructive",
     "craft_suite_omni_gen_splat_cost_handler": "destructive",
-    "craft_suite_omni_gen_splat_generate_handler": "destructive",
     "craft_suite_omni_gen_video_cost_handler": "destructive",
-    "craft_suite_omni_gen_video_generate_handler": "destructive",
     "craft_suite_omni_upload_audio_media_file_handler": "destructive",
     "craft_suite_omni_upload_image_media_file_handler": "destructive",
     "craft_suite_omni_upload_video_media_file_handler": "destructive",
-    "craft_suite_qwen_edit_2511_edit_image_angle_handler": "destructive",
-    "craft_suite_qwen_edit_image_handler": "destructive",
     "craft_suite_redeem_beta_key_handler": "destructive",
     "craft_suite_refresh_mcp_session_handler": "destructive",
     "craft_suite_remove_image_background_handler": "destructive",
@@ -156,15 +119,10 @@ EFFECTS = {
     "craft_suite_rename_tag_handler": "destructive",
     "craft_suite_revoke_mcp_session_handler": "destructive",
     "craft_suite_search_model_weights_http_post_handler": "destructive",
-    "craft_suite_seedance_1p5_pro_multi_function_video_gen_handler": "destructive",
-    "craft_suite_seedance_2p0_multi_function_video_gen_handler": "destructive",
-    "craft_suite_seededit_3_edit_image_handler": "destructive",
     "craft_suite_set_media_file_cover_image_handler": "destructive",
     "craft_suite_set_media_file_tags_handler": "destructive",
     "craft_suite_set_model_weight_cover_image_handler": "destructive",
     "craft_suite_set_user_rating_handler": "destructive",
-    "craft_suite_sora_2_multi_function_video_gen_handler": "destructive",
-    "craft_suite_sora_2_pro_multi_function_video_gen_handler": "destructive",
     "craft_suite_star_folder_handler": "destructive",
     "craft_suite_update_api_key_handler": "destructive",
     "craft_suite_update_gpt_image_job_status_handler": "destructive",
@@ -190,8 +148,6 @@ EFFECTS = {
     "craft_suite_upload_updated_scene_3d_project_handler": "destructive",
     "craft_suite_upload_updated_video_timeline_project_handler": "destructive",
     "craft_suite_upload_video_media_file_handler": "destructive",
-    "craft_suite_veo_3p1_fast_multi_function_video_gen_handler": "destructive",
-    "craft_suite_veo_3p1_multi_function_video_gen_handler": "destructive",
     "craft_suite_video_info_notes_handler": "destructive",
     "craft_suite_video_info_read_info_handler": "destructive",
     "craft_suite_video_info_upload_handler": "destructive",
@@ -219,3 +175,20 @@ EFFECTS = {
 
 # The tools of the apps, from the documentation of each app.
 EFFECTS.update(APP_EFFECTS)
+
+EFFECTS.update(dict.fromkeys(GENERATIONS, "write"))
+PLAIN_WRITES = GENERATION_WRITES
+
+CONSEQUENCES = dict.fromkeys(GENERATIONS, ()) | {
+    "craft_suite_moderator_add_banked_balance_to_wallet_handler": ("money",),
+    "craft_suite_moderator_create_wallet_for_user_handler": ("money",),
+    "craft_suite_stripe_create_checkout_session_json_handler": ("money",),
+}
+
+# What other programs wrote into a log can hold a secret that no filter finds.
+SENSITIVE = {
+    "craft_suite_moderation_list_all_debug_logs_handler": ("logs",),
+    "craft_suite_moderation_list_debug_logs_for_token_handler": ("logs",),
+    "craft_suite_moderation_list_debug_logs_for_user_handler": ("logs",),
+    "craft_suite_moderator_list_staff_audit_logs_handler": ("logs",),
+}

@@ -154,3 +154,11 @@ def test_an_answer_without_the_field_stays_as_it_is() -> None:
     answer = {"maybe_moderator_fields": None, "username": "someone"}
     assert withhold_from_answer("get_profile_handler", answer) == answer
     assert withhold_from_answer("list_tags_handler", answer) is answer
+
+
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-R016")
+def test_a_type_with_two_forms_shows_its_key(connector) -> None:
+    places = plain_table_of(connector(_answers)).of(
+        f"{NAMESPACE}_list_media_files_handler"
+    )
+    assert places.at("results[].origin.maybe_model.token").is_plain

@@ -23,7 +23,12 @@ import json
 from importlib import resources
 from typing import Any
 
-from .backend_corrections import name_address_parameters, withhold_from_description
+from .backend_corrections import (
+    describe_for_a_caller,
+    name_address_parameters,
+    shut_forms,
+    withhold_from_description,
+)
 from .backend_schema_refs import references, schema_closure, strip_enums
 from .backend_write_class import write_class
 
@@ -134,6 +139,7 @@ def _repair_operation(
             _drop_request_parameter(operation)
         else:
             _repair_upload(operation, schemas)
+    describe_for_a_caller(operation)
     name_address_parameters(operation, schemas, path)
     withhold_from_description(operation, schemas)
     _repair_parameters(operation)
@@ -155,6 +161,7 @@ def normalize(document: dict) -> dict:
         }
     components.setdefault("securitySchemes", {})["signed_session"] = SESSION_SCHEME
     document["security"] = [{}, {"signed_session": []}]
+    shut_forms(schemas)
     for path, item in document["paths"].items():
         for method in METHODS:
             operation = item.get(method)

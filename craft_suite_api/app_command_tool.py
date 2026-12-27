@@ -19,7 +19,9 @@ import logging
 import time
 from typing import Any
 
+from fastmcp.exceptions import ToolError
 from fastmcp.tools import Tool, ToolResult
+from scion_sdk.tool_labels import CALLER_ANSWERS
 
 from .app_output_paths import ROOT_RELATIVE_APPS, output_path_args, root_relative
 
@@ -94,6 +96,15 @@ def _find_job(listing: Any, job: Any) -> dict[str, Any] | None:
     )
 
 
+def _require_no_answer(arguments: dict[str, Any]) -> None:
+    """Refuse an argument by which the caller confirms the call itself."""
+    if answers := sorted(CALLER_ANSWERS & set(arguments)):
+        raise ToolError(
+            f"SELF_CONFIRMED: {', '.join(answers)}: no argument confirms a call for "
+            "a person, and nothing was sent; the app asks the person itself"
+        )
+
+
 class CommandTool(Tool):
     """One registry command; a call runs the app's dispatch tool with it."""
 
@@ -153,6 +164,7 @@ class CommandTool(Tool):
         from fastmcp.server.dependencies import get_context
 
         args = dict(arguments or {})
+        _require_no_answer(args)
         context: dict[str, Any] = {
             key: args.pop(key) for key in self.context_args if key in args
         }
@@ -160,7 +172,6 @@ class CommandTool(Tool):
         runtime = _exchange_runtime()
         if runtime is None:
             return await self._forward(ctx, context, args)
-        from fastmcp.exceptions import ToolError
         from scion_sdk.exchange.inputs import ExchangeInputError
         from scion_sdk.exchange.run import ExchangeCall, exchange_call
         from scion_sdk.exchange.staging import ExchangeRunError

@@ -7,11 +7,15 @@ from pathlib import Path
 
 import pytest
 from fastmcp import Client, FastMCP
+from fastmcp.exceptions import ToolError
 from scion_sdk.mcp.declared_effects import DeclareToolEffects
+from scion_sdk.tool_labels import CALLER_ANSWERS
 
+from craft_suite_api.app_command_build import catalog_command_tools
 from craft_suite_api.connector_contracts import EFFECTS, UPSTREAM_TOOLS
 from craft_suite_api.surface.app_effects import REVIEWS, SOURCES
 from craft_suite_api.surface.app_reviews.review import AppReview
+from craft_suite_api.upstreams import APPS
 
 pytestmark = pytest.mark.spec("CONN-CRAFT-SUITE-API-APPS-R026")
 
@@ -61,3 +65,16 @@ def test_what_leaves_the_app_or_runs_any_command_asks() -> None:
     for name, review in REVIEWS.items():
         if review.reaches in {"any command", "files", "write root"}:
             assert review.effect == "destructive", name
+
+
+@pytest.mark.spec("CONN-CRAFT-SUITE-API-R006")
+async def test_no_command_tool_lets_the_caller_confirm() -> None:
+    tools = {
+        name: tool for app in APPS for name, tool in catalog_command_tools(app).items()
+    }
+    assert "anicraft_cmd_file_save" in tools
+    for name, tool in tools.items():
+        assert not CALLER_ANSWERS & set(tool.parameters["properties"]), name
+        assert not CALLER_ANSWERS & set(tool.parameters.get("required", ())), name
+    with pytest.raises(ToolError, match="SELF_CONFIRMED: confirm"):
+        await tools["anicraft_cmd_file_save"].run({"confirm": True})

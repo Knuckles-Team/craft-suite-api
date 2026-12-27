@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 36 backend tools could not be called, `craft_suite_get_media_file_handler` and `craft_suite_get_inference_job_status_handler` among them, because the published description names the parameters of their addresses wrongly. The connector corrects the description when it is read (CONN-CRAFT-SUITE-API-R014).
 
 ### Changed
-- **Action needed:** a write tool has no `confirm` argument any more. A write needs the approval of a person, and no argument of the call gives it (CONN-CRAFT-SUITE-API-R006).
+- **Action needed:** a write tool and the command tool of an app have no `confirm` argument any more. A write needs the approval of a person, and no argument of the call gives it (CONN-CRAFT-SUITE-API-R006).
+- A generation runs without a question while `CRAFT_SUITE_API_ALLOW_WRITES` is on; keep the switch off when your account pays credits for it. What buys credits always asks, and the tools that show logs are marked (CONN-CRAFT-SUITE-API-R017).
 - An answer shows the key of a user, a wallet, a folder, a media file, a job and its result, so it can be given to the next tool. Credentials and fields that the backend does not describe stay masked (CONN-CRAFT-SUITE-API-R016).
 - The answers of the user profile, the user feature flags and the moderation of one job leave out the fields that no other tool needs (CONN-CRAFT-SUITE-API-R015).
 - An app tool refuses a dry run (`dry_run`, `dryRun` or a similar key) that its command does not document (`DRY_RUN_UNDOCUMENTED`). A documented dry run and every other call are unchanged (CONN-CRAFT-SUITE-API-APPS-R025).

@@ -1,4 +1,4 @@
-"""What the connector corrects in the published backend description (R014, R015).
+"""What the connector corrects in the published backend description (R014 to R017).
 
 This is the one place for a fault of the publisher. The shipped document stays byte for
 byte as published, and :func:`craft_suite_api.backend_spec.normalize` applies these rules
@@ -19,7 +19,9 @@ from typing import Any
 
 __all__ = [
     "WITHHELD",
+    "describe_for_a_caller",
     "name_address_parameters",
+    "shut_forms",
     "withhold_from_answer",
     "withhold_from_description",
 ]
@@ -35,7 +37,30 @@ WITHHELD: dict[str, tuple[str, ...]] = {
     "moderator_list_user_feature_flags_handler": ("user_token",),
 }
 
+#: Operations whose description tells how the backend is written, not what a caller gets.
+#: Their summary says it.
+_ABOUT_THE_CODE = frozenset(
+    {"omni_api_video_generate_handler", "omni_gen_video_generate_handler"}
+)
+
+#: Types with forms that the backend never mixes, and that the document leaves open: an
+#: answer of the longer form then fits the shorter one too.
+_SHUT_FORMS = ("MediaFileModelDetails",)
+
 _PLACE = re.compile(r"\{(\w+)\}")
+
+
+def shut_forms(schemas: dict) -> None:
+    """Say of each form of these types that it holds only the fields that it names."""
+    for name in _SHUT_FORMS:
+        for form in schemas.get(name, {}).get("oneOf", ()):
+            form.setdefault("additionalProperties", False)
+
+
+def describe_for_a_caller(operation: dict) -> None:
+    """Take out a description that is a note to the programmer of the backend."""
+    if operation.get("operationId") in _ABOUT_THE_CODE:
+        operation.pop("description", None)
 
 
 def name_address_parameters(operation: dict, schemas: dict, address: str) -> None:

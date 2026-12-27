@@ -36,6 +36,7 @@ from .backend_catalog import (
 from .backend_corrections import WITHHELD, withhold_from_answer
 from .backend_schema_refs import strip_enums
 from .error_authority import BACKEND_NOT_CONFIGURED
+from .surface.backend.generations import GENERATION_WRITES
 
 __all__ = [
     "WRITES_DISABLED",
@@ -102,6 +103,16 @@ def _refusal(operation: str, reason: str, klass: str) -> ToolResult:
         "write_class": klass,
     }
     return ToolResult(structured_content=payload)
+
+
+async def _refused_write(ctx: Any, name: str, arguments: dict[str, Any]) -> Any:
+    """What to answer instead of the write; nothing when it may be sent.
+
+    The gate of the SDK has weighed the call before; a generation waits for nobody.
+    """
+    if name in GENERATION_WRITES:
+        return None
+    return await guard_destructive(ctx, name, arguments)
 
 
 def _withheld(operation: str, result: Any) -> Any:
@@ -173,7 +184,7 @@ class BackendGovernance(Middleware):
                 extra={"tool": name, "write_class": klass, "reason": WRITES_DISABLED},
             )
             return _refusal(name, WRITES_DISABLED, klass)
-        refused = await guard_destructive(ctx, name, arguments)
+        refused = await _refused_write(ctx, name, arguments)
         if isinstance(refused, InputRequiredResult):
             return InputRequiredToolResult(refused)
         if refused is not None:

@@ -12,6 +12,7 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
+from scion_sdk.tool_labels import CALLER_ANSWERS
 from scion_sdk.upstream_wire import UPSTREAM_META_KEY, UPSTREAM_META_NAMESPACE_KEY
 
 from .app_catalog import app_catalog
@@ -107,6 +108,18 @@ def _schema(entry: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _without_answers(schema: dict[str, Any]) -> dict[str, Any]:
+    """``schema`` without an argument that confirms the call.
+
+    The caller can be an agent, so no argument of it answers for a person.
+    """
+    for name in CALLER_ANSWERS & set(schema["properties"]):
+        schema["properties"].pop(name)
+        if name in schema.get("required", ()):
+            schema["required"].remove(name)
+    return schema
+
+
 def build_command_tools(
     app: str,
     dispatch: Dispatch,
@@ -124,7 +137,7 @@ def build_command_tools(
     taken: set[str] = set()
     tools: list[CommandTool] = []
     for entry in entries:
-        schema = _schema(entry, context)
+        schema = _without_answers(_schema(entry, context))
         own = set(schema["properties"]) - set(context)
         tools.append(
             CommandTool(

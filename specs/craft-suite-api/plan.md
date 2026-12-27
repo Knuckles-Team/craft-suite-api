@@ -128,6 +128,7 @@ The repository pre-commit hooks apply: `spec-standard`, `spec-status`, `ruff-for
 10. `CONN-CRAFT-SUITE-API-R014`: `normalize` calls `name_address_parameters` for each operation of the pinned description.
 11. `CONN-CRAFT-SUITE-API-R015`: `normalize` calls `withhold_from_description`, and `on_call_tool` calls `withhold_from_answer`.
 12. `CONN-CRAFT-SUITE-API-R016`: the SDK `build_server` reads `PLAIN_TYPES` and `PLAIN_FIELDS` of `connector_contracts` for its mask.
+13. `CONN-CRAFT-SUITE-API-R017`: the SDK reads `PLAIN_WRITES`, `CONSEQUENCES` and `SENSITIVE` of `connector_contracts` for its gate, and `_write` reads `GENERATION_WRITES`.
 
 ## Cross-repo seams
 

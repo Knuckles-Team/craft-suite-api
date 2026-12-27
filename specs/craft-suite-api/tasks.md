@@ -20,3 +20,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T014 [US1] CONN-CRAFT-SUITE-API-R014 Correct the address parameters of the published description, and prove the request of every operation.
 - [ ] T015 [US1] CONN-CRAFT-SUITE-API-R015 Leave the untyped fields out that no other tool needs.
 - [ ] T016 [US1] CONN-CRAFT-SUITE-API-R016 State the types and places of the keys of records.
+- [ ] T017 [US1] CONN-CRAFT-SUITE-API-R017 State the generations as writes that run, and mark money and logs.

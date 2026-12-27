@@ -74,6 +74,7 @@ The connector must expose every backend API operation as one typed tool through 
 - **FR-014**: Every described operation can build its request. Rows: `CONN-CRAFT-SUITE-API-R014`.
 - **FR-015**: An answer leaves out a field that could be a secret and that no tool needs. Rows: `CONN-CRAFT-SUITE-API-R015`.
 - **FR-016**: The key of a record reaches the next tool. Rows: `CONN-CRAFT-SUITE-API-R016`.
+- **FR-017**: A generation runs without a question, and to buy credits always asks. Rows: `CONN-CRAFT-SUITE-API-R017`.
 
 ## Success Criteria
 
@@ -89,6 +90,7 @@ The connector must expose every backend API operation as one typed tool through 
 - **SC-014**: `tests/test_backend_requests.py::test_an_operation_sends_every_argument` must send every argument of every operation. Rows: `CONN-CRAFT-SUITE-API-R014`.
 - **SC-015**: `tests/test_backend_identifiers.py::test_a_withheld_field_is_in_no_answer` must find the field in neither form of the answer. Rows: `CONN-CRAFT-SUITE-API-R015`.
 - **SC-016**: `tests/test_backend_identifiers.py::test_an_answer_gives_the_argument_of_the_next_tool` must call the next tool with the key from the answer. Rows: `CONN-CRAFT-SUITE-API-R016`.
+- **SC-017**: `tests/test_backend_generations.py::test_only_the_named_generations_are_writes_that_run` must find exactly the named generations among the writes that run. Rows: `CONN-CRAFT-SUITE-API-R017`.
 
 ## Cross-connector use cases
 
