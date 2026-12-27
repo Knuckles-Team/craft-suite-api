@@ -48,6 +48,8 @@ INVALID_UPLOAD = "INVALID_UPLOAD"
 
 REFUSAL_SCHEMA = {
     "type": "object",
+    # A closed form: it can hold no field of the answer that stands beside it.
+    "additionalProperties": False,
     "properties": {
         "cancelled": {"const": True},
         "operation": {"type": "string"},
