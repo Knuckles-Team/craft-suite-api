@@ -33,6 +33,7 @@ from .backend_catalog import (
     operation_id,
     tool_names,
 )
+from .backend_corrections import WITHHELD, withhold_from_answer
 from .backend_schema_refs import strip_enums
 from .error_authority import BACKEND_NOT_CONFIGURED
 
@@ -101,6 +102,14 @@ def _refusal(operation: str, reason: str, klass: str) -> ToolResult:
     return ToolResult(structured_content=payload)
 
 
+def _withheld(operation: str, result: Any) -> Any:
+    """The answer without the fields that the connector keeps back."""
+    if operation not in WITHHELD or not isinstance(result.structured_content, dict):
+        return result
+    kept = withhold_from_answer(operation, result.structured_content)
+    return ToolResult(structured_content=kept, meta=result.meta)
+
+
 def _decode_files(operation: str, arguments: dict[str, Any]) -> dict[str, Any]:
     """Turn base64 file parts of an upload into binary multipart parts."""
     decoded = dict(arguments)
@@ -150,7 +159,7 @@ class BackendGovernance(Middleware):
         if not self.configured:
             return _refusal(name, BACKEND_NOT_CONFIGURED, klass)
         if klass == "read":
-            return await call_next(context)
+            return _withheld(operation, await call_next(context))
         return await self._write(context, call_next, operation, klass, arguments)
 
     async def _write(self, context, call_next, operation, klass, arguments):

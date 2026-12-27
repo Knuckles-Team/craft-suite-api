@@ -18,3 +18,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T012 [US1] CONN-CRAFT-SUITE-API-R012 Serve the scion-sdk 0.18 line: move the pin, relock, and bind the test.
 - [ ] T013 [US1] CONN-CRAFT-SUITE-API-R013 Drafting frame anchors export as typed records: the shaping layer over the drawing reads and the bound tests.
 - [ ] T014 [US1] CONN-CRAFT-SUITE-API-R014 Correct the address parameters of the published description, and prove the request of every operation.
+- [ ] T015 [US1] CONN-CRAFT-SUITE-API-R015 Leave the untyped fields out that no other tool needs.
+- [ ] T016 [US1] CONN-CRAFT-SUITE-API-R016 State the types and places of the keys of records.

@@ -23,7 +23,7 @@ import json
 from importlib import resources
 from typing import Any
 
-from .backend_corrections import name_address_parameters
+from .backend_corrections import name_address_parameters, withhold_from_description
 from .backend_schema_refs import references, schema_closure, strip_enums
 from .backend_write_class import write_class
 
@@ -135,6 +135,7 @@ def _repair_operation(
         else:
             _repair_upload(operation, schemas)
     name_address_parameters(operation, schemas, path)
+    withhold_from_description(operation, schemas)
     _repair_parameters(operation)
     operation[CLASS_KEY] = write_class(method, path)
 

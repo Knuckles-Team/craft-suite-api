@@ -72,6 +72,8 @@ The connector must expose every backend API operation as one typed tool through 
 - **FR-008**: Governed writes with typed refusals and audit. Rows: `CONN-CRAFT-SUITE-API-R008`.
 - **FR-009**: Hot-path proof. Rows: `CONN-CRAFT-SUITE-API-R009`.
 - **FR-014**: Every described operation can build its request. Rows: `CONN-CRAFT-SUITE-API-R014`.
+- **FR-015**: An answer leaves out a field that could be a secret and that no tool needs. Rows: `CONN-CRAFT-SUITE-API-R015`.
+- **FR-016**: The key of a record reaches the next tool. Rows: `CONN-CRAFT-SUITE-API-R016`.
 
 ## Success Criteria
 
@@ -85,6 +87,8 @@ The connector must expose every backend API operation as one typed tool through 
 - **SC-008**: `tests/test_backend_tools.py::test_writes_disabled_refuse_typed_and_audit` and `::test_a_write_is_sent_only_after_an_approval` must show typed refusals, audit records and no request before the approval. Rows: `CONN-CRAFT-SUITE-API-R008`.
 - **SC-009**: `tests/test_backend_tools.py::test_hot_path_read_reaches_the_exact_route_with_the_session` must finish one read in under one second. Rows: `CONN-CRAFT-SUITE-API-R009`.
 - **SC-014**: `tests/test_backend_requests.py::test_an_operation_sends_every_argument` must send every argument of every operation. Rows: `CONN-CRAFT-SUITE-API-R014`.
+- **SC-015**: `tests/test_backend_identifiers.py::test_a_withheld_field_is_in_no_answer` must find the field in neither form of the answer. Rows: `CONN-CRAFT-SUITE-API-R015`.
+- **SC-016**: `tests/test_backend_identifiers.py::test_an_answer_gives_the_argument_of_the_next_tool` must call the next tool with the key from the answer. Rows: `CONN-CRAFT-SUITE-API-R016`.
 
 ## Cross-connector use cases
 

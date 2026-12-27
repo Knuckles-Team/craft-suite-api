@@ -13,6 +13,7 @@ from craft_suite_api.surface.apps import (
     APP_LINKS,
 )
 from craft_suite_api.surface.backend import BACKEND_CONTRACTS, BACKEND_LINKS
+from craft_suite_api.surface.backend.identifiers import PLAIN_FIELDS, PLAIN_TYPES
 from craft_suite_api.surface.commands import CONTRACTS as COMMAND_CONTRACTS
 from craft_suite_api.surface.commands import LINKS as COMMAND_LINKS
 from craft_suite_api.surface.content import LOCATIONS, ROLES
@@ -22,6 +23,8 @@ __all__ = [
     "CONTRACTS",
     "LINKS",
     "LOCATIONS",
+    "PLAIN_FIELDS",
+    "PLAIN_TYPES",
     "ROLES",
     "UPSTREAM_TOOLS",
 ]
