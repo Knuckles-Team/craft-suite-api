@@ -10,6 +10,7 @@ committed. Every change is a deterministic repair, never a new operation:
 * a parameter without a schema becomes a string;
 * a multipart upload documented as a bogus ``request`` path parameter gets
   its real form body, with the file part carried as base64 text;
+* the faults of the publisher are corrected in :mod:`craft_suite_api.backend_corrections`;
 * the session credential scheme the backend reads is declared;
 * each operation is classified ``read`` or one write class for governance.
 """
@@ -22,6 +23,7 @@ import json
 from importlib import resources
 from typing import Any
 
+from .backend_corrections import name_address_parameters
 from .backend_schema_refs import references, schema_closure, strip_enums
 from .backend_write_class import write_class
 
@@ -132,6 +134,7 @@ def _repair_operation(
             _drop_request_parameter(operation)
         else:
             _repair_upload(operation, schemas)
+    name_address_parameters(operation, schemas, path)
     _repair_parameters(operation)
     operation[CLASS_KEY] = write_class(method, path)
 

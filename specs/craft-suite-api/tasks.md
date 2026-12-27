@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T011 [US1] CONN-CRAFT-SUITE-API-R011 Split the backend server assembly and the document repairs into focused modules; the served tools, refusals and audit stay unchanged and `lifecycle.transition` takes its failure count keyword-only.
 - [x] T012 [US1] CONN-CRAFT-SUITE-API-R012 Serve the scion-sdk 0.18 line: move the pin, relock, and bind the test.
 - [ ] T013 [US1] CONN-CRAFT-SUITE-API-R013 Drafting frame anchors export as typed records: the shaping layer over the drawing reads and the bound tests.
+- [ ] T014 [US1] CONN-CRAFT-SUITE-API-R014 Correct the address parameters of the published description, and prove the request of every operation.

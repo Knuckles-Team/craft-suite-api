@@ -71,6 +71,7 @@ The connector must expose every backend API operation as one typed tool through 
 - **FR-007**: Every backend operation as one typed tool. Rows: `CONN-CRAFT-SUITE-API-R007`.
 - **FR-008**: Governed writes with typed refusals and audit. Rows: `CONN-CRAFT-SUITE-API-R008`.
 - **FR-009**: Hot-path proof. Rows: `CONN-CRAFT-SUITE-API-R009`.
+- **FR-014**: Every described operation can build its request. Rows: `CONN-CRAFT-SUITE-API-R014`.
 
 ## Success Criteria
 
@@ -83,6 +84,7 @@ The connector must expose every backend API operation as one typed tool through 
 - **SC-007**: `tests/test_backend_tools.py::test_every_operation_is_one_typed_tool` must list at least 268 typed tools, one per operation. Rows: `CONN-CRAFT-SUITE-API-R007`.
 - **SC-008**: `tests/test_backend_tools.py::test_writes_disabled_refuse_typed_and_audit` and `::test_unconfirmed_write_is_refused_then_confirm_sends` must show typed refusals, audit records and no request before confirmation. Rows: `CONN-CRAFT-SUITE-API-R008`.
 - **SC-009**: `tests/test_backend_tools.py::test_hot_path_read_reaches_the_exact_route_with_the_session` must finish one read in under one second. Rows: `CONN-CRAFT-SUITE-API-R009`.
+- **SC-014**: `tests/test_backend_requests.py::test_an_operation_sends_every_argument` must send every argument of every operation. Rows: `CONN-CRAFT-SUITE-API-R014`.
 
 ## Cross-connector use cases
 

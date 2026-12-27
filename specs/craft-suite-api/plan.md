@@ -44,9 +44,18 @@ See [research.md](research.md): the operation counts, the licences, the absence 
 
 ## Phase 1: Design
 
+- **Owner:** This connector owns the backend tools and the corrections of their description; the SDK owns the approval and the mask.
+- **Cohesion:** Every correction of a published fault lives in `craft_suite_api/backend_corrections.py`; the decision about a call stays apart in `craft_suite_api/backend_governance.py`.
+- **Dependency direction:** `backend_spec.py` imports the corrections, and the corrections import nothing of the package.
+- **Interface depth:** none: each correction is one plain function that `normalize` calls.
+- **Special cases:** One rule compares the address with its described parameters, so no operation is named for its fault.
+- **State:** none: a correction is a pure function of the pinned document.
+- **Environment:** none: a correction does not vary by deployment.
+
 ### Implementation units
 
 - `craft_suite_api/backend_spec.py`: sha256 check and deterministic in-memory repair of the description.
+- `craft_suite_api/backend_corrections.py`: the one place for what the publisher describes wrongly.
 - `craft_suite_api/backend.py`: the provider, the name map, the governance middleware and the audit log.
 - `craft_suite_api/auth.py`: the governed async client, the credential reference and the response bound.
 - `craft_suite_api/mcp/__init__.py`: the one registrar that mounts the backend sub-server.
@@ -116,6 +125,7 @@ The repository pre-commit hooks apply: `spec-standard`, `spec-status`, `ruff-for
 7. `CONN-CRAFT-SUITE-API-R007`: `build_backend_server` passes the description `served_document` repairs from the pinned source and `tool_names` to the OpenAPI provider.
 8. `CONN-CRAFT-SUITE-API-R008`: `BackendGovernance.on_call_tool` refuses, confirms, decodes upload parts and audits.
 9. `CONN-CRAFT-SUITE-API-R009`: a read passes `on_call_tool` untouched and the provider sends it once.
+10. `CONN-CRAFT-SUITE-API-R014`: `normalize` calls `name_address_parameters` for each operation of the pinned description.
 
 ## Cross-repo seams
 
